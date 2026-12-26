@@ -79,3 +79,59 @@ test('help and fullscreen controls return to the game', async ({ page }) => {
   await page.locator('#fullscreen').click()
   await page.waitForFunction(() => !document.fullscreenElement)
 })
+
+test('Space activates focused navigation and help buttons', async ({ page }) => {
+  await page.locator('#help').press('Space')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByText('Got it').press('Space')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.locator('#next').press('Space')
+  await expect(page.locator('#home')).toHaveText('Fern the Turtle')
+})
+
+test('reduced motion skips walking to path clicks and lookouts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.click(385, 562)
+  await page.waitForFunction(() => window.river.destination > 490)
+  expect(await page.evaluate(() => window.river.explorer.x)).toBeGreaterThan(490)
+  await page.getByTitle('Sky the Kingfisher').click()
+  expect(await page.evaluate(() => window.river.explorer.x)).toBe(1310)
+  expect(await page.evaluate(() => window.river.explorer.anims.isPlaying)).toBe(false)
+})
+
+test('partially visible animals remain tappable at the viewport edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 650
+  })
+  const fern = page.getByTitle('Fern the Turtle')
+  await expect.poll(() => fern.evaluate(button => parseFloat(button.style.left))).toBeLessThan(0)
+  await expect(fern).toBeInViewport()
+  const box = await fern.boundingBox()
+  expect(box.x + box.width / 2).toBeLessThan(0)
+  await page.mouse.click(10, box.y + box.height / 2)
+  await expect(page.locator('#home')).toHaveText('Fern the Turtle')
+})
+
+test('Sky lands on the perch after a rapid return', async ({ page }) => {
+  const landing = await page.evaluate(() => {
+    const river = window.river
+    const sky = river.residents[2]
+    river.explorer.x = river.destination = 1276
+    return sky.y
+  })
+  await page.waitForFunction(y => window.river.residents[2].y < y - 10, landing)
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 1236
+  })
+  await page.waitForFunction(() => window.river.nearby === -1)
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 1276
+  })
+  await page.waitForFunction(() => window.greetings.length === 2)
+  await page.waitForFunction(() => !window.river.tweens.isTweening(window.river.residents[2]))
+  expect(await page.evaluate(() => window.river.residents[2].y)).toBe(landing)
+})

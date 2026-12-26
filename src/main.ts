@@ -47,7 +47,7 @@ class River extends Phaser.Scene {
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
-  private keys!: Phaser.Types.Input.Keyboard.CursorKeys
+  private keys!: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'left' | 'right'>
   private destination = trail[0][0]
   private view = { x: 836, y: 518, zoom: 1 }
   private markers: HTMLButtonElement[] = []
@@ -72,7 +72,8 @@ class River extends Phaser.Scene {
       })
       return sprite
     })
-    this.keys = this.input.keyboard!.createCursorKeys()
+    const keyboard = this.input.keyboard!
+    this.keys = { left: keyboard.addKey('LEFT'), right: keyboard.addKey('RIGHT') }
     this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
     this.explorer = this.add.sprite(trail[0][0], trail[0][1], 'explorer').setOrigin(0.5, 0.97).setScale(0.5)
     this.anims.create({
@@ -89,7 +90,7 @@ class River extends Phaser.Scene {
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
-      if (Math.abs(y - trailHeight(x)) < 45) this.destination = x
+      if (Math.abs(y - trailHeight(x)) < 45) this.moveTo(x)
     })
     document.getElementById('prev')!.onclick = () => this.step(-1)
     document.getElementById('next')!.onclick = () => this.step(1)
@@ -104,6 +105,13 @@ class River extends Phaser.Scene {
 
   private step(delta: number) {
     this.visit(Phaser.Math.Wrap(this.selected + delta, 0, stops.length))
+  }
+
+  private moveTo(x: number) {
+    this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.explorer.stop().setFrame(0).setPosition(this.destination, trailHeight(this.destination))
+    }
   }
 
   private walk(delta: number) {
@@ -132,7 +140,10 @@ class River extends Phaser.Scene {
     const animal = animals[index]
     const sprite = this.residents[index]
     sprite.play(animal.id)
-    if (animal.id === 'kingfisher' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (animal.id !== 'kingfisher') return
+    this.tweens.killTweensOf(sprite)
+    sprite.y = animal.y
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.tweens.add({
         targets: sprite, y: animal.y - 50,
         duration: 460, yoyo: true, ease: 'Sine.easeOut',
@@ -143,7 +154,7 @@ class River extends Phaser.Scene {
   private visit(index: number, animate = true) {
     this.selected = index
     const stop = stops[index]
-    if (animate) this.destination = stop.approach
+    if (animate) this.moveTo(stop.approach)
     document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
     const scale = Math.max(width / 1672, height / 941)
@@ -180,9 +191,13 @@ class River extends Phaser.Scene {
       const { x: worldX, y: worldY, size } = animals[index]
       const px = worldX * zoom - left
       const py = worldY * zoom - top
-      button.style.width = Math.max(44, size * zoom) + 'px'
-      button.style.height = Math.max(44, size * zoom * 0.85) + 'px'
-      button.hidden = px < 0 || px > width || py < 0 || py > height
+      const hitWidth = Math.max(44, size * zoom)
+      const hitHeight = Math.max(44, size * zoom * 0.85)
+      button.style.width = hitWidth + 'px'
+      button.style.height = hitHeight + 'px'
+      // The anchor is at the bottom center of the target.
+      button.hidden = px + hitWidth / 2 <= 0 || px - hitWidth / 2 >= width ||
+        py <= 0 || py - hitHeight >= height
       button.style.left = px + 'px'
       button.style.top = py + 'px'
     })
