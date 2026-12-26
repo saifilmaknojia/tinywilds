@@ -48,6 +48,7 @@ class River extends Phaser.Scene {
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
   private keys!: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'left' | 'right'>
+  private held: { pointer: number, direction: number } | null = null
   private destination = trail[0][0]
   private view = { x: 836, y: 518, zoom: 1 }
   private markers: HTMLButtonElement[] = []
@@ -92,6 +93,7 @@ class River extends Phaser.Scene {
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
       if (Math.abs(y - trailHeight(x)) < 45) this.moveTo(x)
     })
+    this.bindWalkingControls()
     document.getElementById('prev')!.onclick = () => this.step(-1)
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
@@ -112,6 +114,33 @@ class River extends Phaser.Scene {
     this.visit(0, false)
   }
 
+  private bindWalkingControls() {
+    const controller = new AbortController()
+    const { signal } = controller
+    const stop = () => { this.held = null }
+    document.querySelectorAll<HTMLButtonElement>('#walk button').forEach((button, index) => {
+      const direction = index === 0 ? -1 : 1
+      button.onpointerdown = event => {
+        if (event.button !== 0 || this.held) return
+        button.setPointerCapture(event.pointerId)
+        this.destination = this.explorer.x
+        this.held = { pointer: event.pointerId, direction }
+      }
+      button.onpointerup = button.onpointercancel = button.onlostpointercapture = event => {
+        if (this.held?.pointer === event.pointerId) stop()
+      }
+      button.oncontextmenu = event => event.preventDefault()
+      // Keyboard and assistive technology activations take a single short step.
+      button.onclick = event => {
+        if (event.detail === 0) this.moveTo(this.explorer.x + direction * 40)
+      }
+    })
+    window.addEventListener('blur', stop, { signal })
+    document.addEventListener('visibilitychange', stop, { signal })
+    help.addEventListener('focusin', stop, { signal })
+    this.events.once('shutdown', () => controller.abort())
+  }
+
   private step(delta: number) {
     this.visit(Phaser.Math.Wrap(this.selected + delta, 0, stops.length))
   }
@@ -126,7 +155,8 @@ class River extends Phaser.Scene {
   private walk(delta: number) {
     const { left, right } = this.keys
     const player = this.explorer
-    const step = walkStep(player.x, this.destination, delta, left.isDown, right.isDown)
+    const step = walkStep(player.x, this.destination, delta,
+      left.isDown || this.held?.direction === -1, right.isDown || this.held?.direction === 1)
     if (!help.open) this.destination = step.destination
     if (help.open || step.x === player.x) {
       player.stop().setFrame(0)
@@ -166,6 +196,9 @@ class River extends Phaser.Scene {
     if (animate) this.moveTo(stop.approach)
     document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
+    const smallScreen = Math.min(width, height) <= 640
+    this.explorer.setScale(smallScreen ? 0.4 : 0.5)
+    this.shadow.setScale(smallScreen ? 0.8 : 1)
     const scale = Math.max(width / 1672, height / 941)
     const zoom = index ? Math.max(scale, Math.min(width / 760, height / 530)) : scale
     const narrow = width / scale < 1470
