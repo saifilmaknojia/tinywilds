@@ -60,24 +60,12 @@ nav button { box-shadow: none; background: var(--gold); width: 44px; height: 44p
 #home svg { color: #298455; }
 #markers button {
   position: absolute;
-  translate: -50% -115%;
-  width: 55px;
-  height: 55px;
-  background: #14634c;
-  color: var(--cream);
-  border: 4px solid var(--cream);
-  box-shadow: inset 0 -4px #104635;
-  filter: drop-shadow(0 4px 3px #46291266);
+  translate: -50% -100%;
+  background: transparent;
+  box-shadow: none;
 }
-#markers button::after {
-  content: "";
-  position: absolute;
-  bottom: -12px;
-  border: 10px solid transparent;
-  border-top: 13px solid var(--cream);
-  border-bottom: 0;
-}
-#markers svg { width: 26px; height: 26px; }
+#markers button:hover { box-shadow: 0 0 0 3px var(--cream); }
+#home { white-space: nowrap; font-size: clamp(16px, 2vw, 20px); }
 dialog { border: none; border-radius: 26px; padding: 28px; background: var(--cream); color: inherit; max-width: min(320px, 72vw); }
 dialog::backdrop { background: #082b2daa; }
 h2 { font-weight: normal; margin: 0; font-size: 28px; }
@@ -86,6 +74,6 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 @media (max-width: 640px), (max-height: 550px) {
   header { inset: 14px 16px auto; gap: 8px; }
   nav { bottom: 12px; padding: 5px; }
-  #home { font-size: 18px; width: 164px; }
-  button, #markers button { width: 42px; height: 42px; }
+  #home { font-size: 15px; width: 175px; }
+  button { width: 42px; height: 42px; }
 }
