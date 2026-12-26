@@ -100,6 +100,15 @@ class River extends Phaser.Scene {
       if (event.key === 'Escape') this.visit(0)
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
+    // Rotation can finish laying out the container after the window resize event.
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width !== this.scale.width || height !== this.scale.height) {
+        this.scale.setParentSize(width, height)
+      }
+    })
+    observer.observe(document.getElementById('scene')!)
+    this.events.once('shutdown', () => observer.disconnect())
     this.visit(0, false)
   }
 
