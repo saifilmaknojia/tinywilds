@@ -43,3 +43,27 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 - Build incrementally, one habitat at a time.
 
 Tiny Wilds is a passion project built for creativity, learning, and the joy of exploring the natural world.
+
+## Run locally
+
+Use Node.js 24 and npm. From the repository root, run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Click the sandy path to move the paw marker.
+Select binoculars to visit a deck, or use the left and right arrows to cycle
+through the stops. Select the map or press Escape to return to the entrance.
+
+## Build for deployment
+
+```sh
+npm run build
+npm run preview
+```
+
+The build type-checks the TypeScript and bundles the Phaser scene into
+`dist/`. Preview serves that folder locally. For Cloudflare Workers Static
+Assets, use `npm run build` as the build command and `./dist` as the assets directory.

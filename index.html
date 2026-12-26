@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiny Wilds · Tropical River</title>
+  </head>
+  <body>
+    <main aria-label="Tropical River habitat">
+      <div id="scene" aria-hidden="true"></div>
+      <div id="markers"></div>
+      <header>
+        <h1>Tiny <span>Wilds</span></h1>
+        <button id="help" aria-label="How to explore"><i data-lucide="circle-help"></i></button>
+        <button id="fullscreen" aria-label="Enter fullscreen"><i data-lucide="maximize"></i></button>
+      </header>
+      <nav aria-label="Viewing spots">
+        <button id="prev" aria-label="Previous viewpoint"><i data-lucide="chevron-left"></i></button>
+        <button id="home" aria-label="Return to Tropical River entrance">
+          <i data-lucide="map"></i><span aria-live="polite">Tropical River</span>
+        </button>
+        <button id="next" aria-label="Next viewpoint"><i data-lucide="chevron-right"></i></button>
+      </nav>
+    </main>
+    <dialog aria-labelledby="title">
+      <h2 id="title">Explore Tropical River</h2>
+      <p>Click the path to move the paw. Choose a pair of binoculars to visit a lookout. Use the arrows to move between stops.</p>
+      <p>Select the map or press Escape to return to the entrance.</p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
