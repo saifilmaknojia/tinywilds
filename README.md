@@ -25,6 +25,8 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 
 ## Roadmap
 
+See the [engineering learning roadmap](docs/engineering-roadmap.md) for how each feature connects to the tools, workflow and architecture decisions.
+
 - [ ] Basic explorable environment
 - [ ] Character movement and controls
 - [ ] First animal habitat
