@@ -44,13 +44,41 @@ test('walk both ways, stop on release and revisit each animal', async ({ page })
 test.describe('touch navigation', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
 
+  test('hold to walk, stop on release or cancellation, and tap a path destination', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('#next')).toBeHidden()
+    await expect.poll(() => page.evaluate(() => window.river.explorer.scaleX)).toBeCloseTo(0.4)
+    const client = await page.context().newCDPSession(page)
+    const hold = async name => {
+      const box = await page.getByRole('button', { name }).boundingBox()
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      })
+    }
+    const release = async type => {
+      await client.send('Input.dispatchTouchEvent', { type, touchPoints: [] })
+      const stopped = await page.evaluate(() => window.river.explorer.x)
+      await page.waitForFunction(() => !window.river.explorer.anims.isPlaying)
+      expect(await page.evaluate(() => window.river.explorer.x)).toBe(stopped)
+    }
+    await hold('Walk right')
+    await page.waitForFunction(() => window.river.explorer.x > 300)
+    await release('touchEnd')
+    await hold('Walk left')
+    await page.waitForFunction(() => window.river.explorer.x < 215)
+    await release('touchCancel')
+    await page.touchscreen.tap(326, 687)
+    await page.waitForFunction(() => window.river.explorer.x > 320)
+  })
+
   test('visit all three lookouts and return home', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Walk right' })).toBeInViewport()
+    await expect(page.locator('#prev')).toBeHidden()
     const names = ['Fern the Turtle', 'Pip the Otter', 'Sky the Kingfisher']
     const approaches = [410, 950, 1310]
     for (const [index, name] of names.entries()) {
       const marker = page.getByRole('button', { name: 'Visit ' + name })
-      if (index === 0) await marker.tap()
-      else await page.locator('#next').tap()
+      await marker.tap()
       await expect(page.locator('#home')).toHaveText(name)
       await page.waitForFunction(({ index, x }) => {
         const { explorer, residents } = window.river
