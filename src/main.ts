@@ -29,9 +29,18 @@ const trail = [
   [1555, 458], [1570, 369], [1605, 327],
 ]
 const animals = [
-  { id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410 },
-  { id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 128, frame: 3, feet: 0.91, approach: 950 },
-  { id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310 },
+  {
+    id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410,
+    greeting: [1, 2, 2, 2, 2, 1, 0], fps: 6,
+  },
+  {
+    id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 128, frame: 3, feet: 0.91, approach: 950,
+    greeting: [4, 5, 4, 5, 4, 5, 4, 3], fps: 7,
+  },
+  {
+    id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310,
+    greeting: [7, 8, 7, 8, 7, 8, 7, 8, 7, 6], fps: 10,
+  },
 ]
 const stops = [
   { name: 'Tropical River', x: trail[0][0], y: trail[0][1], approach: trail[0][0] },
@@ -50,6 +59,8 @@ function trailHeight(x: number) {
 }
 
 class River extends Phaser.Scene {
+  private residents: Phaser.GameObjects.Sprite[] = []
+  private nearby?: Phaser.GameObjects.Sprite
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
@@ -66,11 +77,17 @@ class River extends Phaser.Scene {
 
   create() {
     this.add.image(0, 0, 'river').setOrigin(0)
-    for (const animal of animals) {
+    this.residents = animals.map(animal => {
       const { x, y, size, frame, feet } = animal
       this.add.ellipse(x, y, size * 0.74, 16, 0x462510, 0.32)
-      this.add.sprite(x, y, 'animals', frame).setOrigin(0.5, feet).setDisplaySize(size, size)
-    }
+      const sprite = this.add.sprite(x, y, 'animals', frame).setOrigin(0.5, feet).setDisplaySize(size, size)
+      sprite.anims.create({
+        key: animal.id,
+        frames: this.anims.generateFrameNumbers('animals', { frames: animal.greeting }),
+        frameRate: animal.fps,
+      })
+      return sprite
+    })
     this.keys = this.input.keyboard!.createCursorKeys()
     this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
     this.explorer = this.add.sprite(trail[0][0], trail[0][1], 'explorer').setOrigin(0.5, 0.97).setScale(0.5)
@@ -130,6 +147,24 @@ class River extends Phaser.Scene {
     this.shadow.setPosition(player.x, player.y)
   }
 
+  private greetOnApproach() {
+    // A wider exit radius keeps small steps at the boundary from replaying a greeting.
+    const distance = (sprite: Phaser.GameObjects.Sprite) => Math.abs(sprite.x - this.explorer.x)
+    if (this.nearby && distance(this.nearby) <= 150) return
+    const index = this.residents.findIndex(sprite => distance(sprite) <= 115)
+    this.nearby = this.residents[index]
+    if (!this.nearby) return
+
+    const animal = animals[index]
+    this.nearby.play(animal.id)
+    if (animal.id === 'kingfisher' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({
+        targets: this.nearby, y: animal.y - 50,
+        duration: 460, yoyo: true, ease: 'Sine.easeOut',
+      })
+    }
+  }
+
   private visit(index: number, animate = true) {
     this.selected = index
     const stop = stops[index]
@@ -154,6 +189,7 @@ class River extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     this.walk(Math.min(delta, 50))
+    this.greetOnApproach()
     const { width, height } = this.scale
     const { x, y, zoom } = this.view
     // Keep the explorer in frame while walking away from a zoomed lookout.
