@@ -117,3 +117,42 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #walk { bottom: max(8px, env(safe-area-inset-bottom)); }
   #walk button { width: 46px; height: 46px; }
 }
+
+#profile {
+  width: min(380px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  box-sizing: border-box;
+  padding: 20px;
+  font: 15px/1.35 system-ui;
+  overscroll-behavior: contain;
+  background: linear-gradient(#c0efd1, var(--cream) 150px);
+}
+#profile button { position: sticky; float: right; top: 0; width: 44px; height: 44px; }
+.portrait {
+  float: left;
+  width: 96px;
+  height: 96px;
+  background: url('/animals.webp') 0 0 / 288px;
+  margin-right: 10px;
+}
+#profile h2 { font: 34px "Lilita One", sans-serif; }
+#profile i { display: block; font-size: 14px; }
+#profile span { display: inline-block; padding: 4px 10px; margin: 6px 0; border-radius: 18px; font-weight: bold; font-size: 13px; }
+.vulnerable { background: #ffdd91; color: #773508; }
+.stable { background: #b8ecbe; }
+#profile p {
+  clear: both;
+  display: grid;
+  grid-template-columns: 22px 72px 1fr;
+  gap: 6px;
+  padding: 10px 0;
+  margin: 0;
+  font: inherit;
+  border-bottom: 1px solid #16443721;
+}
+#profile svg { width: 19px; height: 19px; color: #287252; }
+#profile aside { background: #ffedaf; padding: 12px; border-radius: 15px; margin: 12px 0; }
+#profile aside b { display: block; font: 20px "Lilita One", sans-serif; }
+#profile footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#profile a { font-size: 13px; color: inherit; }

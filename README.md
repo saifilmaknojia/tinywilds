@@ -55,7 +55,7 @@ npm run dev
 
 Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, hold either bottom-left arrow to walk and lift your finger to stop. Tap the path to walk there.
-Select an animal to visit a deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
+Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
 
 ## Build for deployment
 
