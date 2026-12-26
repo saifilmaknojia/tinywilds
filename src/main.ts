@@ -1,7 +1,8 @@
 import Phaser from 'phaser'
+import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
-  Binoculars, ChevronLeft, ChevronRight, CircleQuestionMark, Map,
-  Maximize, Minimize, PawPrint, createIcons, createElement,
+  ChevronLeft, ChevronRight, CircleQuestionMark, Map,
+  Maximize, Minimize, createIcons, createElement,
 } from 'lucide'
 import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
@@ -21,48 +22,69 @@ document.onfullscreenchange = () => {
   fullscreen.ariaLabel = active ? 'Exit fullscreen' : 'Enter fullscreen'
 }
 
-// Coordinates in the original 1672 × 941 artwork. Each deck joins the path
-// at the corresponding x coordinate, with a short walk up to the railing.
-const trail = [
-  [135, 837], [243, 795], [364, 766], [542, 730], [706, 714],
-  [904, 710], [1050, 681], [1190, 614], [1350, 565], [1460, 537],
-  [1555, 458], [1570, 369], [1650, 299],
+const animals = [
+  {
+    id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410,
+    greeting: [1, 2, 2, 2, 2, 1, 0], fps: 6,
+  },
+  {
+    id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 128, frame: 3, feet: 0.91, approach: 950,
+    greeting: [4, 5, 4, 5, 4, 5, 4, 3], fps: 7,
+  },
+  {
+    id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310,
+    greeting: [7, 8, 7, 8, 7, 8, 7, 8, 7, 6], fps: 10,
+  },
 ]
 const stops = [
-  { name: 'Tropical River', x: trail[0][0], y: trail[0][1] },
-  { name: 'Palm Cove', x: trail[2][0], y: 665 },
-  { name: 'Waterfall Deck', x: trail[5][0], y: 605 },
-  { name: 'Bamboo Bend', x: trail[8][0], y: 474 },
+  { name: 'Tropical River', x: trail[0][0], y: trail[0][1], approach: trail[0][0] },
+  ...animals,
 ]
 
-function trailHeight(x: number) {
-  for (let i = 1; i < trail.length; i++) {
-    const [endX, endY] = trail[i]
-    if (x <= endX) {
-      const [startX, startY] = trail[i - 1]
-      return Phaser.Math.Linear(startY, endY, (x - startX) / (endX - startX))
-    }
-  }
-  return trail[trail.length - 1][1]
-}
-
 class River extends Phaser.Scene {
+  private residents: Phaser.GameObjects.Sprite[] = []
+  private nearby = -1
   private selected = 0
-  private position = { x: trail[0][0] }
+  private explorer!: Phaser.GameObjects.Sprite
+  private shadow!: Phaser.GameObjects.Ellipse
+  private keys!: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'left' | 'right'>
+  private destination = trail[0][0]
   private view = { x: 836, y: 518, zoom: 1 }
   private markers: HTMLButtonElement[] = []
 
   preload() {
+    this.load.spritesheet('explorer', '/explorer.webp', { frameWidth: 216, frameHeight: 288 })
+    this.load.spritesheet('animals', '/animals.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('river', '/river.webp')
   }
 
   create() {
+    if (import.meta.env.MODE === 'e2e') Object.assign(window, { river: this })
     this.add.image(0, 0, 'river').setOrigin(0)
-    this.markers = stops.map(({ name }, index) => {
+    this.residents = animals.map(animal => {
+      const { x, y, size, frame, feet } = animal
+      this.add.ellipse(x, y, size * 0.74, 16, 0x462510, 0.32)
+      const sprite = this.add.sprite(x, y, 'animals', frame).setOrigin(0.5, feet).setDisplaySize(size, size)
+      sprite.anims.create({
+        key: animal.id,
+        frames: this.anims.generateFrameNumbers('animals', { frames: animal.greeting }),
+        frameRate: animal.fps,
+      })
+      return sprite
+    })
+    const keyboard = this.input.keyboard!
+    this.keys = { left: keyboard.addKey('LEFT'), right: keyboard.addKey('RIGHT') }
+    this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
+    this.explorer = this.add.sprite(trail[0][0], trail[0][1], 'explorer').setOrigin(0.5, 0.97).setScale(0.5)
+    this.anims.create({
+      key: 'walk', frameRate: 9, repeat: -1,
+      frames: this.anims.generateFrameNumbers('explorer', { frames: [1, 2, 3, 0] }),
+    })
+    this.markers = animals.map(({ name, species }, index) => {
       const button = document.createElement('button')
-      button.ariaLabel = index ? 'Visit ' + name : 'Return to trail entrance'
-      button.append(createElement(index ? Binoculars : PawPrint))
-      button.onclick = () => this.visit(index)
+      button.title = name + ' the ' + species
+      button.ariaLabel = 'Visit ' + button.title
+      button.onclick = () => this.visit(index + 1)
       document.getElementById('markers')!.append(button)
       return button
     })
@@ -76,10 +98,17 @@ class River extends Phaser.Scene {
     window.addEventListener('keydown', event => {
       if (help.open || event.repeat) return
       if (event.key === 'Escape') this.visit(0)
-      if (event.key === 'ArrowRight') this.step(1)
-      if (event.key === 'ArrowLeft') this.step(-1)
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
+    // Rotation can finish laying out the container after the window resize event.
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width !== this.scale.width || height !== this.scale.height) {
+        this.scale.setParentSize(width, height)
+      }
+    })
+    observer.observe(document.getElementById('scene')!)
+    this.events.once('shutdown', () => observer.disconnect())
     this.visit(0, false)
   }
 
@@ -88,23 +117,54 @@ class River extends Phaser.Scene {
   }
 
   private moveTo(x: number) {
-    const destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
-    this.tweens.killTweensOf(this.position)
+    this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.position.x = destination
-      return
+      this.explorer.stop().setFrame(0).setPosition(this.destination, trailHeight(this.destination))
     }
-    this.tweens.add({
-      targets: this.position, x: destination, ease: 'Sine.easeInOut',
-      duration: Math.min(950, Math.abs(this.position.x - destination) * 2),
-    })
+  }
+
+  private walk(delta: number) {
+    const { left, right } = this.keys
+    const player = this.explorer
+    const step = walkStep(player.x, this.destination, delta, left.isDown, right.isDown)
+    if (!help.open) this.destination = step.destination
+    if (help.open || step.x === player.x) {
+      player.stop().setFrame(0)
+      const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)
+      if (nearby) player.setFlipX(nearby.x < player.x)
+    } else {
+      player.setFlipX(step.x < player.x).play('walk', true)
+      player.x = step.x
+      player.y = trailHeight(player.x)
+    }
+    this.shadow.setPosition(player.x, player.y)
+  }
+
+  private greetOnApproach() {
+    const index = nearbyIndex(this.explorer.x, this.residents, this.nearby)
+    if (index === this.nearby) return
+    this.nearby = index
+    if (index === -1) return
+
+    const animal = animals[index]
+    const sprite = this.residents[index]
+    sprite.play(animal.id)
+    if (animal.id !== 'kingfisher') return
+    this.tweens.killTweensOf(sprite)
+    sprite.y = animal.y
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({
+        targets: sprite, y: animal.y - 50,
+        duration: 460, yoyo: true, ease: 'Sine.easeOut',
+      })
+    }
   }
 
   private visit(index: number, animate = true) {
     this.selected = index
     const stop = stops[index]
-    if (animate) this.moveTo(stop.x)
-    document.querySelector('#home span')!.textContent = stop.name
+    if (animate) this.moveTo(stop.approach)
+    document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
     const scale = Math.max(width / 1672, height / 941)
     const zoom = index ? Math.max(scale, Math.min(width / 760, height / 530)) : scale
@@ -122,18 +182,31 @@ class River extends Phaser.Scene {
     }
   }
 
-  update() {
+  update(_time: number, delta: number) {
+    this.walk(Math.min(delta, 50))
+    this.greetOnApproach()
     const { width, height } = this.scale
     const { x, y, zoom } = this.view
-    const left = Phaser.Math.Clamp(x * zoom - width / 2, 0, 1672 * zoom - width)
-    const top = Phaser.Math.Clamp(y * zoom - height / 2, 0, 941 * zoom - height)
+    // Keep the explorer in frame while walking away from a zoomed lookout.
+    const margin = Math.min(width / 3, 120 * zoom)
+    const cameraX = Phaser.Math.Clamp(x * zoom - width / 2,
+      this.explorer.x * zoom - width + margin, this.explorer.x * zoom - margin)
+    const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
+      this.explorer.y * zoom - height + 95, (this.explorer.y - 150) * zoom)
+    const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)
+    const top = Phaser.Math.Clamp(cameraY, 0, 941 * zoom - height)
     this.cameras.main.setZoom(zoom).centerOn((left + width / 2) / zoom, (top + height / 2) / zoom)
     this.markers.forEach((button, index) => {
-      const worldX = index ? stops[index].x : this.position.x
-      const worldY = index ? stops[index].y : trailHeight(worldX)
+      const { x: worldX, y: worldY, size } = animals[index]
       const px = worldX * zoom - left
       const py = worldY * zoom - top
-      button.hidden = px < 0 || px > width || py < 0 || py > height
+      const hitWidth = Math.max(44, size * zoom)
+      const hitHeight = Math.max(44, size * zoom * 0.85)
+      button.style.width = hitWidth + 'px'
+      button.style.height = hitHeight + 'px'
+      // The anchor is at the bottom center of the target.
+      button.hidden = px + hitWidth / 2 <= 0 || px - hitWidth / 2 >= width ||
+        py <= 0 || py - hitHeight >= height
       button.style.left = px + 'px'
       button.style.top = py + 'px'
     })
