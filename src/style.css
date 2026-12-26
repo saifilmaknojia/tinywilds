@@ -78,8 +78,6 @@ nav button { box-shadow: none; background: var(--gold); width: 44px; height: 44p
   border-bottom: 0;
 }
 #markers svg { width: 26px; height: 26px; }
-#markers button:first-child { background: var(--gold); color: #55361c; box-shadow: inset 0 -4px #e69930; }
-#markers button:first-child svg { fill: currentColor; }
 dialog { border: none; border-radius: 26px; padding: 28px; background: var(--cream); color: inherit; max-width: min(320px, 72vw); }
 dialog::backdrop { background: #082b2daa; }
 h2 { font-weight: normal; margin: 0; font-size: 28px; }
