@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
   ChevronLeft, ChevronRight, CircleQuestionMark, Map,
   Maximize, Minimize, createIcons, createElement,
@@ -21,13 +22,6 @@ document.onfullscreenchange = () => {
   fullscreen.ariaLabel = active ? 'Exit fullscreen' : 'Enter fullscreen'
 }
 
-// Coordinates in the original 1672 × 941 artwork. Each deck joins the path
-// at the corresponding x coordinate, with a short walk up to the railing.
-const trail = [
-  [135, 837], [243, 795], [364, 766], [542, 730], [706, 714],
-  [904, 710], [1050, 681], [1190, 614], [1350, 565], [1460, 537],
-  [1555, 458], [1570, 369], [1605, 327],
-]
 const animals = [
   {
     id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410,
@@ -47,20 +41,9 @@ const stops = [
   ...animals,
 ]
 
-function trailHeight(x: number) {
-  for (let i = 1; i < trail.length; i++) {
-    const [endX, endY] = trail[i]
-    if (x <= endX) {
-      const [startX, startY] = trail[i - 1]
-      return Phaser.Math.Linear(startY, endY, (x - startX) / (endX - startX))
-    }
-  }
-  return trail[trail.length - 1][1]
-}
-
 class River extends Phaser.Scene {
   private residents: Phaser.GameObjects.Sprite[] = []
-  private nearby?: Phaser.GameObjects.Sprite
+  private nearby = -1
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
@@ -76,6 +59,7 @@ class River extends Phaser.Scene {
   }
 
   create() {
+    if (import.meta.env.MODE === 'e2e') Object.assign(window, { river: this })
     this.add.image(0, 0, 'river').setOrigin(0)
     this.residents = animals.map(animal => {
       const { x, y, size, frame, feet } = animal
@@ -105,7 +89,7 @@ class River extends Phaser.Scene {
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
-      if (Math.abs(y - trailHeight(x)) < 45) this.moveTo(x)
+      if (Math.abs(y - trailHeight(x)) < 45) this.destination = x
     })
     document.getElementById('prev')!.onclick = () => this.step(-1)
     document.getElementById('next')!.onclick = () => this.step(1)
@@ -122,44 +106,35 @@ class River extends Phaser.Scene {
     this.visit(Phaser.Math.Wrap(this.selected + delta, 0, stops.length))
   }
 
-  private moveTo(x: number) {
-    this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
-  }
-
   private walk(delta: number) {
     const { left, right } = this.keys
     const player = this.explorer
-    if (left.isDown || right.isDown) {
-      const direction = Number(right.isDown) - Number(left.isDown)
-      this.moveTo(player.x + direction * delta * 0.24)
-    }
-    const distance = this.destination - player.x
-    if (help.open || !distance) {
+    const step = walkStep(player.x, this.destination, delta, left.isDown, right.isDown)
+    if (!help.open) this.destination = step.destination
+    if (help.open || step.x === player.x) {
       player.stop().setFrame(0)
       const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)
       if (nearby) player.setFlipX(nearby.x < player.x)
     } else {
-      player.setFlipX(distance < 0).play('walk', true)
-      const stride = Math.min(Math.abs(distance), delta * 0.24)
-      player.x += Math.sign(distance) * stride
+      player.setFlipX(step.x < player.x).play('walk', true)
+      player.x = step.x
       player.y = trailHeight(player.x)
     }
     this.shadow.setPosition(player.x, player.y)
   }
 
   private greetOnApproach() {
-    // A wider exit radius keeps small steps at the boundary from replaying a greeting.
-    const distance = (sprite: Phaser.GameObjects.Sprite) => Math.abs(sprite.x - this.explorer.x)
-    if (this.nearby && distance(this.nearby) <= 150) return
-    const index = this.residents.findIndex(sprite => distance(sprite) <= 115)
-    this.nearby = this.residents[index]
-    if (!this.nearby) return
+    const index = nearbyIndex(this.explorer.x, this.residents, this.nearby)
+    if (index === this.nearby) return
+    this.nearby = index
+    if (index === -1) return
 
     const animal = animals[index]
-    this.nearby.play(animal.id)
+    const sprite = this.residents[index]
+    sprite.play(animal.id)
     if (animal.id === 'kingfisher' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.tweens.add({
-        targets: this.nearby, y: animal.y - 50,
+        targets: sprite, y: animal.y - 50,
         duration: 460, yoyo: true, ease: 'Sine.easeOut',
       })
     }
@@ -168,7 +143,7 @@ class River extends Phaser.Scene {
   private visit(index: number, animate = true) {
     this.selected = index
     const stop = stops[index]
-    if (animate) this.moveTo(stop.approach)
+    if (animate) this.destination = stop.approach
     document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
     const scale = Math.max(width / 1672, height / 941)

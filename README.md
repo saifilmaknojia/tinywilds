@@ -67,3 +67,19 @@ npm run preview
 The build type-checks the TypeScript and bundles the Phaser scene into
 `dist/`. Preview serves that folder locally. For Cloudflare Workers Static
 Assets, use `npm run build` as the build command and `./dist` as the assets directory.
+
+## Run the tests
+
+After `npm ci`, run `npm test` for the Vitest movement and greeting checks.
+For browser tests, install Chromium once and run Playwright.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+To use an existing Chromium installation, set `CHROMIUM_PATH` to the browser
+executable instead of running the install command. The suite builds into
+`dist-e2e/` and starts a local preview on port 4190. Only the E2E build exposes
+the Phaser scene for assertions. To inspect a failed run, use
+`npx playwright show-trace <path-to-trace.zip>` with the path printed by Playwright.
