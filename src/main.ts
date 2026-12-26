@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import {
-  Binoculars, ChevronLeft, ChevronRight, CircleQuestionMark, Map,
+  ChevronLeft, ChevronRight, CircleQuestionMark, Map,
   Maximize, Minimize, createIcons, createElement,
 } from 'lucide'
 import '@fontsource/lilita-one/latin-400.css'
@@ -28,11 +28,14 @@ const trail = [
   [904, 710], [1050, 681], [1190, 614], [1350, 565], [1460, 537],
   [1555, 458], [1570, 369], [1605, 327],
 ]
+const animals = [
+  { id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410 },
+  { id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 128, frame: 3, feet: 0.91, approach: 950 },
+  { id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310 },
+]
 const stops = [
-  { name: 'Tropical River', x: trail[0][0], y: trail[0][1] },
-  { name: 'Palm Cove', x: trail[2][0], y: 665 },
-  { name: 'Waterfall Deck', x: trail[5][0], y: 605 },
-  { name: 'Bamboo Bend', x: trail[8][0], y: 474 },
+  { name: 'Tropical River', x: trail[0][0], y: trail[0][1], approach: trail[0][0] },
+  ...animals,
 ]
 
 function trailHeight(x: number) {
@@ -57,11 +60,17 @@ class River extends Phaser.Scene {
 
   preload() {
     this.load.spritesheet('explorer', '/explorer.webp', { frameWidth: 216, frameHeight: 288 })
+    this.load.spritesheet('animals', '/animals.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('river', '/river.webp')
   }
 
   create() {
     this.add.image(0, 0, 'river').setOrigin(0)
+    for (const animal of animals) {
+      const { x, y, size, frame, feet } = animal
+      this.add.ellipse(x, y, size * 0.74, 16, 0x462510, 0.32)
+      this.add.sprite(x, y, 'animals', frame).setOrigin(0.5, feet).setDisplaySize(size, size)
+    }
     this.keys = this.input.keyboard!.createCursorKeys()
     this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
     this.explorer = this.add.sprite(trail[0][0], trail[0][1], 'explorer').setOrigin(0.5, 0.97).setScale(0.5)
@@ -69,10 +78,10 @@ class River extends Phaser.Scene {
       key: 'walk', frameRate: 9, repeat: -1,
       frames: this.anims.generateFrameNumbers('explorer', { frames: [1, 2, 3, 0] }),
     })
-    this.markers = stops.slice(1).map(({ name }, index) => {
+    this.markers = animals.map(({ name, species }, index) => {
       const button = document.createElement('button')
-      button.ariaLabel = 'Visit ' + name
-      button.append(createElement(Binoculars))
+      button.title = name + ' the ' + species
+      button.ariaLabel = 'Visit ' + button.title
       button.onclick = () => this.visit(index + 1)
       document.getElementById('markers')!.append(button)
       return button
@@ -110,6 +119,8 @@ class River extends Phaser.Scene {
     const distance = this.destination - player.x
     if (help.open || !distance) {
       player.stop().setFrame(0)
+      const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)
+      if (nearby) player.setFlipX(nearby.x < player.x)
     } else {
       player.setFlipX(distance < 0).play('walk', true)
       const stride = Math.min(Math.abs(distance), delta * 0.24)
@@ -122,8 +133,8 @@ class River extends Phaser.Scene {
   private visit(index: number, animate = true) {
     this.selected = index
     const stop = stops[index]
-    if (animate) this.moveTo(stop.x)
-    document.querySelector('#home span')!.textContent = stop.name
+    if (animate) this.moveTo(stop.approach)
+    document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
     const scale = Math.max(width / 1672, height / 941)
     const zoom = index ? Math.max(scale, Math.min(width / 760, height / 530)) : scale
@@ -155,9 +166,11 @@ class River extends Phaser.Scene {
     const top = Phaser.Math.Clamp(cameraY, 0, 941 * zoom - height)
     this.cameras.main.setZoom(zoom).centerOn((left + width / 2) / zoom, (top + height / 2) / zoom)
     this.markers.forEach((button, index) => {
-      const { x: worldX, y: worldY } = stops[index + 1]
+      const { x: worldX, y: worldY, size } = animals[index]
       const px = worldX * zoom - left
-      const py = (worldY - 65) * zoom - top
+      const py = worldY * zoom - top
+      button.style.width = Math.max(44, size * zoom) + 'px'
+      button.style.height = Math.max(44, size * zoom * 0.85) + 'px'
       button.hidden = px < 0 || px > width || py < 0 || py > height
       button.style.left = px + 'px'
       button.style.top = py + 'px'
