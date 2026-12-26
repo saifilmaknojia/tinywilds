@@ -53,8 +53,8 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Click the sandy path to move the paw marker.
-Select binoculars to visit a deck, or use the left and right arrows to cycle
+Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
+Select binoculars to visit a deck, or use the on-screen arrows to cycle
 through the stops. Select the map or press Escape to return to the entrance.
 
 ## Build for deployment
