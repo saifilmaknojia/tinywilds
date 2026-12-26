@@ -1,0 +1,36 @@
+import { expect, test } from 'vitest'
+import { nearbyIndex, trailHeight, walkStep } from '../../src/trail'
+
+test('walking clamps to both ends and follows the slope', () => {
+  expect(walkStep(137, 137, 30, true, false).x).toBe(135)
+  expect(walkStep(1602, 1602, 30, false, true).x).toBe(1605)
+  expect(trailHeight(189)).toBe(816)
+})
+
+test.each([30, 60, 120])('one second of walking at %i fps covers 240 pixels', fps => {
+  let x = 135
+  for (let frame = 0; frame < fps; frame++) {
+    x = walkStep(x, x, 1000 / fps, false, true).x
+  }
+  expect(x).toBeCloseTo(375)
+})
+
+test('keyboard input cancels a click destination and release stops immediately', () => {
+  const step = walkStep(300, 900, 25, true, false)
+  expect(step.x).toBe(294)
+  expect(walkStep(step.x, step.destination, 25, false, false).x).toBe(294)
+})
+
+test('click movement stops at a nearby destination without overshoot', () => {
+  expect(walkStep(300, 301, 25, false, false).x).toBe(301)
+})
+
+test('only leaving the outer radius allows a new greeting', () => {
+  const animals = [{ x: 324 }, { x: 853 }]
+  let current = -1
+  const visits = [208, 209, 209, 208, 209, 174, 173, 209, 853].map(x => {
+    current = nearbyIndex(x, animals, current)
+    return current
+  })
+  expect(visits).toEqual([-1, 0, 0, 0, 0, 0, -1, 0, 1])
+})
