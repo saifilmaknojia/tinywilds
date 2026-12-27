@@ -128,3 +128,11 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 Tiny Wilds drew the overlays in longitude and latitude. The public-domain
 [Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)
 comes from world-atlas 2.0.2 land-110m, converted to an SVG path at 0.1° precision.
+
+### River sounds
+
+Select the speaker to hear the waterfall and leaves. The browser creates one
+stereo loop from filtered noise, with no extra downloads. The river quiets
+during Sky’s call and fades back afterward. Muting the river leaves calls
+available. Sound starts off. If you opt in, the next visit resumes on a click,
+tap or key press. When storage is blocked the preference lasts for this visit.
