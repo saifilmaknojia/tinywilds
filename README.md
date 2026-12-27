@@ -63,6 +63,10 @@ Walk close to Fern, Pip or Sky and pause for a greeting. Select the “Boop me!�
 discover a fact or choose a pretend snack. Walk away or close the panel to keep exploring.
 Select Profile for the full card. In the wild, give animals space and never feed or touch them.
 
+### Animal recordings
+
+Open Sky’s profile to hear a real common kingfisher flight call. Playback starts only on request and stops on dismissal. Only profiles with a matched recording show a player. See the [recording credits and license](public/calls/CREDITS.md).
+
 ## Build for deployment
 
 ```sh

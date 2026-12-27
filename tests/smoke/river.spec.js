@@ -41,7 +41,7 @@ test('walk past three greetings and read all three profiles in the published gam
       await page.getByRole('button', { name: 'Visit ' + name, exact: false }).click()
       const card = page.getByRole('dialog', { name })
       await expect(card).toBeVisible()
-      await expect(card.getByRole('link')).toHaveCount(2)
+      await expect(card.locator('footer').getByRole('link')).toHaveCount(2)
       await card.getByRole('button', { name: 'Close profile' }).click()
       await expect(card).toBeHidden()
       await expect(page.locator('#home')).toContainText(name)

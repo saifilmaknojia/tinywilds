@@ -278,3 +278,27 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #discovery { margin: 2px 0 6px; }
   #snacks:not([hidden]) + .trail-actions { display: none; }
 }
+
+#call {
+  margin-top: 12px;
+  background: #d5f2de;
+  border-radius: 18px;
+  padding: 10px 12px;
+}
+.listen { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.listen button {
+  flex: none;
+  gap: 6px;
+  width: 118px;
+  min-height: 44px;
+  font: 17px "Lilita One", sans-serif;
+  background: #176349;
+  color: white;
+  box-shadow: 0 3px #103e31;
+}
+.listen svg { width: 18px; }
+#call a { font-size: 12px; padding: 0; }
+#call [aria-live]:not(:empty) { margin-block: 8px; }
+@media (max-width: 350px) {
+  .listen { flex-direction: column; align-items: start; }
+}

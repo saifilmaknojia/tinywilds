@@ -119,7 +119,7 @@ test.describe('touch navigation', () => {
       const card = page.locator('#profile')
       await expect(card).toBeVisible()
       await expect(card.locator('h2')).toHaveText(name.split(' ')[0])
-      await expect(card.locator('a')).toHaveCount(2)
+      await expect(card.locator('footer a')).toHaveCount(2)
       await card.getByLabel('Close profile').tap()
       await expect(card).toBeHidden()
       expect(await page.evaluate(() => window.river.explorer.x)).toBe(approaches[index])
