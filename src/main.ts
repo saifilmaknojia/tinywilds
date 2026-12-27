@@ -164,8 +164,10 @@ class River extends Phaser.Scene {
     const player = this.explorer
     const step = walkStep(player.x, this.destination, delta,
       left.isDown || this.held?.direction === -1, right.isDown || this.held?.direction === 1)
-    if (left.isDown || right.isDown || this.held) this.pendingProfile = null
-    if (!help.open) this.destination = step.destination
+    if (!help.open) {
+      if (left.isDown || right.isDown || this.held) this.pendingProfile = null
+      this.destination = step.destination
+    }
     if (help.open || step.x === player.x) {
       player.stop().setFrame(0)
       const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)

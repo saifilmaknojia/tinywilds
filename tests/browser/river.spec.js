@@ -217,3 +217,15 @@ test('profile waits for idle when returning within the same greeting radius', as
   expect(await page.evaluate(() => window.greetings)).toEqual([])
   expect(await page.evaluate(() => window.river.explorer.anims.isPlaying)).toBe(false)
 })
+
+test('arrows in help leave a pending animal visit intact', async ({ page }) => {
+  await page.getByTitle('Pip the Otter').click()
+  await page.locator('#help').click()
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(() => window.river.keys.left.isDown && !window.river.explorer.anims.isPlaying)
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await page.keyboard.up('ArrowLeft')
+  expect(await page.evaluate(() => window.river.pendingProfile)).toBe(1)
+  await page.getByText('Got it').click()
+  await expect(page.getByRole('dialog', { name: 'Pip' })).toBeVisible({ timeout: 15000 })
+})
