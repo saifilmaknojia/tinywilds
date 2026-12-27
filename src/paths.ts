@@ -1,20 +1,30 @@
 export type Point = { x: number, y: number }
 
-// Foot positions on the 1672 × 941 plaza. Keep the two sides of the
-// entrance and the east exit aligned with the stone curbs.
+// Walkable foot positions on the 1254 × 1254 plaza, inside the stone curbs.
 const edge = [
-  [737, 284], [919, 284], [965, 365], [1190, 386], [1330, 425],
-  [1430, 490], [1656, 465], [1656, 531], [1440, 550], [1360, 648],
-  [1120, 738], [953, 774], [883, 824], [776, 824], [706, 779],
-  [486, 724], [314, 657], [203, 570], [216, 500], [330, 431],
-  [500, 391], [684, 367],
+  [527, 130], [617, 110], [724, 133], [763, 162], [940, 191],
+  [1075, 247], [1240, 243], [1240, 278], [1110, 285], [1040, 359],
+  [899, 409], [770, 438], [735, 475], [763, 510], [941, 563],
+  [1021, 645], [1037, 697], [212, 697], [241, 617], [317, 552],
+  [488, 505], [510, 469], [469, 437], [334, 399], [164, 339],
+  [138, 278], [203, 225], [326, 182], [487, 161],
 ]
 
-export const entry = { x: 830, y: 389 }
-export const exit = { x: 1640, y: 502 }
+export const entry = { x: 626, y: 435 }
+export const exit = { x: 1224, y: 261 }
+
+// Normalize the fountain to a unit circle. Test the nearest point on the
+// entire segment so even a short chord across the curb blocks a shortcut.
+function hitsFountain(a: Point, b: Point) {
+  const x = (a.x - 625) / 212, y = (a.y - 284) / 105
+  const dx = (b.x - a.x) / 212, dy = (b.y - a.y) / 105
+  const lengthSquared = dx * dx + dy * dy
+  const t = lengthSquared ? Math.max(0, Math.min(1, -(x * dx + y * dy) / lengthSquared)) : 0
+  return Math.hypot(x + dx * t, y + dy * t) <= 1
+}
 
 export function onPath({ x, y }: Point) {
-  if (Math.hypot((x - 830) / 278, (y - 552) / 139) <= 1) return false
+  if (hitsFountain({ x, y }, { x, y })) return false
   let inside = false
   for (let i = 0, j = edge.length - 1; i < edge.length; j = i++) {
     const [a, b] = edge[i], [c, d] = edge[j]
@@ -40,6 +50,7 @@ export function advance(from: Point, dx: number, dy: number, stride: number) {
 }
 
 function clear(a: Point, b: Point) {
+  if (hitsFountain(a, b)) return false
   const steps = Math.ceil(distance(a, b) / 4)
   for (let i = 1; i < steps; i++) {
     if (!onPath({ x: a.x + (b.x - a.x) * i / steps, y: a.y + (b.y - a.y) * i / steps })) return false
@@ -48,8 +59,8 @@ function clear(a: Point, b: Point) {
 }
 
 // Shortest visible route through a handful of junctions around the fountain.
-const junctions = [entry, [655, 405], [452, 510], [561, 675], [830, 730],
-  [1090, 681], [1200, 521], [1020, 414], [1400, 518]].map(p =>
+const junctions = [entry, [471, 178], [317, 277], [413, 371], [625, 145],
+  [835, 377], [948, 281], [797, 182], [1060, 265], [625, 560]].map(p =>
     Array.isArray(p) ? { x: p[0], y: p[1] } : p)
 
 export function route(start: Point, end: Point): Point[] {

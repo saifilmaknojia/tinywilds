@@ -28,7 +28,8 @@ export class Plaza {
       scene.anims.create({ key, frames: [frames[1], frames[0], frames[2], frames[3], frames[0], frames[2]], frameRate: 10, repeat: -1 })
     }
     this.explorer = scene.add.sprite(0, 0, 'vertical', 'south0').setOrigin(0.5, 0.97)
-    const arch = scene.add.image(0, 0, 'plaza').setOrigin(0).setCrop(0, 0, 1672, 146)
+    // Redraw the wooden sign over the explorer as she passes under the arch.
+    const arch = scene.add.image(0, 0, 'plaza').setOrigin(0).setCrop(504, 720, 245, 162)
     this.layer = scene.add.container(0, 0, [background, this.shadow, this.explorer, arch]).setVisible(false)
     this.bindStick()
     document.getElementById('to-river')!.onclick = () => this.go(exit)
@@ -42,10 +43,10 @@ export class Plaza {
     document.body.classList.add('plaza')
     this.entering = first && !this.reduced.matches
     this.target = []
-    this.facing = first ? 'south' : 'walk'
-    const position = first ? entry : { x: 1490, y: 510 }
-    this.explorer.setPosition(position.x, this.entering ? 131 : position.y).setFlipX(!first)
-    this.center = { x: position.x, y: first ? 305 : position.y }
+    this.facing = first ? 'north' : 'walk'
+    const position = first ? entry : { x: 1102, y: 262 }
+    this.explorer.setPosition(position.x, this.entering ? 1210 : position.y).setFlipX(!first)
+    this.center = { x: position.x, y: this.explorer.y - 85 }
     this.update(0, 0, 0)
   }
 
@@ -78,6 +79,7 @@ export class Plaza {
   }
 
   release() {
+    this.explorer.stop()
     this.pointer = undefined
     this.direction = { x: 0, y: 0 }
     this.stick.style.removeProperty('--dx')
@@ -95,8 +97,8 @@ export class Plaza {
     const stride = 240 * Math.min(delta, 50) / 1000
     const dx = horizontal || this.direction.x, dy = vertical || this.direction.y
     if (this.entering) {
-      player.y = Math.min(entry.y, y + stride * 0.8)
-      this.entering = player.y < entry.y
+      player.y = Math.max(entry.y, y - stride)
+      this.entering = player.y > entry.y
     } else if (dx || dy) {
       this.target = []
       const next = advance(player, dx, dy, stride)
@@ -111,7 +113,7 @@ export class Plaza {
         player.setPosition(step.x, step.y)
       }
     }
-    if (player.x >= 1630) {
+    if (player.x >= 1215) {
       this.release()
       player.stop()
       this.layer.visible = false
@@ -129,15 +131,15 @@ export class Plaza {
     else player.stop().setFlipX(false).setTexture('vertical', this.facing + '0')
 
     const { width, height } = this.scene.scale
-    const zoom = Math.max(width / 1672, height / 941, Math.min(width / 720, height / 690))
-    const scale = Math.min(width, height) <= 640 ? 0.38 : 0.47
+    const zoom = Math.max(width / 1254, height / 1254, Math.min(width / 630, height / 645))
+    const scale = Math.min(width, height) <= 640 ? 0.32 : 0.39
     player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.47)
     const follow = this.reduced.matches ? 1 : 1 - Math.exp(-delta / 100)
     this.center.x += (player.x - this.center.x) * follow
-    this.center.y += (player.y - 60 - this.center.y) * follow
+    this.center.y += (player.y - 85 - this.center.y) * follow
     const w = width / zoom / 2, h = height / zoom / 2
     this.scene.cameras.main.setZoom(zoom).centerOn(
-      Phaser.Math.Clamp(this.center.x, w, 1672 - w), Phaser.Math.Clamp(this.center.y, h, 941 - h))
+      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h, 1254 - h))
   }
 }

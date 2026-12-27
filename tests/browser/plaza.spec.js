@@ -3,17 +3,27 @@ import { expect, test } from '@playwright/test'
 test('walk under the arch, steer with WASD, stop at the fountain and reach the river', async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => window.river?.plaza?.entering)
+  await page.waitForFunction(() => window.river.plaza.explorer.y < 1100)
+  await page.locator('#help').click()
+  const paused = await page.evaluate(() => {
+    const player = window.river.plaza.explorer
+    return { y: player.y, moving: player.anims.isPlaying, frame: player.frame.name }
+  })
+  expect(paused.moving).toBe(false)
+  expect(paused.frame).toMatch(/^north/)
+  await page.keyboard.press('Escape')
   await page.waitForFunction(() => !window.river.plaza.entering)
   const position = () => page.evaluate(() => {
     const { x, y } = window.river.plaza.explorer
     return { x, y }
   })
-  expect(await position()).toEqual({ x: 830, y: 389 })
-  await page.keyboard.down('s')
-  await page.waitForFunction(() => window.river.plaza.explorer.y > 400)
+  expect(paused.y).toBeGreaterThan(435)
+  expect(await position()).toEqual({ x: 626, y: 435 })
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => window.river.plaza.explorer.y < 410)
   await page.waitForTimeout(250)
-  await page.keyboard.up('s')
-  expect((await position()).y).toBeLessThan(414)
+  await page.keyboard.up('w')
+  expect((await position()).y).toBeGreaterThan(389)
   await page.keyboard.down('a')
   await page.waitForFunction(() => window.river.plaza.explorer.x < 580)
   await page.keyboard.up('a')
@@ -23,7 +33,7 @@ test('walk under the arch, steer with WASD, stop at the fountain and reach the r
   await expect(page.locator('#to-river')).toBeVisible()
   await page.keyboard.up('ArrowLeft')
   await expect(page.locator('#to-river')).toBeVisible()
-  expect((await position()).x).toBeGreaterThan(1300)
+  expect((await position()).x).toBeGreaterThan(950)
   expect(await page.pageErrors()).toEqual([])
 })
 
@@ -35,7 +45,7 @@ test.describe('touch plaza', () => {
     const box = await page.locator('#stick').boundingBox()
     const client = await page.context().newCDPSession(page)
     await client.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:box.x+8,y:box.y+box.height/2}] })
-    await page.waitForFunction(() => window.river.plaza.explorer.x < 630)
+    await page.waitForFunction(() => window.river.plaza.explorer.x < 530)
     await client.send('Input.dispatchTouchEvent', { type:'touchCancel', touchPoints:[] })
     const x = await page.evaluate(() => window.river.plaza.explorer.x)
     await page.waitForTimeout(200)
