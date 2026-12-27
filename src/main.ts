@@ -1,3 +1,4 @@
+import { RiverLife } from './riverLife'
 import { profile, showProfile } from './profiles'
 import { Encounter } from './encounter'
 import Phaser from 'phaser'
@@ -44,6 +45,8 @@ const stops = [
 ]
 
 class River extends Phaser.Scene {
+  private life!: RiverLife
+  private reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
   private encounter = new Encounter(
@@ -69,6 +72,7 @@ class River extends Phaser.Scene {
   create() {
     if (import.meta.env.MODE === 'e2e') Object.assign(window, { river: this })
     this.add.image(0, 0, 'river').setOrigin(0)
+    this.life = new RiverLife(this)
     this.residents = animals.map(animal => {
       const { x, y, size, frame, feet } = animal
       this.add.ellipse(x, y, size * 0.74, 16, 0x462510, 0.32)
@@ -162,7 +166,7 @@ class River extends Phaser.Scene {
   private moveTo(x: number) {
     this.pendingProfile = null
     this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (this.reducedMotion.matches) {
       this.explorer.stop().setFrame(0).setPosition(this.destination, trailHeight(this.destination))
     }
   }
@@ -203,7 +207,7 @@ class River extends Phaser.Scene {
     if (animal.id !== 'kingfisher') return
     this.tweens.killTweensOf(sprite)
     sprite.y = animal.y
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!this.reducedMotion.matches) {
       this.tweens.add({
         targets: sprite, y: animal.y - 50,
         duration: 460, yoyo: true, ease: 'Sine.easeOut',
@@ -229,7 +233,7 @@ class River extends Phaser.Scene {
       zoom,
     }
     this.tweens.killTweensOf(this.view)
-    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (animate && !this.reducedMotion.matches) {
       this.tweens.add({ targets: this.view, ...target, duration: 650, ease: 'Sine.easeInOut' })
     } else {
       Object.assign(this.view, target)
@@ -249,6 +253,7 @@ class River extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    this.life.update(delta, this.reducedMotion.matches, profile.open || help.open)
     if (!profile.open) this.updateVisit(delta)
 
     const { width, height } = this.scale
