@@ -83,3 +83,19 @@ executable instead of running the install command. The suite builds into
 `dist-e2e/` and starts a local preview on port 4190. Only the E2E build exposes
 the Phaser scene for assertions. To inspect a failed run, use
 `npx playwright show-trace <path-to-trace.zip>` with the path printed by Playwright.
+
+### Smoke-test a release
+
+Run `npm run test:smoke` to build and test the production bundle locally on port 4191.
+To test a deployed build, set `SMOKE_URL` to the Cloudflare preview URL or, after
+the profiles have shipped, run the following command against production.
+
+```sh
+SMOKE_URL=https://tinywilds.novaloom.workers.dev npm run test:smoke
+```
+
+With a URL set, Playwright skips the local server. It holds the right arrow,
+checks that the canvas draws each animal's greeting in order, then opens and
+closes all three profiles. The greeting check assumes the current three-row
+animal sprite sheet. Record the URL, commit, browser and results in
+[issue #6](https://github.com/saifilmaknojia/tinywilds/issues/6).
