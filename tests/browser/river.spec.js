@@ -71,6 +71,38 @@ test.describe('touch navigation', () => {
     await page.waitForFunction(() => window.river.explorer.x > 320)
   })
 
+  test('compact phones keep feet clear of controls and stop a held walk on rotation', async ({ page }) => {
+    const resize = async (width, height) => {
+      await page.setViewportSize({ width, height })
+      await page.waitForFunction(w => window.river.scale.width === w, width)
+    }
+    for (const [width, height] of [[320, 568], [667, 375], [568, 320]]) {
+      await resize(width, height)
+      await expect.poll(() => page.evaluate(() => {
+        const { explorer, cameras } = window.river
+        const camera = cameras.main
+        const feet = (explorer.y - camera.worldView.top) * camera.zoom
+        return document.querySelector('#walk').getBoundingClientRect().top - feet
+      })).toBeGreaterThan(3)
+    }
+
+    const right = await page.getByRole('button', { name: 'Walk right' }).boundingBox()
+    const client = await page.context().newCDPSession(page)
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: right.x + 20, y: right.y + 20 }],
+    })
+    await page.waitForFunction(() => window.river.explorer.x > 225)
+    await resize(320, 568)
+    await page.waitForFunction(() => !window.river.explorer.anims.isPlaying)
+    const x = await page.evaluate(() => window.river.explorer.x)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await resize(568, 320)
+    expect(await page.evaluate(() => window.river.explorer.x)).toBe(x)
+    await page.getByTitle('Fern the Turtle').tap()
+    await page.getByLabel('Close profile').tap()
+    expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
+  })
+
   test('visit all three lookouts and return home', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Walk right' })).toBeInViewport()
     await expect(page.locator('#prev')).toBeHidden()
