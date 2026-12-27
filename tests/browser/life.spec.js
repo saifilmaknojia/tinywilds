@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('water moves on its own, pauses for help and honors motion preferences', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#markers button')).toHaveCount(3)
   const waterfall = () => page.evaluate(() => {
     const canvas = document.querySelector('#scene canvas')
@@ -34,7 +34,7 @@ test('water moves on its own, pauses for help and honors motion preferences', as
 })
 
 test('each resident acts independently, yields to greetings and rests with reduced motion', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#markers button')).toHaveCount(3)
   for (const index of [0, 1, 2]) {
     await page.waitForFunction(i => {

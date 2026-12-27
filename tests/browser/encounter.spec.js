@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#markers button')).toHaveCount(3)
 })
 

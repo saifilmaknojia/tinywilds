@@ -10,7 +10,7 @@ test('river sound waits for consent, ducks for Sky and reuses one loop', async (
     }
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   const button = page.getByRole('button', { name: 'River sounds' })
   const count = () => page.evaluate(() => window.loops.length)
   const volume = () => page.evaluate(() => window.loops[0].gain.value)
@@ -49,7 +49,7 @@ test('the sound toggle works without local storage', async ({ page }) => {
       get() { throw new DOMException('Storage blocked', 'SecurityError') },
     })
   })
-  await page.goto('/')
+  await page.goto('/#river')
   const button = page.getByRole('button', { name: 'River sounds' })
   await button.click()
   await expect(button).toHaveAttribute('aria-pressed', 'true')

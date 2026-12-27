@@ -87,26 +87,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #walk { display: none; }
 @media (pointer: coarse) {
   #prev, #next { display: none; }
-  #walk {
-    display: flex;
-    position: absolute;
-    gap: 10px;
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(12px, env(safe-area-inset-bottom));
-    touch-action: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-  }
-  #walk button {
-    width: 54px;
-    height: 54px;
-    background: #fffae3dc;
-    border: 3px solid var(--cream);
-    -webkit-tap-highlight-color: transparent;
-  }
-  #walk svg { width: 32px; height: 32px; pointer-events: none; }
-  #walk button:active { background: var(--gold); scale: .93; }
+  /* Keep single-step alternatives for keyboard and screen reader users. */
+  #walk { display: flex; position: absolute; left: 12px; bottom: 12px; }
+  #walk:not(:focus-within) { clip-path: inset(100%); }
+  #walk:focus-within { z-index: 3; }
   nav {
     left: auto;
     right: max(12px, env(safe-area-inset-right));
@@ -115,19 +99,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   }
   #home { width: min(185px, 100vw - 160px); font-size: 15px; }
 }
-@media (pointer: coarse) and (width > 640px) and (height > 640px) {
-  #walk button { width: 64px; height: 64px; }
-  #walk svg { width: 38px; height: 38px; }
-}
 @media (pointer: coarse) and (max-width: 335px) {
   #home { width: 44px; }
   #home span { display: none; }
 }
-@media (pointer: coarse) and (max-height: 480px) {
-  #walk { bottom: max(8px, env(safe-area-inset-bottom)); }
-  #walk button { width: 46px; height: 46px; }
-}
-
 #profile {
   width: min(420px, 94vw);
   max-width: none;
@@ -331,4 +306,34 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 @media (max-width: 375px) {
   header { inset-inline: 10px; gap: 6px; }
   header h1 { font-size: clamp(20px, 8vw, 30px); }
+}
+
+#gate {
+  display: block; background: transparent; box-shadow: none; color: inherit;
+  width: auto; height: auto; padding: 0; letter-spacing: inherit; white-space: nowrap;
+}
+#stick, #to-river, .plaza #markers, .plaza nav, .plaza #walk { display: none; }
+.loading main > :not(#scene) { visibility: hidden; }
+.plaza h1 { visibility: hidden; width: 0; }
+.plaza #to-river {
+  display: flex; width: auto; gap: 6px; position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right));
+  padding: 0 16px; background: var(--gold); font-size: 18px;
+}
+@media (pointer: coarse) {
+  #stick {
+    position: absolute; display: grid; place-items: center;
+    left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+    width: clamp(86px, 22vmin, 126px); aspect-ratio: 1; border-radius: 50%;
+    background: #143f3277; border: 3px solid var(--cream);
+    touch-action: none; user-select: none; -webkit-touch-callout: none; box-shadow: var(--shadow);
+  }
+  #stick::before {
+    content: ''; width: 44%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--cream); box-shadow: var(--shadow);
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+@media (max-width: 390px) {
+  .plaza #to-river { padding-inline: 10px; gap: 2px; font-size: 15px; right: 8px; }
 }
