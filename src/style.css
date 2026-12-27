@@ -210,3 +210,71 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #profile { scroll-padding-top: 0; }
   .notes { padding-inline: 12px; }
 }
+
+#boop {
+  position: absolute;
+  translate: -50%;
+  width: 116px;
+  height: 46px;
+  color: #145946;
+  font-size: 20px;
+  background: white;
+  isolation: isolate;
+}
+#boop::before, #boop::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  z-index: -1;
+}
+#boop::before { width: 42px; height: 40px; left: 21px; top: -9px; box-shadow: 30px 3px white; }
+#boop::after { width: 13px; height: 13px; bottom: -5px; right: 42px; box-shadow: 8px 11px 0 -3px white; }
+@media (prefers-reduced-motion: no-preference) {
+  #boop { transition: opacity .18s, display .18s allow-discrete; }
+  #boop[hidden] { opacity: 0; pointer-events: none; }
+  @starting-style { #boop { opacity: 0; } }
+}
+#encounter {
+  position: absolute;
+  top: 80px;
+  right: 12px;
+  width: min(300px, 100% - 24px);
+  max-height: calc(100% - 180px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: var(--cream);
+  box-shadow: var(--shadow);
+  font: 15px/1.3 system-ui;
+}
+#encounter.on-left { left: 12px; right: auto; }
+#encounter h2 {
+  display: flex;
+  gap: 8px;
+  font: 24px/44px "Lilita One", sans-serif;
+}
+#encounter button { font: 16px "Lilita One", sans-serif; box-shadow: 0 2px #afa779; height: auto; min-height: 44px; }
+#encounter #leave { float: right; width: 44px; background: #dcf6b1; }
+#encounter h2::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  background: url('/animals.webp') 0 var(--row) / 132px no-repeat;
+}
+#discovery { margin: 6px 0 10px; }
+.trail-actions, #snacks:not([hidden]) { display: flex; gap: 6px; clear: both; margin: 8px 0; }
+.trail-actions button, #snacks button { flex: 1; width: auto; border-radius: 14px; background: #bcebd4; }
+#feed, #snacks button { background: var(--gold); }
+#encounter small { display: block; font-size: 12px; }
+#encounter #leave { position: sticky; top: 0; }
+#encounter button:hover { scale: 1; }
+@media (orientation: landscape) {
+  #encounter { width: min(300px, 46%); }
+}
+@media (max-height: 480px) {
+  #encounter { top: 66px; max-height: calc(100% - 144px); padding-block: 6px; }
+  #discovery { margin: 2px 0 6px; }
+  #snacks:not([hidden]) + .trail-actions { display: none; }
+}

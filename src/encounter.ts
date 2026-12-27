@@ -1,0 +1,112 @@
+import { profiles } from './profiles'
+
+const snacks = {
+  turtle: { food: 'Fruit', icon: '🍎', hint: 'Look for something that grows on a tree.', why: 'Fruit is on my menu, along with seeds and water plants.' },
+  kingfisher: { food: 'Fish', icon: '🐟', hint: 'Look for a snack with fins.', why: 'I dive headfirst to catch small fish in the water.' },
+  otter: { food: 'Crab', icon: '🦀', hint: 'Look for a snack with pincers.', why: 'I feel for crabs with my sensitive paws.' },
+}
+type Resident = { id: keyof typeof profiles, name: string, frame: number }
+
+export class Encounter {
+  private cloud = document.getElementById('boop')!
+  private panel = document.getElementById('encounter')!
+  private message = document.getElementById('discovery')!
+  private snacks = document.getElementById('snacks')!
+  private more = document.getElementById('another')!
+  private feed = document.getElementById('feed')!
+  private friend?: Resident
+  private title = document.getElementById('friend')!
+  private dismissed = false
+  private next = new Map<string, number>()
+
+  constructor(private react: () => void, openProfile: () => void) {
+    this.cloud.onclick = () => {
+      this.cloud.hidden = true
+      this.panel.hidden = false
+      this.discover()
+      this.more.focus({ preventScroll: true })
+    }
+    this.more.onclick = () => this.discover()
+    this.feed.onclick = () => this.chooseSnack()
+    document.getElementById('read')!.onclick = () => {
+      this.dismiss()
+      openProfile()
+    }
+    document.getElementById('leave')!.onclick = () => this.dismiss()
+  }
+
+  reset() {
+    this.dismissed = false
+    this.friend = undefined
+    this.panel.hidden = this.cloud.hidden = true
+  }
+
+  dismiss() {
+    if (this.panel.hidden && this.cloud.hidden) return false
+    this.reset()
+    this.dismissed = true
+    return true
+  }
+
+  private discover() {
+    const { id } = this.friend!
+    const facts = profiles[id].facts
+    const index = this.next.get(id) ?? 0
+    this.next.set(id, (index + 1) % facts.length)
+    this.snacks.hidden = true
+    this.message.textContent = facts[index]
+    this.panel.scrollTop = 0
+    this.react()
+  }
+
+  private chooseSnack() {
+    const snack = snacks[this.friend!.id]
+    this.message.textContent = 'Which pretend snack would I eat?'
+    this.snacks.replaceChildren()
+    this.snacks.hidden = false
+    this.panel.scrollTop = 0
+    const choices = [snack, { food: 'Bread', icon: '🍞' }]
+    if (this.friend!.id === 'otter') choices.reverse()
+    for (const item of choices) {
+      const button = document.createElement('button')
+      button.textContent = item.icon + ' ' + item.food
+      button.onclick = () => {
+        if (item !== snack) {
+          this.message.textContent = snack.hint
+          return
+        }
+        this.message.textContent = snack.icon + ' ' + snack.why
+        this.panel.scrollTop = 0
+        this.snacks.hidden = true
+        this.more.focus({ preventScroll: true })
+        this.react()
+      }
+      this.snacks.append(button)
+    }
+    this.snacks.querySelector('button')!.focus()
+  }
+
+  update(animal: Resident, x: number, top: number, size: number, width: number, blocked: boolean, greeting: boolean) {
+    if (this.dismissed) return
+    if (blocked) {
+      if (this.friend) this.reset()
+      return
+    }
+    if (!this.friend) {
+      if (greeting) return
+      this.friend = animal
+      this.cloud.ariaLabel = 'Boop me! Learn about ' + animal.name
+      this.title.textContent = animal.name
+      this.title.style.setProperty('--row', -44 * Math.floor(animal.frame / 3) + 'px')
+      this.cloud.hidden = false
+    }
+    if (!this.panel.hidden) {
+      this.panel.classList.toggle('on-left', x >= width / 2)
+      return
+    }
+    const above = top > 148
+    const center = above ? x : x + (x > width / 2 ? -1 : 1) * (size / 2 + 70)
+    this.cloud.style.left = Math.max(66, Math.min(center, width - 66)) + 'px'
+    this.cloud.style.top = Math.max(80, top - 66) + 'px'
+  }
+}

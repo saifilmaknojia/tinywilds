@@ -57,6 +57,12 @@ Open the local URL printed by Vite. Hold the left or right arrow key to walk, or
 On touch screens, hold either bottom-left arrow to walk and lift your finger to stop. Tap the path to walk there.
 Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
 
+### Trail encounters
+
+Walk close to Fern, Pip or Sky and pause for a greeting. Select the “Boop me!” cloud to
+discover a fact or choose a pretend snack. Walk away or close the panel to keep exploring.
+Select Profile for the full card. In the wild, give animals space and never feed or touch them.
+
 ## Build for deployment
 
 ```sh
