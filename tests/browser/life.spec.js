@@ -32,3 +32,27 @@ test('water moves on its own, pauses for help and honors motion preferences', as
   await expect.poll(waterfall).not.toBe(still)
   expect(await page.pageErrors()).toEqual([])
 })
+
+test('each resident acts independently, yields to greetings and rests with reduced motion', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#markers button')).toHaveCount(3)
+  for (const index of [0, 1, 2]) {
+    await page.waitForFunction(i => {
+      const sprite = window.river.residents[i]
+      return sprite.frame.name === i * 3 + 1 && !sprite.anims.isPlaying
+    }, index, { timeout: 25000 })
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => window.river.residents.every((sprite, i) =>
+    sprite.angle === 0 && sprite.frame.name === i * 3))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForFunction(() => window.river.residents[0].frame.name === 1)
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 310
+  })
+  await page.waitForFunction(() => window.river.residents[0].anims.isPlaying)
+  await expect(page.locator('#boop')).toBeVisible()
+  expect(await page.evaluate(() => window.river.residents[0].frame.name)).toBe(0)
+  expect(await page.pageErrors()).toEqual([])
+})

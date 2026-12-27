@@ -1,3 +1,4 @@
+import { Idle } from './idle'
 import { RiverLife } from './riverLife'
 import { profile, showProfile } from './profiles'
 import { Encounter } from './encounter'
@@ -46,6 +47,7 @@ const stops = [
 
 class River extends Phaser.Scene {
   private life!: RiverLife
+  private idles: Idle[] = []
   private reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
@@ -84,6 +86,7 @@ class River extends Phaser.Scene {
       })
       return sprite
     })
+    this.idles = this.residents.map((sprite, i) => new Idle(sprite, animals[i]))
     const keyboard = this.input.keyboard!
     this.keys = { left: keyboard.addKey('LEFT'), right: keyboard.addKey('RIGHT') }
     this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
@@ -255,6 +258,8 @@ class River extends Phaser.Scene {
   update(_time: number, delta: number) {
     this.life.update(delta, this.reducedMotion.matches, profile.open || help.open)
     if (!profile.open) this.updateVisit(delta)
+    const seconds = profile.open || help.open ? 0 : Math.min(delta, 80) / 1000
+    this.idles.forEach((idle, i) => idle.update(seconds, this.nearby === i, this.reducedMotion.matches))
 
     const { width, height } = this.scale
     const { x, y, zoom } = this.view
