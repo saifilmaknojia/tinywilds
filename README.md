@@ -32,7 +32,7 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 - [ ] Interactive animal information cards
 - [ ] Additional animals and habitats
 - [ ] Animal sounds and ambient music
-- [ ] Geographic distribution maps
+- [x] Geographic distribution maps
 - [ ] Character customization
 
 ## Project Philosophy
@@ -111,3 +111,20 @@ checks that the canvas draws each animal's greeting in order, then opens and
 closes all three profiles. The greeting check assumes the current three-row
 animal sprite sheet. Record the URL, commit, browser and results in
 [issue #6](https://github.com/saifilmaknojia/tinywilds/issues/6).
+
+### Wildlife range maps
+
+Open **Life in the wild** in a profile. Orange shows a broad native region.
+These hand-drawn sketches summarize the existing profile descriptions reviewed
+on 2026-12-27. They omit local gaps, seasonal movement and individual waterways.
+They are unsuitable for identifying exact sightings or conservation boundaries.
+
+| Resident | Species and profile reference | Region |
+| --- | --- | --- |
+| Fern | Yellow-spotted river turtle, [Podocnemis unifilis](https://animaldiversity.org/accounts/Podocnemis_unifilis/) | Amazon and Orinoco basins |
+| Pip | Asian small-clawed otter, [Aonyx cinereus](https://animaldiversity.org/accounts/Amblonyx_cinereus/) (also Amblonyx cinereus) | South and Southeast Asia |
+| Sky | Common kingfisher, [Alcedo atthis](https://animaldiversity.org/accounts/Alcedo_atthis/) | Europe, Asia and parts of North Africa |
+
+Tiny Wilds drew the overlays in longitude and latitude. The public-domain
+[Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)
+comes from world-atlas 2.0.2 land-110m, converted to an SVG path at 0.1° precision.

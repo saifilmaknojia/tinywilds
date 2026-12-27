@@ -82,6 +82,18 @@
         <details>
           <summary>Life in the wild</summary>
           <div id="wild"></div>
+          <figure id="range-map">
+            <svg role="img" aria-labelledby="map-title">
+              <title id="map-title"></title>
+              <g transform="scale(1 -1)">
+                <clipPath id="coast"><use href="/land.svg#land"/></clipPath>
+                <use href="/land.svg#land" fill="#fbf4cf" stroke="#6baca1" stroke-width=".35"/>
+                <path id="region" clip-path="url(#coast)" fill="#ff9743" stroke="#9a451b" stroke-width=".65"/>
+              </g>
+            </svg>
+            <figcaption>Approximate native range</figcaption>
+            <small>Land · Natural Earth</small>
+          </figure>
         </details>
         <section class="care">
           <h3>How can you help?</h3>

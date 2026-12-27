@@ -218,6 +218,13 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   margin: 0;
   font: inherit;
 }
+#range-map { margin: 6px 0 14px; }
+#range-map svg { display: block; width: 100%; height: auto; background: #a8e4ed; border-radius: 14px; }
+#range-map figcaption { font-weight: bold; margin-top: 6px; }
+#range-map figcaption::before {
+  content: ''; display: inline-block; width: 14px; height: 10px; margin-right: 6px;
+  border: 2px solid #9a451b; border-radius: 4px; background: #ff9743;
+}
 #care-tip { margin: 5px 0 8px; }
 #conservation { display: inline-block; padding: 4px 10px; background: #def1cd; border-radius: 18px; font-size: 13px; }
 #profile footer { flex-wrap: wrap; margin-top: 6px; }
