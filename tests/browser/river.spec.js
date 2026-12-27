@@ -366,3 +366,24 @@ test('answers use distinct feedback and celebrate a correct choice', async ({ pa
   await expect(card.locator('.confetti').first()).toBeAttached()
   await expect(card.locator('.confetti')).toHaveCount(0)
 })
+
+test('Pip’s quiz celebration stays inside a compact phone profile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByTitle('Pip the Otter').click()
+  const card = page.locator('#profile')
+  await expect(card).toBeVisible({ timeout: 15000 })
+  await page.setViewportSize({ width: 320, height: 568 })
+  const overflow = await card.getByText('My paws', { exact: true }).evaluate(answer => {
+    const dialog = answer.closest('dialog')
+    answer.click()
+    const bursts = dialog.querySelectorAll('.confetti')
+    if (!bursts.length) throw new Error('Expected confetti')
+    for (const bit of bursts) {
+      const [animation] = bit.getAnimations()
+      animation.pause()
+      animation.currentTime = Number(animation.effect.getTiming().duration) * 0.95
+    }
+    return dialog.scrollWidth - dialog.clientWidth
+  })
+  expect(overflow).toBe(0)
+})
