@@ -84,6 +84,13 @@ test.describe('touch navigation', () => {
         const { explorer, residents } = window.river
         return explorer.x === x && !explorer.anims.isPlaying && !residents[index].anims.isPlaying
       }, { index, x: approaches[index] })
+      const card = page.locator('#profile')
+      await expect(card).toBeVisible()
+      await expect(card.locator('h2')).toHaveText(name.split(' ')[0])
+      await expect(card.locator('a')).toHaveCount(2)
+      await card.getByLabel('Close profile').tap()
+      await expect(card).toBeHidden()
+      expect(await page.evaluate(() => window.river.explorer.x)).toBe(approaches[index])
       await expect(marker).toBeInViewport()
       expect(await page.evaluate(() => window.river.explorer.flipX)).toBe(index < 2)
       expect(await page.evaluate(i => window.river.residents[i].frame.name, index)).toBe(index * 3)
@@ -162,4 +169,63 @@ test('Sky lands on the perch after a rapid return', async ({ page }) => {
   await page.waitForFunction(() => window.greetings.length === 2)
   await page.waitForFunction(() => !window.river.tweens.isTweening(window.river.residents[2]))
   expect(await page.evaluate(() => window.river.residents[2].y)).toBe(landing)
+})
+
+test('keyboard opens a profile and Escape keeps the explorer at the lookout', async ({ page }) => {
+  await page.getByTitle('Fern the Turtle').press('Enter')
+  const card = page.getByRole('dialog', { name: 'Fern' })
+  await expect(card).toBeVisible({ timeout: 15000 })
+  await expect(card).toContainText('Yellow-spotted river turtle')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
+  await expect(page.locator('#home')).toHaveText('Fern the Turtle')
+  expect(await page.evaluate(() => window.river.destination)).toBe(410)
+})
+
+test('walking away cancels a pending profile', async ({ page }) => {
+  await page.getByTitle('Sky the Kingfisher').click()
+  await page.waitForFunction(() => window.river.explorer.x > 195)
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(() => window.river.explorer.x === 135)
+  await page.keyboard.up('ArrowLeft')
+  expect(await page.evaluate(() => window.river.pendingProfile)).toBeNull()
+  await expect(page.locator('#profile')).toBeHidden()
+})
+
+test('profile stays open while the camera and animal targets resize', async ({ page }) => {
+  const fern = page.getByTitle('Fern the Turtle')
+  await fern.click()
+  const card = page.locator('#profile')
+  await expect(card).toBeVisible({ timeout: 15000 })
+  const oldWidth = await fern.evaluate(button => button.style.width)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => fern.evaluate(button => button.style.width)).not.toBe(oldWidth)
+  await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(844 / 941)
+  await expect(card).toBeVisible()
+  expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
+})
+
+test('profile waits for idle when returning within the same greeting radius', async ({ page }) => {
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 180
+    river.nearby = 0 // Fern has already greeted the explorer on this visit.
+  })
+  await page.getByTitle('Fern the Turtle').click()
+  await expect(page.locator('#profile')).toBeVisible({ timeout: 15000 })
+  expect(await page.evaluate(() => window.greetings)).toEqual([])
+  expect(await page.evaluate(() => window.river.explorer.anims.isPlaying)).toBe(false)
+})
+
+test('arrows in help leave a pending animal visit intact', async ({ page }) => {
+  await page.getByTitle('Pip the Otter').click()
+  await page.locator('#help').click()
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(() => window.river.keys.left.isDown && !window.river.explorer.anims.isPlaying)
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await page.keyboard.up('ArrowLeft')
+  expect(await page.evaluate(() => window.river.pendingProfile)).toBe(1)
+  await page.getByText('Got it').click()
+  await expect(page.getByRole('dialog', { name: 'Pip' })).toBeVisible({ timeout: 15000 })
 })

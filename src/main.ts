@@ -1,3 +1,4 @@
+import { profile, showProfile } from './profiles'
 import Phaser from 'phaser'
 import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
@@ -35,7 +36,7 @@ const animals = [
     id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310,
     greeting: [7, 8, 7, 8, 7, 8, 7, 8, 7, 6], fps: 10,
   },
-]
+] as const
 const stops = [
   { name: 'Tropical River', x: trail[0][0], y: trail[0][1], approach: trail[0][0] },
   ...animals,
@@ -44,6 +45,7 @@ const stops = [
 class River extends Phaser.Scene {
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
+  private pendingProfile: number | null = null
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
@@ -68,7 +70,7 @@ class River extends Phaser.Scene {
       const sprite = this.add.sprite(x, y, 'animals', frame).setOrigin(0.5, feet).setDisplaySize(size, size)
       sprite.anims.create({
         key: animal.id,
-        frames: this.anims.generateFrameNumbers('animals', { frames: animal.greeting }),
+        frames: this.anims.generateFrameNumbers('animals', { frames: [...animal.greeting] }),
         frameRate: animal.fps,
       })
       return sprite
@@ -85,7 +87,10 @@ class River extends Phaser.Scene {
       const button = document.createElement('button')
       button.title = name + ' the ' + species
       button.ariaLabel = 'Visit ' + button.title
-      button.onclick = () => this.visit(index + 1)
+      button.onclick = () => {
+        this.visit(index + 1)
+        this.pendingProfile = index
+      }
       document.getElementById('markers')!.append(button)
       return button
     })
@@ -98,7 +103,7 @@ class River extends Phaser.Scene {
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
-      if (help.open || event.repeat) return
+      if (help.open || profile.open || event.repeat) return
       if (event.key === 'Escape') this.visit(0)
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
@@ -123,6 +128,7 @@ class River extends Phaser.Scene {
       button.onpointerdown = event => {
         if (event.button !== 0 || this.held) return
         button.setPointerCapture(event.pointerId)
+        this.pendingProfile = null
         this.destination = this.explorer.x
         this.held = { pointer: event.pointerId, direction }
       }
@@ -146,6 +152,7 @@ class River extends Phaser.Scene {
   }
 
   private moveTo(x: number) {
+    this.pendingProfile = null
     this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.explorer.stop().setFrame(0).setPosition(this.destination, trailHeight(this.destination))
@@ -157,7 +164,10 @@ class River extends Phaser.Scene {
     const player = this.explorer
     const step = walkStep(player.x, this.destination, delta,
       left.isDown || this.held?.direction === -1, right.isDown || this.held?.direction === 1)
-    if (!help.open) this.destination = step.destination
+    if (!help.open) {
+      if (left.isDown || right.isDown || this.held) this.pendingProfile = null
+      this.destination = step.destination
+    }
     if (help.open || step.x === player.x) {
       player.stop().setFrame(0)
       const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)
@@ -215,9 +225,21 @@ class River extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number) {
+  private updateVisit(delta: number) {
     this.walk(Math.min(delta, 50))
     this.greetOnApproach()
+    const index = this.pendingProfile
+    if (index !== null && !help.open && !this.explorer.anims.isPlaying &&
+        this.explorer.x === animals[index].approach &&
+        !this.residents[index].anims.isPlaying && !this.tweens.isTweening(this.view)) {
+      this.pendingProfile = null
+      showProfile(animals[index])
+    }
+  }
+
+  update(_time: number, delta: number) {
+    if (!profile.open) this.updateVisit(delta)
+
     const { width, height } = this.scale
     const { x, y, zoom } = this.view
     // Keep the explorer in frame while walking away from a zoomed lookout.
