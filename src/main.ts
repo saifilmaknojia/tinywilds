@@ -236,7 +236,9 @@ class River extends Phaser.Scene {
     const controls = document.getElementById('walk')!.getBoundingClientRect()
     this.clearance = controls.height ? height - controls.top + 10 : 0
     const scale = Math.max(width / 1672, height / 941)
-    const zoom = index ? Math.max(scale, Math.min(width / 760, height / 530)) : scale
+    const tablet = !smallScreen && matchMedia('(pointer: coarse)').matches
+    const lookoutZoom = tablet ? Math.min(width / 920, height / 640) : Math.min(width / 760, height / 530)
+    const zoom = index ? Math.max(scale, lookoutZoom) : scale
     const narrow = width / scale < 1470
     const target = {
       x: index || narrow ? stop.x : 836,

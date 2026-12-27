@@ -105,6 +105,18 @@ test.describe('touch navigation', () => {
     expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
   })
 
+  test('tablet lookouts keep larger walk buttons and a wider view', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.waitForFunction(() => window.river.scale.width === 1280)
+    await page.getByTitle('Pip the Otter').tap()
+    await page.getByLabel('Close profile').tap()
+    for (const button of await page.locator('#walk button').all()) {
+      await expect(button).toHaveCSS('width', '64px')
+      await expect(button).toHaveCSS('height', '64px')
+    }
+    await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(1.25)
+  })
+
   test('a held tablet arrow keeps the same stride on the last climb', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByTitle('Sky the Kingfisher').tap()
