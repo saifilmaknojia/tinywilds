@@ -186,7 +186,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 }
 #answers button[data-result="correct"] { background: #176349; color: white; }
 #answers button[data-result="hint"] { background: #ffe6b0; border-color: #e7b74a; }
-#feedback:empty { display: none; }
+#feedback:empty { margin: 0; }
 #feedback { margin: 12px 0; font-weight: 600; }
 #profile details { margin: 16px 0 12px; border-block: 1px solid #16443732; }
 #profile summary { font: 20px/48px "Lilita One", sans-serif; cursor: pointer; }

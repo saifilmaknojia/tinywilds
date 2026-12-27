@@ -255,6 +255,7 @@ test.describe('Animal discoveries', () => {
       await expect(fact).toHaveText(first)
       await card.getByLabel('Previous fact').tap()
       await expect(card.locator('#counter')).toHaveText('5 of 5')
+      await expect(card.getByRole('status')).toHaveCount(1)
       await card.getByRole('button', { name: guess }).tap()
       await expect(card.getByRole('status')).toContainText('Try again')
       await card.getByRole('button', { name: answer }).tap()
