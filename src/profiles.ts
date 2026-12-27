@@ -1,8 +1,12 @@
 import { prepareCall } from './calls'
 import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 
+// Regional sketches in longitude/latitude, clipped to land. SVG view boxes
+// use negative latitude for north. See README for sources and limitations.
 export const profiles = {
   turtle: {
+    viewBox: '-119 -29 119 70',
+    region: 'M-75 4 L-69 9 -62 9 -61 6 -66 3 -59 1 -50 0 -49 -6 -54 -12 -62 -15 -69 -12 -75 -9 -79 -3 Z',
     common: 'Yellow-spotted river turtle', scientific: 'Podocnemis unifilis',
     status: 'Vulnerable', diet: 'Fruits, seeds and water plants.',
     behavior: 'Females dig nests in sandy banks to lay their eggs.',
@@ -25,6 +29,8 @@ export const profiles = {
     account: 'Podocnemis_unifilis',
   },
   otter: {
+    viewBox: '45 -46 111 65',
+    region: 'M73 16 L77 13 77 8 75 9 Z M80 28 L89 28 97 27 104 24 111 22 108 11 104 10 101 14 103 3 110 0 118 7 120 2 116 -4 114 -9 105 -8 98 -1 96 8 92 20 86 25 Z M118 8 L120 12 120 9 Z',
     common: 'Asian small-clawed otter', scientific: 'Aonyx cinereus',
     status: 'Vulnerable', diet: 'Crabs, snails and small fish.',
     behavior: 'Family groups hunt and play together.',
@@ -47,6 +53,8 @@ export const profiles = {
     account: 'Amblonyx_cinereus',
   },
   kingfisher: {
+    viewBox: '-23 -78 187 110',
+    region: 'M-10 58 L-3 59 5 54 15 60 31 60 50 56 80 56 105 55 134 54 144 46 142 32 122 20 120 4 111 -7 103 -7 97 10 83 7 76 6 67 24 48 29 36 31 32 29 31 32 18 40 10 36 -7 31 -11 39 Z',
     common: 'Common kingfisher', scientific: 'Alcedo atthis',
     status: 'Least Concern', diet: 'Mostly small fish, plus aquatic insects.',
     behavior: 'It watches from a perch and dives headfirst to catch fish.',
@@ -140,6 +148,9 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
     row.append(createElement(icon), heading, value)
     field('wild').append(row)
   }
+  field('range-map').querySelector('svg')!.setAttribute('viewBox', info.viewBox)
+  field('map-title').textContent = info.common + ' · ' + info.range
+  field('region').setAttribute('d', info.region)
   const [account, assessment] = profile.querySelectorAll<HTMLAnchorElement>('footer a')
   account.href = 'https://animaldiversity.org/accounts/' + info.account + '/'
   assessment.href = 'https://www.iucnredlist.org/search?query=' + encodeURIComponent(info.scientific) + '&searchType=species'
