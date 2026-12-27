@@ -32,7 +32,46 @@
       <p>Select the map or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
-    <dialog id="profile" aria-labelledby="animal-name"></dialog>
+    <dialog id="profile" aria-labelledby="animal-name">
+      <div class="identity">
+        <button class="close-card" aria-label="Close profile"><i data-lucide="x"></i></button>
+        <div class="portrait" aria-hidden="true"></div>
+        <h2 id="animal-name"></h2>
+        <strong id="common"></strong>
+        <i id="scientific"></i>
+      </div>
+      <div class="notes">
+        <div id="hello"></div>
+        <section class="discovery" aria-label="Animal facts">
+          <div class="fact-heading"><i data-lucide="lightbulb"></i><h3>Did you know?</h3></div>
+          <div id="fact" aria-live="polite"></div>
+          <div class="browse">
+            <button aria-label="Previous fact"><i data-lucide="chevron-left"></i></button>
+            <strong id="counter"></strong>
+            <button aria-label="Next fact"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </section>
+        <section class="guess" aria-labelledby="question">
+          <h3 id="question"></h3>
+          <div id="answers"></div>
+          <div role="status" id="feedback"></div>
+        </section>
+        <details>
+          <summary>Life in the wild</summary>
+          <div id="wild"></div>
+        </details>
+        <section class="care">
+          <h3>How can you help?</h3>
+          <div id="care-tip"></div>
+          <strong id="conservation"></strong>
+        </section>
+        <footer>
+          <i data-lucide="book-open"></i>
+          <a target="_blank" rel="noopener noreferrer">Animal Diversity Web</a>
+          <a target="_blank" rel="noopener noreferrer">IUCN Red List</a>
+        </footer>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

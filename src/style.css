@@ -119,40 +119,91 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 }
 
 #profile {
-  width: min(380px, 94vw);
+  width: min(420px, 94vw);
   max-width: none;
   max-height: 92dvh;
   box-sizing: border-box;
-  padding: 20px;
-  font: 15px/1.35 system-ui;
+  padding: 0;
+  font: 15px/1.4 system-ui;
   overscroll-behavior: contain;
-  background: linear-gradient(#c0efd1, var(--cream) 150px);
+  scroll-padding-top: 125px;
 }
-#profile button { position: sticky; float: right; top: 0; width: 44px; height: 44px; }
+.identity {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flow-root;
+  padding: 12px;
+  background: linear-gradient(125deg, #92e8be, #dcf6b1);
+}
+.close-card { float: right; width: 44px; height: 44px; }
 .portrait {
   float: left;
   width: 96px;
   height: 96px;
-  background: url('/animals.webp') 0 0 / 288px;
+  background: url('/animals.webp') 0 0 / 288px no-repeat;
   margin-right: 10px;
+  border-radius: 50%;
+  background-color: #fff9d8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #profile[open] .portrait { animation: greet 1.2s step-end; }
+  @keyframes greet {
+    20%, 65% { background-position-x: -96px; }
+    40% { background-position-x: -192px; }
+  }
 }
 #profile h2 { font: 34px "Lilita One", sans-serif; }
-#profile i { display: block; font-size: 14px; }
-#profile span { display: inline-block; padding: 4px 10px; margin: 6px 0; border-radius: 18px; font-weight: bold; font-size: 13px; }
-.vulnerable { background: #ffdd91; color: #773508; }
-.stable { background: #b8ecbe; }
+#profile i { display: block; font-size: 13px; }
+.notes { padding: 14px 18px 10px; }
+#profile h3 { font: 21px/1.12 "Lilita One", sans-serif; margin: 0; }
+.discovery {
+  background: #ffeb9c;
+  border-radius: 20px;
+  padding: 12px 14px 10px;
+  margin: 14px 0 18px;
+  box-shadow: 0 3px #edc461;
+}
+.fact-heading, .browse, #answers, #profile footer { display: flex; align-items: center; gap: 8px; }
+.fact-heading svg { fill: var(--gold); }
+#fact { margin: 6px 0; min-height: 4.2em; }
+.browse { justify-content: space-between; }
+.browse button { width: 44px; height: 44px; background: var(--gold); box-shadow: 0 2px #c88719; }
+#answers { margin: 10px 0; }
+#answers button {
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  height: auto;
+  flex: 1;
+  align-self: stretch;
+  border: 2px solid #88c8a5;
+  box-shadow: 0 2px #65a784;
+  border-radius: 16px;
+  padding: 6px;
+  font: bold 14px/1.2 system-ui;
+  background: #e3f7db;
+}
+#answers button[data-result="correct"] { background: #176349; color: white; }
+#answers button[data-result="hint"] { background: #ffe6b0; border-color: #e7b74a; }
+#feedback:empty { margin: 0; }
+#feedback { margin: 12px 0; font-weight: 600; }
+#profile details { margin: 16px 0 12px; border-block: 1px solid #16443732; }
+#profile summary { font: 20px/48px "Lilita One", sans-serif; cursor: pointer; }
 #profile p {
-  clear: both;
   display: grid;
   grid-template-columns: 22px 72px 1fr;
   gap: 6px;
-  padding: 10px 0;
+  padding: 8px 0;
   margin: 0;
   font: inherit;
-  border-bottom: 1px solid #16443721;
 }
-#profile svg { width: 19px; height: 19px; color: #287252; }
-#profile aside { background: #ffedaf; padding: 12px; border-radius: 15px; margin: 12px 0; }
-#profile aside b { display: block; font: 20px "Lilita One", sans-serif; }
-#profile footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-#profile a { font-size: 13px; color: inherit; }
+#care-tip { margin: 5px 0 8px; }
+#conservation { display: inline-block; padding: 4px 10px; background: #def1cd; border-radius: 18px; font-size: 13px; }
+#profile footer { flex-wrap: wrap; margin-top: 6px; }
+#profile a { font-size: 13px; color: inherit; padding: 10px 0; }
+@media (max-height: 540px), (max-width: 360px) {
+  .identity { position: static; }
+  #profile { scroll-padding-top: 0; }
+  .notes { padding-inline: 12px; }
+}

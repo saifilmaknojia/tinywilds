@@ -1,4 +1,4 @@
-import { BookOpen, Leaf, MapPin, Waves, Footprints, X, createElement } from 'lucide'
+import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 
 export const profiles = {
   turtle: {
@@ -7,7 +7,20 @@ export const profiles = {
     behavior: 'Females dig nests in sandy banks to lay their eggs.',
     habitat: 'Rivers, lakes and flooded forests.',
     range: 'The Amazon and Orinoco river basins in South America.',
-    fact: 'Instead of pulling its head straight back, this turtle folds its neck sideways under its shell.',
+    hello: 'See those yellow spots? Look closely at my head. When I get a fright, I can make it disappear!',
+    facts: [
+      'I bend my neck sideways and tuck my head under the edge of my shell.',
+      'Imagine swimming between trees! Flooded forests are one of my homes.',
+      'My menu includes fruit, seeds and plants that grow in the water.',
+      'My wild relatives live in two huge river basins in South America, the Amazon and the Orinoco.',
+      'A mother turtle digs a nest in a sandy bank to lay her eggs.',
+    ],
+    question: 'How do I hide my head?',
+    answers: ['Straight back', 'Sideways', 'Under a leaf'],
+    correct: 1,
+    explanation: 'My neck folds to the side instead of going straight back.',
+    hint: 'Imagine resting your chin on one shoulder.',
+    care: 'Watch from a distance on sandy riverbanks. There may be turtle eggs under your feet.',
     account: 'Podocnemis_unifilis',
   },
   otter: {
@@ -16,7 +29,20 @@ export const profiles = {
     behavior: 'Family groups hunt and play together.',
     habitat: 'Shallow streams, marshes and mangroves.',
     range: 'South and Southeast Asia, from India to Indonesia.',
-    fact: 'Its short claws leave its sensitive fingertips free to feel for prey in muddy water.',
+    hello: 'Come hunting with me! The water is muddy and a crab is hiding under a rock. How will I find it?',
+    facts: [
+      'My claws are so short that I can feel around with my fingertips, even in muddy water.',
+      'My family plays together. We go hunting together, too!',
+      'Mangroves and marshes are two of the places I call home.',
+      'What do a crab and a snail have in common? They’re both on my menu!',
+      'My wild relatives live in parts of South and Southeast Asia, from India to Indonesia.',
+    ],
+    question: 'What helps me feel for crabs?',
+    answers: ['My tail', 'My ears', 'My paws'],
+    correct: 2,
+    explanation: 'My sensitive fingertips can find prey even when the water is muddy.',
+    hint: 'Think about the part of your body you use to pick up a pebble.',
+    care: 'Pick up litter with a grown-up before it washes into streams where otters hunt.',
     account: 'Amblonyx_cinereus',
   },
   kingfisher: {
@@ -25,33 +51,72 @@ export const profiles = {
     behavior: 'It watches from a perch and dives headfirst to catch fish.',
     habitat: 'Streams, ponds and rivers with clear water.',
     range: 'Across much of Europe and Asia and parts of North Africa.',
-    fact: 'A pair digs a tunnel into a riverbank and raises its chicks in a chamber at the end.',
+    hello: 'See me sitting still above the water? I’m watching for a tiny flash of silver. Then… splash!',
+    facts: [
+      'My nest is at the end of a tunnel. A pair of kingfishers digs it into a riverbank.',
+      'I dive headfirst from my perch to catch fish just below the surface.',
+      'Fish are my favorite meal, but I also eat insects that live in the water.',
+      'Look for me by clear water. A pond, a stream or a river can be my fishing spot.',
+      'My wild relatives live across much of Europe and Asia and in parts of North Africa.',
+    ],
+    question: 'Where would you find my nest?',
+    answers: ['A bank tunnel', 'A lily pad', 'A treetop'],
+    correct: 0,
+    explanation: 'My chicks grow up in a little room at the far end of the tunnel.',
+    hint: 'Look for a little round hole in the steep side of the river.',
+    care: 'Keep your distance from holes in riverbanks so nesting birds can come and go safely.',
     account: 'Alcedo_atthis',
   },
 }
 
 export const profile = document.querySelector<HTMLDialogElement>('#profile')!
 
+const lastFact = new Map<keyof typeof profiles, number>()
+const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
+profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
+
 export function showProfile(animal: { id: keyof typeof profiles, name: string, frame: number }) {
   const info = profiles[animal.id]
-  const title = document.createElement('h2')
-  title.id = 'animal-name'
-  title.textContent = animal.name
-  const portrait = document.createElement('div')
-  portrait.className = 'portrait'
-  portrait.style.backgroundPosition = (animal.frame % 3) * -96 + 'px ' + Math.floor(animal.frame / 3) * -96 + 'px'
-  const common = document.createElement('strong')
-  common.textContent = info.common
-  const scientific = document.createElement('i')
-  scientific.textContent = info.scientific
-  const status = document.createElement('span')
-  status.textContent = 'IUCN · ' + info.status
-  status.className = info.status === 'Vulnerable' ? 'vulnerable' : 'stable'
-  const close = document.createElement('button')
-  close.ariaLabel = 'Close profile'
-  close.append(createElement(X))
-  close.onclick = () => profile.close()
-  profile.replaceChildren(close, portrait, title, common, scientific, status)
+  field('animal-name').textContent = animal.name
+  field('common').textContent = info.common
+  field('scientific').textContent = info.scientific
+  field('hello').textContent = info.hello
+  field('care-tip').textContent = info.care
+  field('conservation').textContent = 'IUCN · ' + info.status
+  const portrait = profile.querySelector<HTMLElement>('.portrait')!
+  portrait.style.backgroundPositionY = Math.floor(animal.frame / 3) * -96 + 'px'
+
+  function browse(offset: number) {
+    const count = info.facts.length
+    const index = ((lastFact.get(animal.id) ?? -1) + offset + count) % count
+    lastFact.set(animal.id, index)
+    field('fact').textContent = info.facts[index]
+    field('counter').textContent = (index + 1) + ' of ' + count
+  }
+  const [previous, next] = profile.querySelectorAll<HTMLButtonElement>('.browse button')
+  previous.onclick = () => browse(-1)
+  next.onclick = () => browse(1)
+  browse(1)
+
+  field('question').textContent = info.question
+  const feedback = field('feedback')
+  feedback.textContent = ''
+  const answers = field('answers')
+  answers.replaceChildren()
+  info.answers.forEach((answer, index) => {
+    const button = document.createElement('button')
+    button.textContent = answer
+    button.onclick = () => {
+      const correct = index === info.correct
+      for (const choice of answers.children) choice.removeAttribute('data-result')
+      button.dataset.result = correct ? 'correct' : 'hint'
+      feedback.textContent = correct ? 'You got it! ' + info.explanation : 'Try again! ' + info.hint
+    }
+    answers.append(button)
+  })
+
+  profile.querySelector('details')!.open = false
+  field('wild').replaceChildren()
   for (const [icon, label, value] of [
     [Leaf, 'Diet', info.diet], [Footprints, 'Behavior', info.behavior],
     [Waves, 'Habitat', info.habitat], [MapPin, 'Range', info.range],
@@ -60,26 +125,11 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
     const heading = document.createElement('b')
     heading.textContent = label
     row.append(createElement(icon), heading, value)
-    profile.append(row)
+    field('wild').append(row)
   }
-  const fact = document.createElement('aside')
-  const prompt = document.createElement('b')
-  prompt.textContent = 'Did you know?'
-  fact.append(prompt, info.fact)
-  const sources = document.createElement('footer')
-  sources.append(createElement(BookOpen))
-  for (const [label, href] of [
-    ['Animal Diversity Web', 'https://animaldiversity.org/accounts/' + info.account + '/'],
-    ['IUCN Red List', 'https://www.iucnredlist.org/search?query=' + encodeURIComponent(info.scientific) + '&searchType=species'],
-  ]) {
-    const link = document.createElement('a')
-    link.href = href
-    link.target = '_blank'
-    link.rel = 'noopener noreferrer'
-    link.textContent = label
-    sources.append(link)
-  }
-  profile.append(fact, sources)
+  const [account, assessment] = profile.querySelectorAll('a')
+  account.href = 'https://animaldiversity.org/accounts/' + info.account + '/'
+  assessment.href = 'https://www.iucnredlist.org/search?query=' + encodeURIComponent(info.scientific) + '&searchType=species'
   profile.showModal()
   profile.scrollTop = 0
 }

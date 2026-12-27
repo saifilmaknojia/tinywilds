@@ -229,3 +229,50 @@ test('arrows in help leave a pending animal visit intact', async ({ page }) => {
   await page.getByText('Got it').click()
   await expect(page.getByRole('dialog', { name: 'Pip' })).toBeVisible({ timeout: 15000 })
 })
+
+test.describe('Animal discoveries', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' })
+
+  for (const [animal, answer, guess] of [
+    ['Fern the Turtle', 'Sideways', 'Straight back'],
+    ['Pip the Otter', 'My paws', 'My ears'],
+    ['Sky the Kingfisher', 'A bank tunnel', 'A treetop'],
+  ]) {
+    test(animal + ' offers five facts, a hint and a fresh visit', async ({ page }) => {
+      const card = page.locator('#profile')
+      const marker = page.getByTitle(animal)
+      await marker.tap()
+      await expect(card).toBeVisible({ timeout: 12000 })
+      await page.setViewportSize({ width: 390, height: 844 })
+      const fact = card.locator('#fact')
+      const first = await fact.innerText()
+      const seen = new Set()
+      for (let i = 0; i < 5; i++) {
+        seen.add(await fact.innerText())
+        await card.getByLabel('Next fact').tap()
+      }
+      expect(seen.size).toBe(5)
+      await expect(fact).toHaveText(first)
+      await card.getByLabel('Previous fact').tap()
+      await expect(card.locator('#counter')).toHaveText('5 of 5')
+      // Leave on a middle fact so resetting to the first on reopen would fail.
+      await card.getByLabel('Previous fact').tap()
+      await expect(card.locator('#counter')).toHaveText('4 of 5')
+      await expect(card.getByRole('status')).toHaveCount(1)
+      await card.getByRole('button', { name: guess }).tap()
+      await expect(card.getByRole('status')).toContainText('Try again')
+      await card.getByRole('button', { name: answer }).tap()
+      await expect(card.getByRole('status')).toContainText('You got it')
+      await card.locator('summary').tap()
+      await expect(card.locator('#wild')).toBeVisible()
+      expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await card.getByLabel('Close profile').tap()
+      await marker.tap()
+      await expect(card).toBeVisible()
+      await expect(card.locator('#counter')).toHaveText('5 of 5')
+      await expect(fact).toHaveText([...seen][4])
+      await expect(card.locator('#feedback')).toBeEmpty()
+      await expect(card.locator('#wild')).toBeHidden()
+    })
+  }
+})

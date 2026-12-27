@@ -3,12 +3,12 @@ import Phaser from 'phaser'
 import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
   ChevronLeft, ChevronRight, CircleQuestionMark, Map,
-  Maximize, Minimize, createIcons, createElement,
+  Maximize, Minimize, Lightbulb, X, BookOpen, createIcons, createElement,
 } from 'lucide'
 import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
 
-createIcons({ icons: { ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
+createIcons({ icons: { Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
 
 const help = document.querySelector('dialog')!
 document.getElementById('help')!.onclick = () => help.showModal()
