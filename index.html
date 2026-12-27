@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tiny Wilds · Tropical River</title>
   </head>
-  <body>
-    <main aria-label="Tropical River habitat">
+  <body class="loading">
+    <main aria-label="Tropical River habitat and Twin Bridges">
       <div id="scene" aria-hidden="true"></div>
       <div id="markers"></div>
       <button id="boop" hidden>Boop me!</button>
@@ -28,7 +28,10 @@
         <button id="help" aria-label="How to explore"><i data-lucide="circle-help"></i></button>
         <button id="fullscreen" aria-label="Enter fullscreen"><i data-lucide="maximize"></i></button>
       </header>
-      <div id="walk" role="group" aria-label="Hold to walk">
+      <div id="stick" role="group" aria-label="Drag to walk"></div>
+      <button id="cross">Twin Bridges <i data-lucide="chevron-right"></i></button>
+      <button id="back"><i data-lucide="chevron-left"></i> Tropical River</button>
+      <div id="walk" role="group" aria-label="Step along the trail">
         <button aria-label="Walk left"><i data-lucide="chevron-left"></i></button>
         <button aria-label="Walk right"><i data-lucide="chevron-right"></i></button>
       </div>
@@ -42,9 +45,10 @@
     </main>
     <dialog aria-labelledby="title">
       <h2 id="title">Explore Tropical River</h2>
-      <p>Hold the left or right arrow on your keyboard or touch screen to walk. Release to stop. Tap the path to walk there. Select an animal to visit and open its profile after the greeting.</p>
+      <p>Hold left or right, use A or D, or drag the joystick to walk. Release to stop. Tap the path to walk there. Select an animal to visit and open its profile after the greeting.</p>
       <p>Walk up to an animal and wait for the “Boop me!” cloud. Tap it to play or press Enter while the cloud is focused.</p>
       <p>Use the speaker to turn the river and rustling leaves on or off. You can still play animal calls separately.</p>
+      <p>Keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
       <p>Select the map or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>

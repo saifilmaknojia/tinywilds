@@ -1,0 +1,124 @@
+import Phaser from 'phaser'
+import { distance, route, start, steer, type Point } from './bridgePath'
+
+export class Bridges {
+  private layer: Phaser.GameObjects.Container
+  private explorer: Phaser.GameObjects.Sprite
+  private shadow: Phaser.GameObjects.Ellipse
+  private water: Phaser.GameObjects.Graphics
+  private target: Point[] = []
+  private facing = 'walk'
+  private center = { ...start }
+  private elapsed = 0
+  private reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  constructor(private scene: Phaser.Scene, private leave: (walked: boolean) => void) {
+    const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
+    // Extend the canopy so the header never covers the upstream path.
+    scene.textures.get('bridges').add('canopy', 0, 0, 0, 1254, 86)
+    const canopy = scene.add.image(0, -118, 'bridges', 'canopy').setOrigin(0).setDisplaySize(1254, 204)
+    this.water = scene.add.graphics()
+    this.shadow = scene.add.ellipse(0, 0, 58, 11, 0x492c15, 0.28)
+    const sheet = scene.textures.get('vertical')
+    for (const [row, key] of ['south', 'north'].entries()) {
+      // Align the feet and centers of the individually painted poses.
+      const frames = [122, 327, 536, 751].map((center, i) => {
+        const frame = key + i
+        sheet.add(frame, 0, center - 74, row * 288 + 3, 148, 270)
+        return { key: 'vertical', frame }
+      })
+      scene.anims.create({ key, frames: [frames[1], frames[0], frames[2], frames[3], frames[0], frames[2]], frameRate: 10, repeat: -1 })
+    }
+    this.explorer = scene.add.sprite(0, 0, 'explorer').setOrigin(0.5, 0.97)
+    // Paint the near posts and rope in front of the walker's shoes.
+    const upper = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(371, 201, 339, 55)
+    const lower = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(348, 892, 393, 69)
+    this.layer = scene.add.container(0, 0, [background, canopy, this.water, this.shadow, this.explorer, upper, lower])
+      .setVisible(false)
+  }
+
+  get active() { return this.layer.visible }
+
+  open() {
+    this.layer.visible = true
+    document.body.classList.add('bridges')
+    this.target = []
+    this.facing = 'walk'
+    this.explorer.stop().setFlipX(false).setPosition(start.x, start.y)
+    this.update(0, 0, 0)
+  }
+
+  close(walked = false) {
+    this.pause()
+    this.layer.visible = false
+    document.body.classList.remove('bridges')
+    this.leave(walked)
+  }
+
+  pause() { this.explorer.stop() }
+
+  go(point: Point) {
+    const path = route(this.explorer, point)
+    if (path.length) this.target = path
+  }
+
+  update(delta: number, dx: number, dy: number) {
+    const player = this.explorer
+    const { x, y } = player
+    const stride = 220 * Math.min(delta, 50) / 1000
+    if (dx || dy) {
+      this.target = []
+      const next = steer(player, dx, dy, stride)
+      player.setPosition(next.x, next.y)
+    } else if (this.target.length) {
+      const next = this.target[0]
+      const length = distance(player, next)
+      if (this.reduced.matches) {
+        const end = this.target.at(-1)!
+        player.setPosition(end.x, end.y)
+        this.target = []
+      } else if (length <= stride) {
+        player.setPosition(next.x, next.y)
+        this.target.shift()
+      } else {
+        player.setPosition(x + (next.x - x) * stride / length, y + (next.y - y) * stride / length)
+      }
+    }
+    if (player.x <= 28) return this.close(true)
+    if (distance(player, { x, y }) > 0.05 && !this.reduced.matches) {
+      this.facing = Math.abs(player.x - x) > Math.abs(player.y - y) ? 'walk' : player.y > y ? 'south' : 'north'
+      player.play(this.facing, true)
+      player.setFlipX(this.facing === 'walk' ? player.x < x : player.anims.currentFrame!.index >= 4)
+    } else if (this.facing === 'walk') player.stop().setTexture('explorer', 0)
+    else player.stop().setFlipX(false).setTexture('vertical', this.facing + '0')
+
+    const { width, height } = this.scene.scale
+    const zoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const scale = Math.min(width, height) <= 640 ? 0.31 : 0.36
+    player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
+    this.shadow.setPosition(player.x, player.y).setScale(scale / 0.36)
+    const follow = this.reduced.matches || !delta ? 1 : 1 - Math.exp(-delta / 90)
+    this.center.x += (player.x - this.center.x) * follow
+    this.center.y += (player.y - 48 - this.center.y) * follow
+    const w = width / zoom / 2, h = height / zoom / 2
+    this.scene.cameras.main.setZoom(zoom).centerOn(
+      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h))
+    this.animateWater(delta)
+  }
+
+  private animateWater(delta: number) {
+    const g = this.water.clear()
+    if (this.reduced.matches) return
+    this.elapsed += Math.min(delta, 80) / 1000
+    for (let i = 0; i < 24; i++) {
+      const phase = (i * 0.618 + this.elapsed * 1.35) % 1
+      const x = 425 + i * 3 - phase * 30
+      const y = 411 + phase * phase * 99
+      g.lineStyle(2, 0xffffff, 0.55 * Math.sin(Math.PI * phase)).lineBetween(x, y, x - 2, y + 10)
+    }
+    for (const [x, y] of [[497, 358], [405, 563], [346, 713], [510, 758], [579, 975], [602, 84]]) {
+      const wave = (this.elapsed * 0.6 + x / 73) % 1
+      g.lineStyle(2, 0xc8ffff, 0.7 * Math.sin(Math.PI * wave)).strokeEllipse(x, y, 15 + 53 * wave, 4 + 14 * wave)
+    }
+  }
+}

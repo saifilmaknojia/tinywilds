@@ -56,8 +56,18 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
-On touch screens, hold either bottom-left arrow to walk and lift your finger to stop. Tap the path to walk there.
+On touch screens, drag the joystick to walk and lift your finger to stop. Tap the path to walk there.
 Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
+
+### Twin Bridges
+
+Keep walking right past Sky or choose **Twin Bridges**. The trail splits near
+the lower bridge. Head up through the bamboo or walk right toward the treehouse.
+Both routes connect at the upper bridge. Steer with WASD, the arrow keys or
+the joystick, or tap a visible path to take the shorter route.
+
+Walk off the left edge to return beside Sky. **Tropical River** and Escape
+return you to your previous spot. The direct link `/#bridges` opens the loop.
 
 ### Trail encounters
 

@@ -87,26 +87,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #walk { display: none; }
 @media (pointer: coarse) {
   #prev, #next { display: none; }
-  #walk {
-    display: flex;
-    position: absolute;
-    gap: 10px;
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(12px, env(safe-area-inset-bottom));
-    touch-action: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-  }
-  #walk button {
-    width: 54px;
-    height: 54px;
-    background: #fffae3dc;
-    border: 3px solid var(--cream);
-    -webkit-tap-highlight-color: transparent;
-  }
-  #walk svg { width: 32px; height: 32px; pointer-events: none; }
-  #walk button:active { background: var(--gold); scale: .93; }
+  /* Keep single-step alternatives for keyboard and screen reader users. */
+  #walk { display: flex; position: absolute; left: 12px; bottom: 12px; }
+  #walk:not(:focus-within) { clip-path: inset(100%); }
+  #walk:focus-within { z-index: 3; }
   nav {
     left: auto;
     right: max(12px, env(safe-area-inset-right));
@@ -115,19 +99,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   }
   #home { width: min(185px, 100vw - 160px); font-size: 15px; }
 }
-@media (pointer: coarse) and (width > 640px) and (height > 640px) {
-  #walk button { width: 64px; height: 64px; }
-  #walk svg { width: 38px; height: 38px; }
-}
 @media (pointer: coarse) and (max-width: 335px) {
   #home { width: 44px; }
   #home span { display: none; }
 }
-@media (pointer: coarse) and (max-height: 480px) {
-  #walk { bottom: max(8px, env(safe-area-inset-bottom)); }
-  #walk button { width: 46px; height: 46px; }
-}
-
 #profile {
   width: min(420px, 94vw);
   max-width: none;
@@ -331,4 +306,34 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 @media (max-width: 375px) {
   header { inset-inline: 10px; gap: 6px; }
   header h1 { font-size: clamp(20px, 8vw, 30px); }
+}
+
+
+.loading main > :not(#scene) { visibility: hidden; }
+#stick, #back, .bridges #cross, .bridges nav, .bridges #walk, .bridges #markers { display: none; }
+#cross, .bridges #back {
+  display: flex; position: absolute; gap: 4px; width: auto; padding: 0 14px;
+  background: var(--gold); font-size: 18px; right: max(16px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
+@media (pointer: coarse), (max-width: 740px) {
+  #cross { font-size: 15px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); }
+}
+@media (max-height: 480px) {
+  #cross { height: 38px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px); }
+}
+#encounter:not([hidden]) ~ #cross { display: none; }
+@media (pointer: coarse) {
+  #stick {
+    position: absolute; display: grid; place-items: center;
+    left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+    width: clamp(86px, 22vmin, 126px); aspect-ratio: 1; border-radius: 50%;
+    background: #143f3277; border: 3px solid var(--cream);
+    touch-action: none; user-select: none; -webkit-touch-callout: none; box-shadow: var(--shadow);
+  }
+  #stick::before {
+    content: ''; width: 44%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--cream); box-shadow: var(--shadow);
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
 }

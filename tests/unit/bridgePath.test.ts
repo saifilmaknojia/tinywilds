@@ -1,0 +1,24 @@
+import { expect, test } from 'vitest'
+import { distance, route, start, steer } from '../../src/bridgePath'
+
+test('take the near bank to each bridge and ignore the water and treehouse', () => {
+  const lower = route(start, { x: 545, y: 868 })
+  const upper = route(start, { x: 545, y: 186 })
+  expect(lower.every(p => p.y > 840)).toBe(true)
+  expect(upper).toContainEqual({ x: 220, y: 689 })
+  expect(upper.at(-1)?.y).toBeLessThan(200)
+  expect(route(start, { x: 407, y: 515 })).toEqual([])
+  expect(route(start, { x: 946, y: 469 })).toEqual([])
+})
+
+test('both sides of the loop meet and manual movement stops at the bridge rail', () => {
+  const path = route({ x: 1010, y: 840 }, { x: 1022, y: 213 })
+  expect(path).toContainEqual({ x: 1192, y: 550 })
+  let point = { x: 536, y: 872 }
+  for (let i = 0; i < 25; i++) {
+    const next = steer(point, 0, -1, 11)
+    expect(distance(point, next)).toBeLessThanOrEqual(11.001)
+    expect(next.y).toBeGreaterThanOrEqual(856)
+    point = next
+  }
+})
