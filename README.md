@@ -44,6 +44,8 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 
 Tiny Wilds is a passion project built for creativity, learning, and the joy of exploring the natural world.
 
+See the [development workflow](AGENTS.md) for commit attribution, pull requests and Copilot review replies.
+
 ## Run locally
 
 Use Node.js 24 and npm. From the repository root, run
