@@ -15,6 +15,7 @@ export class Encounter {
   private more = document.getElementById('another')!
   private feed = document.getElementById('feed')!
   private friend?: Resident
+  private marker?: HTMLButtonElement
   private title = document.getElementById('friend')!
   private dismissed = false
   private next = new Map<string, number>()
@@ -36,6 +37,12 @@ export class Encounter {
   }
 
   reset() {
+    const focus = document.activeElement
+    if (this.panel.contains(focus) || focus === this.cloud) {
+      const target = this.marker && !this.marker.hidden ? this.marker : document.getElementById('home')!
+      target.focus({ preventScroll: true })
+    }
+    this.marker = undefined
     this.dismissed = false
     this.friend = undefined
     this.panel.hidden = this.cloud.hidden = true
@@ -86,7 +93,7 @@ export class Encounter {
     this.snacks.querySelector('button')!.focus()
   }
 
-  update(animal: Resident, x: number, top: number, size: number, width: number, blocked: boolean, greeting: boolean) {
+  update(animal: Resident, marker: HTMLButtonElement, x: number, top: number, size: number, width: number, blocked: boolean, greeting: boolean) {
     if (this.dismissed) return
     if (blocked) {
       if (this.friend) this.reset()
@@ -95,6 +102,7 @@ export class Encounter {
     if (!this.friend) {
       if (greeting) return
       this.friend = animal
+      this.marker = marker
       this.cloud.ariaLabel = 'Boop me! Learn about ' + animal.name
       this.title.textContent = animal.name
       this.title.style.setProperty('--row', -44 * Math.floor(animal.frame / 3) + 'px')

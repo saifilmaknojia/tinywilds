@@ -276,7 +276,7 @@ class River extends Phaser.Scene {
       button.style.left = px + 'px'
       button.style.top = py + 'px'
       if (index === this.nearby) {
-        this.encounter.update(animals[index], px, py - hitHeight, hitWidth, width,
+        this.encounter.update(animals[index], button, px, py - hitHeight, hitWidth, width,
           button.hidden || help.open || profile.open || this.pendingProfile !== null,
           this.residents[index].anims.isPlaying)
       }
