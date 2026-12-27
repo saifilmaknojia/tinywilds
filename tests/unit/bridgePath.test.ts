@@ -22,3 +22,10 @@ test('both sides of the loop meet and manual movement stops at the bridge rail',
     point = next
   }
 })
+
+test('a diagonal step at the bamboo fork cannot snap to the approach', () => {
+  const from = { x: 250, y: 853 }
+  const next = steer(from, -1, 1, 11)
+  expect(distance(from, next)).toBeGreaterThan(0)
+  expect(distance(from, next)).toBeLessThanOrEqual(11.001)
+})

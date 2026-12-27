@@ -7,12 +7,16 @@ export class Bridges {
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
   private target: Point[] = []
+  private destination = ''
+  private status = document.querySelector('#crossings [role=status]')!
   private facing = 'walk'
   private center = { ...start }
   private elapsed = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
   constructor(private scene: Phaser.Scene, private leave: (walked: boolean) => void) {
+    document.getElementById('lower')!.onclick = () => this.go({ x: 536, y: 872 }, 'Lower bridge')
+    document.getElementById('upper')!.onclick = () => this.go({ x: 531, y: 185 }, 'Upper bridge')
     const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
     // Extend the canopy so the header never covers the upstream path.
     scene.textures.get('bridges').add('canopy', 0, 0, 0, 1254, 86)
@@ -40,6 +44,7 @@ export class Bridges {
   get active() { return this.layer.visible }
 
   open() {
+    this.status.textContent = this.destination = ''
     this.layer.visible = true
     document.body.classList.add('bridges')
     this.target = []
@@ -57,9 +62,12 @@ export class Bridges {
 
   pause() { this.explorer.stop() }
 
-  go(point: Point) {
+  go(point: Point, label = '') {
     const path = route(this.explorer, point)
-    if (path.length) this.target = path
+    if (!path.length) return
+    this.target = path
+    this.destination = label
+    this.status.textContent = label ? `Walking to ${label}` : ''
   }
 
   update(delta: number, dx: number, dy: number) {
@@ -67,6 +75,7 @@ export class Bridges {
     const { x, y } = player
     const stride = 220 * Math.min(delta, 50) / 1000
     if (dx || dy) {
+      if (this.status.textContent) this.status.textContent = this.destination = ''
       this.target = []
       const next = steer(player, dx, dy, stride)
       player.setPosition(next.x, next.y)
@@ -83,6 +92,10 @@ export class Bridges {
       } else {
         player.setPosition(x + (next.x - x) * stride / length, y + (next.y - y) * stride / length)
       }
+    }
+    if (!this.target.length && this.destination) {
+      this.status.textContent = `Arrived at ${this.destination}`
+      this.destination = ''
     }
     if (player.x <= 28) return this.close(true)
     if (distance(player, { x, y }) > 0.05 && !this.reduced.matches) {

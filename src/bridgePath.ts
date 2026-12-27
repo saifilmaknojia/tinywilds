@@ -16,13 +16,19 @@ const edges = nodes.map((a, i) => ({ a, b: nodes[i + 1] ?? nodes[fork] }))
 export const start = { x: 126, y: 889 }
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
-function closest(p: Point) {
+const radius = 16
+
+function closest(p: Point, from?: Point) {
   let best = Infinity
   let point = nodes[0]
   let edge = edges[0]
   for (const segment of edges) {
     const { a, b } = segment
     const dx = b.x - a.x, dy = b.y - a.y
+    if (from) {
+      const u = Math.max(0, Math.min(1, ((from.x - a.x) * dx + (from.y - a.y) * dy) / (dx * dx + dy * dy)))
+      if (Math.hypot(from.x - a.x - u * dx, from.y - a.y - u * dy) > radius + 1e-8) continue
+    }
     const dot = (p.x - a.x) * dx + (p.y - a.y) * dy
     const t = Math.max(0, Math.min(1, dot / (dx * dx + dy * dy)))
     const projection = { x: a.x + t * dx, y: a.y + t * dy }
@@ -42,9 +48,11 @@ export function steer(from: Point, dx: number, dy: number, stride: number) {
   const length = Math.hypot(dx, dy)
   if (!length) return from
   const next = { x: from.x + stride * dx / length, y: from.y + stride * dy / length }
-  const { point, gap } = closest(next)
-  if (gap <= 16) return next
-  return { x: point.x + (next.x - point.x) * 16 / gap, y: point.y + (next.y - point.y) * 16 / gap }
+  // Only project onto corridors containing the starting feet. Each is
+  // convex, so sliding along its edge cannot extend the stride at a fork.
+  const { point, gap } = closest(next, from)
+  if (gap <= radius) return next
+  return { x: point.x + (next.x - point.x) * radius / gap, y: point.y + (next.y - point.y) * radius / gap }
 }
 
 // Attach both points to their trail segments, then choose the shorter way

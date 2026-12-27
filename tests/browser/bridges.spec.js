@@ -71,3 +71,16 @@ test.describe('bridge joystick', () => {
     expect(await page.pageErrors()).toEqual([])
   })
 })
+
+test('accessible destinations reach and announce both bridges without dragging', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#bridges')
+  const group = page.getByRole('group', { name: 'Bridge destinations' })
+  for (const [name, y] of [['Upper bridge', 185], ['Lower bridge', 872]]) {
+    await group.getByRole('button', { name }).press('Enter')
+    await expect(group.getByRole('status')).toHaveText('Arrived at ' + name)
+    expect(await page.evaluate(() => window.river.bridges.explorer.y)).toBe(y)
+  }
+  await page.locator('#back').click()
+  await expect(group).toBeHidden()
+})
