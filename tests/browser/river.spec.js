@@ -106,11 +106,11 @@ test.describe('touch navigation', () => {
   })
 
   test('a held tablet arrow keeps the same stride on the last climb', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.getByTitle('Sky the Kingfisher').tap()
+    await page.getByLabel('Close profile').tap({ timeout: 15000 })
     await page.setViewportSize({ width: 1024, height: 768 })
-    await page.evaluate(() => {
-      const river = window.river
-      river.explorer.x = river.destination = 1510
-    })
+    await page.waitForFunction(() => window.river.scale.width === 1024)
     const arrow = await page.getByRole('button', { name: 'Walk right' }).boundingBox()
     const client = await page.context().newCDPSession(page)
     await client.send('Input.dispatchTouchEvent', {
