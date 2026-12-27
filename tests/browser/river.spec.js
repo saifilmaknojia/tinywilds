@@ -49,10 +49,10 @@ test.describe('touch navigation', () => {
     await expect(page.locator('#next')).toBeHidden()
     await expect.poll(() => page.evaluate(() => window.river.explorer.scaleX)).toBeCloseTo(0.35)
     const client = await page.context().newCDPSession(page)
-    const hold = async name => {
-      const box = await page.getByRole('button', { name }).boundingBox()
+    const hold = async direction => {
+      const box = await page.locator('#stick').boundingBox()
       await client.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+        type: 'touchStart', touchPoints: [{ x: box.x + box.width * direction, y: box.y + box.height / 2 }],
       })
     }
     const release = async type => {
@@ -61,10 +61,10 @@ test.describe('touch navigation', () => {
       await page.waitForFunction(() => !window.river.explorer.anims.isPlaying)
       expect(await page.evaluate(() => window.river.explorer.x)).toBe(stopped)
     }
-    await hold('Walk right')
+    await hold(0.8)
     await page.waitForFunction(() => window.river.explorer.x > 300)
     await release('touchEnd')
-    await hold('Walk left')
+    await hold(0.2)
     await page.waitForFunction(() => window.river.explorer.x < 215)
     await release('touchCancel')
     await page.touchscreen.tap(326, 687)
@@ -84,14 +84,14 @@ test.describe('touch navigation', () => {
         const { explorer, cameras } = window.river
         const camera = cameras.main
         const feet = (explorer.y - camera.worldView.top) * camera.zoom
-        return document.querySelector('#walk').getBoundingClientRect().top - feet
+        return document.querySelector('#stick').getBoundingClientRect().top - feet
       })).toBeGreaterThan(3)
     }
 
-    const right = await page.getByRole('button', { name: 'Walk right' }).boundingBox()
+    const right = await page.locator('#stick').boundingBox()
     const client = await page.context().newCDPSession(page)
     await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: right.x + 20, y: right.y + 20 }],
+      type: 'touchStart', touchPoints: [{ x: right.x + right.width * 0.8, y: right.y + right.height / 2 }],
     })
     await page.waitForFunction(() => window.river.explorer.x > 225)
     await resize(320, 568)
@@ -105,28 +105,25 @@ test.describe('touch navigation', () => {
     expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
   })
 
-  test('tablet lookouts keep larger walk buttons and a wider view', async ({ page }) => {
+  test('tablet lookouts keep a large joystick and a wider view', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.waitForFunction(() => window.river.scale.width === 1280)
     await page.getByTitle('Pip the Otter').tap()
     await page.getByLabel('Close profile').tap()
-    for (const button of await page.locator('#walk button').all()) {
-      await expect(button).toHaveCSS('width', '64px')
-      await expect(button).toHaveCSS('height', '64px')
-    }
+    expect((await page.locator('#stick').boundingBox()).width).toBeGreaterThan(120)
     await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(1.25)
   })
 
-  test('a held tablet arrow keeps the same stride on the last climb', async ({ page }) => {
+  test('a held tablet joystick keeps the same stride on the last climb', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByTitle('Sky the Kingfisher').tap()
     await page.getByLabel('Close profile').tap({ timeout: 15000 })
     await page.setViewportSize({ width: 1024, height: 768 })
     await page.waitForFunction(() => window.river.scale.width === 1024)
-    const arrow = await page.getByRole('button', { name: 'Walk right' }).boundingBox()
+    const arrow = await page.locator('#stick').boundingBox()
     const client = await page.context().newCDPSession(page)
     await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: arrow.x + 20, y: arrow.y + 20 }],
+      type: 'touchStart', touchPoints: [{ x: arrow.x + arrow.width / 2, y: arrow.y + 10 }],
     })
     const longest = await page.evaluate(() => new Promise(resolve => {
       const { explorer } = window.river
@@ -146,7 +143,7 @@ test.describe('touch navigation', () => {
   })
 
   test('visit all three lookouts and return home', async ({ page }) => {
-    await expect(page.getByRole('button', { name: 'Walk right' })).toBeInViewport()
+    await expect(page.locator('#stick')).toBeInViewport()
     await expect(page.locator('#prev')).toBeHidden()
     const names = ['Fern the Turtle', 'Pip the Otter', 'Sky the Kingfisher']
     const approaches = [410, 950, 1310]
@@ -296,7 +293,7 @@ test('arrows in help leave a pending animal visit intact', async ({ page }) => {
   await page.getByTitle('Pip the Otter').click()
   await page.locator('#help').click()
   await page.keyboard.down('ArrowLeft')
-  await page.waitForFunction(() => window.river.keys.left.isDown && !window.river.explorer.anims.isPlaying)
+  await page.waitForFunction(() => window.river.keys.LEFT.isDown && !window.river.explorer.anims.isPlaying)
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   await page.keyboard.up('ArrowLeft')
   expect(await page.evaluate(() => window.river.pendingProfile)).toBe(1)
