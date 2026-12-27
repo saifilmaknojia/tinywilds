@@ -80,6 +80,9 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 
 #walk { display: none; }
 @media (pointer: coarse) {
+  /* The entrance is 104px above the bottom of the 1672 × 941 artwork.
+     Reserve just the missing space beneath the trail on compact screens. */
+  #scene { bottom: max(0px, 64px + max(12px, env(safe-area-inset-bottom)) - max(11dvh, 6.2vw)); }
   #prev, #next { display: none; }
   #walk {
     display: flex;

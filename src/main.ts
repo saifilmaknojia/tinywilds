@@ -141,6 +141,9 @@ class River extends Phaser.Scene {
         if (event.detail === 0) this.moveTo(this.explorer.x + direction * 40)
       }
     })
+    // A rotated screen moves the arrows away from the finger.
+    const portrait = matchMedia('(orientation: portrait)')
+    portrait.addEventListener('change', stop, { signal })
     window.addEventListener('blur', stop, { signal })
     document.addEventListener('visibilitychange', stop, { signal })
     help.addEventListener('focusin', stop, { signal })
