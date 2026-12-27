@@ -58,11 +58,13 @@ export class Bridges {
   }
 
   close(walked = false) {
+    const restoreFocus = document.activeElement?.closest('#boop, #encounter, #wildlife, #crossings, #back')
     this.wildlife.reset()
     this.pause()
     this.layer.visible = false
     document.body.classList.remove('bridges')
     this.leave(walked)
+    if (restoreFocus) document.getElementById('cross')!.focus({ preventScroll: true })
   }
 
   pause() { this.explorer.stop() }
