@@ -1,3 +1,4 @@
+import { prepareCall } from './calls'
 import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 
 export const profiles = {
@@ -127,9 +128,10 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
     row.append(createElement(icon), heading, value)
     field('wild').append(row)
   }
-  const [account, assessment] = profile.querySelectorAll('a')
+  const [account, assessment] = profile.querySelectorAll<HTMLAnchorElement>('footer a')
   account.href = 'https://animaldiversity.org/accounts/' + info.account + '/'
   assessment.href = 'https://www.iucnredlist.org/search?query=' + encodeURIComponent(info.scientific) + '&searchType=species'
+  prepareCall(info.scientific)
   profile.showModal()
   profile.scrollTop = 0
 }
