@@ -223,16 +223,21 @@ class River extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number) {
-    if (profile.open) return
+  private updateVisit(delta: number) {
     this.walk(Math.min(delta, 50))
     this.greetOnApproach()
     const index = this.pendingProfile
-    if (index !== null && !help.open && this.explorer.x === animals[index].approach &&
+    if (index !== null && !help.open && !this.explorer.anims.isPlaying &&
+        this.explorer.x === animals[index].approach &&
         !this.residents[index].anims.isPlaying && !this.tweens.isTweening(this.view)) {
       this.pendingProfile = null
       showProfile(animals[index])
     }
+  }
+
+  update(_time: number, delta: number) {
+    if (!profile.open) this.updateVisit(delta)
+
     const { width, height } = this.scale
     const { x, y, zoom } = this.view
     // Keep the explorer in frame while walking away from a zoomed lookout.

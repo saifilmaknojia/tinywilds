@@ -192,3 +192,28 @@ test('walking away cancels a pending profile', async ({ page }) => {
   expect(await page.evaluate(() => window.river.pendingProfile)).toBeNull()
   await expect(page.locator('#profile')).toBeHidden()
 })
+
+test('profile stays open while the camera and animal targets resize', async ({ page }) => {
+  const fern = page.getByTitle('Fern the Turtle')
+  await fern.click()
+  const card = page.locator('#profile')
+  await expect(card).toBeVisible({ timeout: 15000 })
+  const oldWidth = await fern.evaluate(button => button.style.width)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => fern.evaluate(button => button.style.width)).not.toBe(oldWidth)
+  await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(844 / 941)
+  await expect(card).toBeVisible()
+  expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
+})
+
+test('profile waits for idle when returning within the same greeting radius', async ({ page }) => {
+  await page.evaluate(() => {
+    const river = window.river
+    river.explorer.x = river.destination = 180
+    river.nearby = 0 // Fern has already greeted the explorer on this visit.
+  })
+  await page.getByTitle('Fern the Turtle').click()
+  await expect(page.locator('#profile')).toBeVisible({ timeout: 15000 })
+  expect(await page.evaluate(() => window.greetings)).toEqual([])
+  expect(await page.evaluate(() => window.river.explorer.anims.isPlaying)).toBe(false)
+})
