@@ -87,17 +87,27 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
   const portrait = profile.querySelector<HTMLElement>('.portrait')!
   portrait.style.backgroundPositionY = Math.floor(animal.frame / 3) * -96 + 'px'
 
-  function browse(offset: number) {
+  const [previous, next] = profile.querySelectorAll<HTMLButtonElement>('.browse button')
+  function browse(index: number) {
     const count = info.facts.length
-    const index = ((lastFact.get(animal.id) ?? -1) + offset + count) % count
+    const focused = document.activeElement
+    previous.disabled = index === 0
+    next.disabled = index === count - 1
+    if (focused === previous && previous.disabled) next.focus({ preventScroll: true })
+    if (focused === next && next.disabled) previous.focus({ preventScroll: true })
     lastFact.set(animal.id, index)
     field('fact').textContent = info.facts[index]
     field('counter').textContent = (index + 1) + ' of ' + count
   }
-  const [previous, next] = profile.querySelectorAll<HTMLButtonElement>('.browse button')
-  previous.onclick = () => browse(-1)
-  next.onclick = () => browse(1)
-  browse(1)
+  let current = ((lastFact.get(animal.id) ?? -1) + 1) % info.facts.length
+  previous.onclick = () => browse(--current)
+  next.onclick = () => browse(++current)
+  profile.onkeydown = event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === 'ArrowLeft') previous.click()
+    if (event.key === 'ArrowRight') next.click()
+  }
+  browse(current)
 
   field('question').textContent = info.question
   const feedback = field('feedback')
@@ -111,6 +121,8 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
       const correct = index === info.correct
       for (const choice of answers.children) choice.removeAttribute('data-result')
       button.dataset.result = correct ? 'correct' : 'hint'
+      answers.querySelectorAll('.confetti').forEach(bit => bit.remove())
+      if (correct) celebrate(button)
       feedback.textContent = correct ? 'You got it! ' + info.explanation : 'Try again! ' + info.hint
     }
     answers.append(button)
@@ -134,4 +146,24 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
   prepareCall(info.scientific)
   profile.showModal()
   profile.scrollTop = 0
+}
+
+function celebrate(button: HTMLButtonElement) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const colors = ['#fa4c76', '#239fff', '#ffb217', '#7835ef', '#32cdad']
+  for (let i = 0; i < 18; i++) {
+    const bit = document.createElement('span')
+    bit.className = 'confetti'
+    bit.ariaHidden = 'true'
+    bit.style.background = colors[i % colors.length]
+    button.append(bit)
+    const x = (i / 17 - 0.5) * 210
+    const y = -50 - (i * 17 % 48)
+    const burst = bit.animate([
+      { transform: 'translate(0,0)', opacity: 1 },
+      { transform: `translate(${x * 0.72}px, ${y}px) rotate(190deg)`, offset: 0.48, opacity: 1 },
+      { transform: `translate(${x}px, 25px) rotate(440deg)`, opacity: 0 },
+    ], { duration: 770, easing: 'ease-out' })
+    burst.onfinish = burst.oncancel = () => bit.remove()
+  }
 }

@@ -32,7 +32,7 @@ const animals = [
     greeting: [1, 2, 2, 2, 2, 1, 0], fps: 6,
   },
   {
-    id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 128, frame: 3, feet: 0.91, approach: 950,
+    id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 106, frame: 3, feet: 0.91, approach: 950,
     greeting: [4, 5, 4, 5, 4, 5, 4, 3], fps: 7,
   },
   {
@@ -62,6 +62,8 @@ class River extends Phaser.Scene {
   private keys!: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'left' | 'right'>
   private held: { pointer: number, direction: number } | null = null
   private destination = trail[0][0]
+  private bank!: Phaser.GameObjects.Image
+  private clearance = 0
   private view = { x: 836, y: 518, zoom: 1 }
   private markers: HTMLButtonElement[] = []
 
@@ -74,6 +76,9 @@ class River extends Phaser.Scene {
   create() {
     if (import.meta.env.MODE === 'e2e') Object.assign(window, { river: this })
     this.add.image(0, 0, 'river').setOrigin(0)
+    // Continue the foreground below the trail for short touch screens.
+    this.textures.get('river').add('bank', 0, 0, 845, 1672, 96)
+    this.bank = this.add.image(0, 845, 'river', 'bank').setOrigin(0)
     this.life = new RiverLife(this)
     this.residents = animals.map(animal => {
       const { x, y, size, frame, feet } = animal
@@ -225,10 +230,15 @@ class River extends Phaser.Scene {
     document.querySelector('#home span')!.textContent = index ? this.markers[index - 1].title : stop.name
     const { width, height } = this.scale
     const smallScreen = Math.min(width, height) <= 640
-    this.explorer.setScale(smallScreen ? 0.4 : 0.5)
-    this.shadow.setScale(smallScreen ? 0.8 : 1)
+    const playerScale = smallScreen ? 0.35 : 0.5
+    this.explorer.setScale(playerScale)
+    this.shadow.setScale(playerScale / 0.5)
+    const controls = document.getElementById('walk')!.getBoundingClientRect()
+    this.clearance = controls.height ? height - controls.top + 10 : 0
     const scale = Math.max(width / 1672, height / 941)
-    const zoom = index ? Math.max(scale, Math.min(width / 760, height / 530)) : scale
+    const tablet = !smallScreen && matchMedia('(pointer: coarse)').matches
+    const lookoutZoom = tablet ? Math.min(width / 920, height / 640) : Math.min(width / 760, height / 530)
+    const zoom = index ? Math.max(scale, lookoutZoom) : scale
     const narrow = width / scale < 1470
     const target = {
       x: index || narrow ? stop.x : 836,
@@ -270,14 +280,19 @@ class River extends Phaser.Scene {
     const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
       this.explorer.y * zoom - height + 95, (this.explorer.y - 150) * zoom)
     const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)
-    const top = Phaser.Math.Clamp(cameraY, 0, 941 * zoom - height)
+    const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance)
+    const top = Phaser.Math.Clamp(cameraY, 0, bank - height)
+    const extra = Math.max(0, (top + height) / zoom - 941)
+    this.bank.visible = extra > 0
+    this.bank.scaleY = 1 + extra / this.bank.height
     this.cameras.main.setZoom(zoom).centerOn((left + width / 2) / zoom, (top + height / 2) / zoom)
     this.markers.forEach((button, index) => {
       const { x: worldX, y: worldY, size } = animals[index]
       const px = worldX * zoom - left
       const py = worldY * zoom - top
-      const hitWidth = Math.max(44, size * zoom)
-      const hitHeight = Math.max(44, size * zoom * 0.85)
+      const targetSize = animals[index].id === 'otter' ? 128 : size
+      const hitWidth = Math.max(44, targetSize * zoom)
+      const hitHeight = Math.max(44, targetSize * zoom * 0.85)
       button.style.width = hitWidth + 'px'
       button.style.height = hitHeight + 'px'
       // The anchor is at the bottom center of the target.

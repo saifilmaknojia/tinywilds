@@ -47,7 +47,7 @@ test.describe('touch navigation', () => {
   test('hold to walk, stop on release or cancellation, and tap a path destination', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(page.locator('#next')).toBeHidden()
-    await expect.poll(() => page.evaluate(() => window.river.explorer.scaleX)).toBeCloseTo(0.4)
+    await expect.poll(() => page.evaluate(() => window.river.explorer.scaleX)).toBeCloseTo(0.35)
     const client = await page.context().newCDPSession(page)
     const hold = async name => {
       const box = await page.getByRole('button', { name }).boundingBox()
@@ -78,6 +78,8 @@ test.describe('touch navigation', () => {
     }
     for (const [width, height] of [[320, 568], [667, 375], [568, 320]]) {
       await resize(width, height)
+      await expect.poll(() => page.locator('canvas').evaluate(canvas =>
+        canvas.getBoundingClientRect().bottom)).toBeCloseTo(height)
       await expect.poll(() => page.evaluate(() => {
         const { explorer, cameras } = window.river
         const camera = cameras.main
@@ -101,6 +103,46 @@ test.describe('touch navigation', () => {
     await page.getByTitle('Fern the Turtle').tap()
     await page.getByLabel('Close profile').tap()
     expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
+  })
+
+  test('tablet lookouts keep larger walk buttons and a wider view', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.waitForFunction(() => window.river.scale.width === 1280)
+    await page.getByTitle('Pip the Otter').tap()
+    await page.getByLabel('Close profile').tap()
+    for (const button of await page.locator('#walk button').all()) {
+      await expect(button).toHaveCSS('width', '64px')
+      await expect(button).toHaveCSS('height', '64px')
+    }
+    await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(1.25)
+  })
+
+  test('a held tablet arrow keeps the same stride on the last climb', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.getByTitle('Sky the Kingfisher').tap()
+    await page.getByLabel('Close profile').tap({ timeout: 15000 })
+    await page.setViewportSize({ width: 1024, height: 768 })
+    await page.waitForFunction(() => window.river.scale.width === 1024)
+    const arrow = await page.getByRole('button', { name: 'Walk right' }).boundingBox()
+    const client = await page.context().newCDPSession(page)
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: arrow.x + 20, y: arrow.y + 20 }],
+    })
+    const longest = await page.evaluate(() => new Promise(resolve => {
+      const { explorer } = window.river
+      let x = explorer.x, y = explorer.y, max = 0
+      const sample = () => {
+        max = Math.max(max, Math.hypot(explorer.x - x, explorer.y - y))
+        x = explorer.x
+        y = explorer.y
+        if (x < 1605) requestAnimationFrame(sample)
+        else resolve(max)
+      }
+      sample()
+    }))
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    // The game caps a frame at 50ms and walks at 240 world pixels per second.
+    expect(longest).toBeLessThanOrEqual(12.001)
   })
 
   test('visit all three lookouts and return home', async ({ page }) => {
@@ -277,15 +319,14 @@ test.describe('Animal discoveries', () => {
       await expect(card).toBeVisible({ timeout: 12000 })
       await page.setViewportSize({ width: 390, height: 844 })
       const fact = card.locator('#fact')
-      const first = await fact.innerText()
+      await expect(card.getByLabel('Previous fact')).toBeDisabled()
       const seen = new Set()
       for (let i = 0; i < 5; i++) {
         seen.add(await fact.innerText())
-        await card.getByLabel('Next fact').tap()
+        if (i < 4) await card.getByLabel('Next fact').tap()
       }
       expect(seen.size).toBe(5)
-      await expect(fact).toHaveText(first)
-      await card.getByLabel('Previous fact').tap()
+      await expect(card.getByLabel('Next fact')).toBeDisabled()
       await expect(card.locator('#counter')).toHaveText('5 of 5')
       // Leave on a middle fact so resetting to the first on reopen would fail.
       await card.getByLabel('Previous fact').tap()
@@ -295,6 +336,7 @@ test.describe('Animal discoveries', () => {
       await expect(card.getByRole('status')).toContainText('Try again')
       await card.getByRole('button', { name: answer }).tap()
       await expect(card.getByRole('status')).toContainText('You got it')
+      await expect(card.locator('.confetti')).toHaveCount(0)
       await card.locator('summary').tap()
       await expect(card.locator('#wild')).toBeVisible()
       expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -307,4 +349,41 @@ test.describe('Animal discoveries', () => {
       await expect(card.locator('#wild')).toBeHidden()
     })
   }
+})
+
+test('answers use distinct feedback and celebrate a correct choice', async ({ page }) => {
+  await page.getByTitle('Fern the Turtle').click()
+  const card = page.locator('#profile')
+  await expect(card).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(card.locator('#counter')).toHaveText('1 of 5')
+  await page.keyboard.press('ArrowRight')
+  await expect(card.locator('#counter')).toHaveText('2 of 5')
+  await card.getByText('Straight back').click()
+  await expect(card.getByText('Straight back')).toHaveAttribute('data-result', 'hint')
+  await card.getByText('Sideways', { exact: true }).click()
+  await expect(card.locator('[data-result=correct]')).toHaveText('Sideways')
+  await expect(card.locator('.confetti').first()).toBeAttached()
+  await expect(card.locator('.confetti')).toHaveCount(0)
+})
+
+test('Pip’s quiz celebration stays inside a compact phone profile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByTitle('Pip the Otter').click()
+  const card = page.locator('#profile')
+  await expect(card).toBeVisible({ timeout: 15000 })
+  await page.setViewportSize({ width: 320, height: 568 })
+  const overflow = await card.getByText('My paws', { exact: true }).evaluate(answer => {
+    const dialog = answer.closest('dialog')
+    answer.click()
+    const bursts = dialog.querySelectorAll('.confetti')
+    if (!bursts.length) throw new Error('Expected confetti')
+    for (const bit of bursts) {
+      const [animation] = bit.getAnimations()
+      animation.pause()
+      animation.currentTime = Number(animation.effect.getTiming().duration) * 0.95
+    }
+    return dialog.scrollWidth - dialog.clientWidth
+  })
+  expect(overflow).toBe(0)
 })

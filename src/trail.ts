@@ -19,10 +19,28 @@ export function trailHeight(x: number) {
 
 export function walkStep(x: number, destination: number, deltaMs: number, left: boolean, right: boolean) {
   const stride = 240 * deltaMs / 1000
-  if (left || right) destination = x + (Number(right) - Number(left)) * stride
-  destination = Math.max(trail[0][0], Math.min(trail[trail.length - 1][0], destination))
-  const nextX = Math.max(x - stride, Math.min(x + stride, destination))
-  return { x: nextX, destination }
+  const manual = left || right
+  const direction = manual ? Number(right) - Number(left) : Math.sign(destination - x)
+  if (!direction) return { x, destination: x }
+
+  // Spend the stride along the polyline, carrying spare distance across bends.
+  const target = manual ? (right ? trail[trail.length - 1][0] : trail[0][0])
+    : Math.max(trail[0][0], Math.min(trail[trail.length - 1][0], destination))
+  let remaining = stride
+  for (let i = direction > 0 ? 1 : trail.length - 2; i >= 0 && i < trail.length; i += direction) {
+    const edge = trail[i][0]
+    if ((edge - x) * direction <= 0) continue
+    const end = direction > 0 ? Math.min(edge, target) : Math.max(edge, target)
+    const distance = Math.hypot(end - x, trailHeight(end) - trailHeight(x))
+    if (remaining < distance) {
+      x += (end - x) * remaining / distance
+      break
+    }
+    remaining -= distance
+    x = end
+    if (x === target) break
+  }
+  return { x, destination: manual ? x : target }
 }
 
 // Allow small steps around the entry boundary without replaying the greeting.
