@@ -338,6 +338,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   width: auto; height: auto; padding: 0; letter-spacing: inherit; white-space: nowrap;
 }
 #stick, #to-river, .plaza #markers, .plaza nav, .plaza #walk { display: none; }
+.loading main > :not(#scene) { visibility: hidden; }
 .plaza h1 { visibility: hidden; width: 0; }
 .plaza #to-river {
   display: flex; width: auto; gap: 6px; position: absolute;

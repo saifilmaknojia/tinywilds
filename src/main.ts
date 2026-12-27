@@ -151,6 +151,7 @@ class River extends Phaser.Scene {
     document.getElementById('gate')!.onclick = () => this.returnToPlaza()
     help.addEventListener('focusin', () => this.plaza.release())
     this.visit(0, false)
+    document.body.classList.remove('loading')
     if (location.hash !== '#river') this.plaza.open(true)
   }
 
