@@ -9,10 +9,10 @@ test('walk past three greetings and read all three profiles in the published gam
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       const result = draw.call(this, image, ...args)
       if (this.canvas.parentElement?.id === 'scene' && image.width === 720 && image.height === 720) {
-        // One row per resident. Column zero is idle.
-        const [x, y, , height] = args
+        // One row per resident. Column two is exclusive to greetings.
+        const [x, y, width, height] = args
         const row = y / height
-        if (x > 0 && !window.reactions.includes(row)) window.reactions.push(row)
+        if (x === 2 * width && !window.reactions.includes(row)) window.reactions.push(row)
       }
       return result
     }
