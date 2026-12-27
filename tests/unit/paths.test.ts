@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
-import { advance, entry, exit, onPath, route } from '../../src/paths'
+import { advance, approach, entry, exit, onPath, route } from '../../src/paths'
 
 test('the fountain, fence and benches block movement', () => {
   expect(onPath(entry)).toBe(true)
-  for (const p of [{x:625,y:284},{x:300,y:710},{x:240,y:395}]) {
+  for (const p of [{x:625,y:284},{x:300,y:960},{x:240,y:395}]) {
     expect(onPath(p)).toBe(false)
     expect(route(entry, p)).toEqual([])
   }
@@ -13,8 +13,8 @@ test('the fountain, fence and benches block movement', () => {
 })
 
 test('the gate, both routes and the east exit are connected around the fountain', () => {
-  for (const start of [entry, {x:320,y:302}, {x:810,y:625}, exit]) {
-    for (const target of [entry, exit, {x:625,y:140}]) {
+  for (const start of [approach, entry, {x:320,y:302}, {x:810,y:625}, exit]) {
+    for (const target of [approach, entry, exit, {x:625,y:140}]) {
       const waypoints = route(start, target)
       expect(waypoints.at(-1)).toEqual(target)
       let p = start
@@ -31,4 +31,13 @@ test('the gate, both routes and the east exit are connected around the fountain'
 test('a shallow chord across the fountain requires a detour', () => {
   const path = route({ x: 595, y: 179.001 }, { x: 657, y: 179.001 })
   expect(path.length).toBeGreaterThan(1)
+})
+
+test('the approach and the plaza connect through the arch in both directions', () => {
+  expect(approach.y).toBeGreaterThan(1360)
+  for (let y = entry.y; y <= approach.y; y++) {
+    expect(onPath({ x: entry.x, y })).toBe(true)
+  }
+  expect(onPath({ x: 405, y: 1000 })).toBe(false)
+  expect(onPath({ x: 846, y: 1000 })).toBe(false)
 })

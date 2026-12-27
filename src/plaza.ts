@@ -1,13 +1,11 @@
 import Phaser from 'phaser'
-import { advance, distance, entry, exit, route, type Point } from './paths'
+import { advance, approach, distance, entry, exit, route, type Point } from './paths'
 
 export class Plaza {
   private layer: Phaser.GameObjects.Container
   private explorer: Phaser.GameObjects.Sprite
   private shadow: Phaser.GameObjects.Ellipse
-  private stick = document.getElementById('stick')!
-  private pointer?: number
-  private direction = { x: 0, y: 0 }
+  private arch: Phaser.GameObjects.Image
   private target: Point[] = []
   private entering = false
   private facing = 'south'
@@ -29,9 +27,14 @@ export class Plaza {
     }
     this.explorer = scene.add.sprite(0, 0, 'vertical', 'south0').setOrigin(0.5, 0.97)
     // Redraw the wooden sign over the explorer as she passes under the arch.
-    const arch = scene.add.image(0, 0, 'plaza').setOrigin(0).setCrop(504, 720, 245, 162)
-    this.layer = scene.add.container(0, 0, [background, this.shadow, this.explorer, arch]).setVisible(false)
-    this.bindStick()
+    this.arch = scene.add.image(0, 0, 'plaza').setOrigin(0).setCrop(417, 718, 418, 211)
+    const mask = scene.make.graphics({ x: 0, y: 0 }, false)
+    mask.fillStyle(0xffffff).fillPoints([
+      [417, 718], [835, 718], [835, 929], [769, 899], [696, 883],
+      [626, 879], [556, 883], [483, 899], [417, 929],
+    ].map(([x, y]) => new Phaser.Math.Vector2(x, y)), true)
+    this.arch.setMask(mask.createGeometryMask())
+    this.layer = scene.add.container(0, 0, [background, this.shadow, this.explorer, this.arch]).setVisible(false)
     document.getElementById('to-river')!.onclick = () => this.go(exit)
   }
 
@@ -45,57 +48,28 @@ export class Plaza {
     this.target = []
     this.facing = first ? 'north' : 'walk'
     const position = first ? entry : { x: 1102, y: 262 }
-    this.explorer.setPosition(position.x, this.entering ? 1210 : position.y).setFlipX(!first)
+    this.explorer.setPosition(position.x, this.entering ? approach.y : position.y).setFlipX(!first)
     this.center = { x: position.x, y: this.explorer.y - 85 }
     this.update(0, 0, 0)
   }
 
-  private bindStick() {
-    const stick = this.stick
-    const steer = (event: PointerEvent) => {
-      if (this.pointer !== event.pointerId) return
-      const box = stick.getBoundingClientRect()
-      const x = event.clientX - box.left - box.width / 2
-      const y = event.clientY - box.top - box.height / 2
-      const length = Math.hypot(x, y)
-      const scale = Math.min(1, box.width * 0.3 / (length || 1))
-      this.direction = length > 7 ? { x, y } : { x: 0, y: 0 }
-      stick.style.setProperty('--dx', x * scale + 'px')
-      stick.style.setProperty('--dy', y * scale + 'px')
-    }
-    stick.onpointerdown = event => {
-      if (this.pointer !== undefined) return
-      stick.setPointerCapture(event.pointerId)
-      this.pointer = event.pointerId
-      steer(event)
-    }
-    stick.onpointermove = steer
-    stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = event => {
-      if (event.pointerId === this.pointer) this.release()
-    }
-    window.addEventListener('blur', () => this.release())
-    window.addEventListener('resize', () => this.release())
-    document.addEventListener('visibilitychange', () => this.release())
-  }
-
-  release() {
+  pause() {
     this.explorer.stop()
-    this.pointer = undefined
-    this.direction = { x: 0, y: 0 }
-    this.stick.style.removeProperty('--dx')
-    this.stick.style.removeProperty('--dy')
   }
 
   go(point: Point) {
-    const path = route(this.entering ? entry : this.explorer, point)
-    if (path.length) this.target = path
+    const path = route(this.explorer, point)
+    if (path.length) {
+      this.entering = false
+      this.target = path
+    }
   }
 
-  update(delta: number, horizontal: number, vertical: number) {
+  update(delta: number, dx: number, dy: number) {
     const player = this.explorer
     const { x, y } = player
     const stride = 240 * Math.min(delta, 50) / 1000
-    const dx = horizontal || this.direction.x, dy = vertical || this.direction.y
+    if (dx || dy) this.entering = false
     if (this.entering) {
       player.y = Math.max(entry.y, y - stride)
       this.entering = player.y > entry.y
@@ -114,13 +88,14 @@ export class Plaza {
       }
     }
     if (player.x >= 1215) {
-      this.release()
       player.stop()
       this.layer.visible = false
       document.body.classList.remove('plaza')
       this.leave()
       return
     }
+    // Keep the walker visible even when stopped directly under the sign.
+    this.arch.alpha = 1 - 0.58 * Phaser.Math.Clamp(Math.min(player.y - 720, 1020 - player.y) / 80, 0, 1)
     const moving = player.x !== x || player.y !== y
     if (moving) {
       this.facing = Math.abs(player.x - x) > Math.abs(player.y - y) * 0.8 ? 'walk' : player.y > y ? 'south' : 'north'
@@ -131,15 +106,18 @@ export class Plaza {
     else player.stop().setFlipX(false).setTexture('vertical', this.facing + '0')
 
     const { width, height } = this.scene.scale
-    const zoom = Math.max(width / 1254, height / 1254, Math.min(width / 630, height / 645))
+    // Frame the approach with the gate ahead, then ease back to the walking view.
+    const outside = Phaser.Math.Clamp((player.y - 900) / (approach.y - 900), 0, 1)
+    const zoom = Math.max(width / 1254, height / 1598, Math.min(width / 630, height / (645 + 180 * outside)))
+    const w = width / zoom / 2, h = height / zoom / 2
+    const lookAhead = 85 + outside * Math.max(0, h - 175)
     const scale = Math.min(width, height) <= 640 ? 0.32 : 0.39
     player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.47)
-    const follow = this.reduced.matches ? 1 : 1 - Math.exp(-delta / 100)
+    const follow = !delta || this.reduced.matches ? 1 : 1 - Math.exp(-delta / 100)
     this.center.x += (player.x - this.center.x) * follow
-    this.center.y += (player.y - 85 - this.center.y) * follow
-    const w = width / zoom / 2, h = height / zoom / 2
+    this.center.y += (player.y - lookAhead - this.center.y) * follow
     this.scene.cameras.main.setZoom(zoom).centerOn(
-      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h, 1254 - h))
+      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h, 1598 - h))
   }
 }

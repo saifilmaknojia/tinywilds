@@ -1,3 +1,4 @@
+import { Joystick } from './joystick'
 import { Plaza } from './plaza'
 import { setupAmbience } from './ambience'
 import { Idle } from './idle'
@@ -65,7 +66,7 @@ class River extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Ellipse
   private plaza!: Plaza
   private keys!: Record<string, Phaser.Input.Keyboard.Key>
-  private held: { pointer: number, direction: number } | null = null
+  private stick = new Joystick()
   private exitHold = 0
   private destination = trail[0][0]
   private bank!: Phaser.GameObjects.Image
@@ -125,7 +126,9 @@ class River extends Phaser.Scene {
       if (this.plaza.active) return this.plaza.go({ x, y })
       if (Math.abs(y - trailHeight(x)) < 45) this.moveTo(x)
     })
-    this.bindWalkingControls()
+    document.querySelectorAll<HTMLButtonElement>('#walk button').forEach((button, index) => {
+      button.onclick = () => this.moveTo(this.explorer.x + (index ? 40 : -40))
+    })
     document.getElementById('prev')!.onclick = () => this.step(-1)
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
@@ -149,41 +152,14 @@ class River extends Phaser.Scene {
       this.visit(0, false)
     })
     document.getElementById('gate')!.onclick = () => this.returnToPlaza()
-    help.addEventListener('focusin', () => this.plaza.release())
+    help.addEventListener('focusin', () => {
+      this.stick.release()
+      this.plaza.pause()
+    })
+    profile.addEventListener('focusin', () => this.stick.release())
     this.visit(0, false)
     document.body.classList.remove('loading')
     if (location.hash !== '#river') this.plaza.open(true)
-  }
-
-  private bindWalkingControls() {
-    const controller = new AbortController()
-    const { signal } = controller
-    const stop = () => { this.held = null }
-    document.querySelectorAll<HTMLButtonElement>('#walk button').forEach((button, index) => {
-      const direction = index === 0 ? -1 : 1
-      button.onpointerdown = event => {
-        if (event.button !== 0 || this.held) return
-        button.setPointerCapture(event.pointerId)
-        this.pendingProfile = null
-        this.destination = this.explorer.x
-        this.held = { pointer: event.pointerId, direction }
-      }
-      button.onpointerup = button.onpointercancel = button.onlostpointercapture = event => {
-        if (this.held?.pointer === event.pointerId) stop()
-      }
-      button.oncontextmenu = event => event.preventDefault()
-      // Keyboard and assistive technology activations take a single short step.
-      button.onclick = event => {
-        if (event.detail === 0) this.moveTo(this.explorer.x + direction * 40)
-      }
-    })
-    // A rotated screen moves the arrows away from the finger.
-    const portrait = matchMedia('(orientation: portrait)')
-    portrait.addEventListener('change', stop, { signal })
-    window.addEventListener('blur', stop, { signal })
-    document.addEventListener('visibilitychange', stop, { signal })
-    help.addEventListener('focusin', stop, { signal })
-    this.events.once('shutdown', () => controller.abort())
   }
 
   private returnToPlaza() {
@@ -191,7 +167,6 @@ class River extends Phaser.Scene {
     this.pendingProfile = null
     this.nearby = -1
     this.encounter.reset()
-    this.held = null
     this.plaza.open(false)
   }
 
@@ -208,17 +183,17 @@ class River extends Phaser.Scene {
   }
 
   private walk(delta: number) {
-    const left = this.keys.LEFT.isDown || this.keys.A.isDown
-    const right = this.keys.RIGHT.isDown || this.keys.D.isDown
+    const left = this.keys.LEFT.isDown || this.keys.A.isDown || this.stick.alongTrail < 0
+    const right = this.keys.RIGHT.isDown || this.keys.D.isDown || this.stick.alongTrail > 0
     const player = this.explorer
     // A short pause at the boundary lets a visitor stop at the river entrance.
-    const leaving = player.x === trail[0][0] && (left || this.held?.direction === -1) && !right
+    const leaving = player.x === trail[0][0] && left && !right
     this.exitHold = leaving && !help.open ? this.exitHold + delta : 0
     if (this.exitHold >= 500) return this.returnToPlaza()
     const step = walkStep(player.x, this.destination, delta,
-      left || this.held?.direction === -1, right || this.held?.direction === 1)
+      left, right)
     if (!help.open) {
-      if (left || right || this.held) this.pendingProfile = null
+      if (left || right) this.pendingProfile = null
       this.destination = step.destination
     }
     if (help.open || step.x === player.x) {
@@ -266,7 +241,7 @@ class River extends Phaser.Scene {
     const playerScale = smallScreen ? 0.35 : 0.5
     this.explorer.setScale(playerScale)
     this.shadow.setScale(playerScale / 0.5)
-    const controls = document.getElementById('walk')!.getBoundingClientRect()
+    const controls = document.getElementById('stick')!.getBoundingClientRect()
     this.clearance = controls.height ? height - controls.top + 10 : 0
     const scale = Math.max(width / 1672, height / 941)
     const tablet = !smallScreen && matchMedia('(pointer: coarse)').matches
@@ -302,9 +277,10 @@ class River extends Phaser.Scene {
   update(_time: number, delta: number) {
     if (this.plaza.active) {
       const k = this.keys
+      const { x, y } = this.stick.direction
       if (!help.open) this.plaza.update(delta,
-        Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown),
-        Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown))
+        Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown) || x,
+        Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown) || y)
       if (this.plaza.active) return
     }
     this.life.update(delta, this.reducedMotion.matches, profile.open || help.open)
@@ -320,7 +296,7 @@ class River extends Phaser.Scene {
     const cameraX = Phaser.Math.Clamp(x * zoom - width / 2,
       this.explorer.x * zoom - width + margin, this.explorer.x * zoom - margin)
     const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
-      this.explorer.y * zoom - height + 95, (this.explorer.y - 150) * zoom)
+      this.explorer.y * zoom - height + Math.max(95, this.clearance), (this.explorer.y - 150) * zoom)
     const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)
     const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance)
     const top = Phaser.Math.Clamp(cameraY, 0, bank - height)

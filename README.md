@@ -63,7 +63,7 @@ the trail entrance or select the Tiny Wilds logo to return to the plaza.
 The `/#river` link starts directly on the animal trail.
 
 On the narrower river trail, hold the left or right arrow key to walk, or click a destination on the sandy path.
-On touch screens, hold either bottom-left arrow to walk and lift your finger to stop. Tap the path to walk there.
+The same joystick works across both areas. On the river, drag right or up to go forward and left or down to return. Lift your finger to stop. Tap the path to walk there.
 Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
 
 ### Trail encounters

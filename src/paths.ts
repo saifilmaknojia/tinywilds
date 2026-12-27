@@ -1,15 +1,18 @@
 export type Point = { x: number, y: number }
 
-// Walkable foot positions on the 1254 × 1254 plaza, inside the stone curbs.
+// Walkable foot positions on the 1254 × 1598 plaza, inside the stone curbs.
 const edge = [
   [527, 130], [617, 110], [724, 133], [763, 162], [940, 191],
   [1075, 247], [1240, 243], [1240, 278], [1110, 285], [1040, 359],
   [899, 409], [770, 438], [735, 475], [763, 510], [941, 563],
-  [1021, 645], [1037, 697], [212, 697], [241, 617], [317, 552],
+  [1021, 645], [1037, 697], [775, 697], [745, 927],
+  [750, 1135], [972, 1450], [296, 1450], [498, 1135], [505, 927],
+  [475, 697], [212, 697], [241, 617], [317, 552],
   [488, 505], [510, 469], [469, 437], [334, 399], [164, 339],
   [138, 278], [203, 225], [326, 182], [487, 161],
 ]
 
+export const approach = { x: 626, y: 1400 }
 export const entry = { x: 626, y: 435 }
 export const exit = { x: 1224, y: 261 }
 
@@ -51,16 +54,24 @@ export function advance(from: Point, dx: number, dy: number, stride: number) {
 
 function clear(a: Point, b: Point) {
   if (hitsFountain(a, b)) return false
-  const steps = Math.ceil(distance(a, b) / 4)
-  for (let i = 1; i < steps; i++) {
-    if (!onPath({ x: a.x + (b.x - a.x) * i / steps, y: a.y + (b.y - a.y) * i / steps })) return false
+  // Reject every crossing of the outer curb, including tiny shortcuts
+  // through the inside corners where the plaza meets the gate.
+  const dx = b.x - a.x, dy = b.y - a.y
+  for (let i = 0, j = edge.length - 1; i < edge.length; j = i++) {
+    const [x, y] = edge[j]
+    const ex = edge[i][0] - x, ey = edge[i][1] - y
+    const det = dx * ey - dy * ex
+    if (!det) continue
+    const t = ((x - a.x) * ey - (y - a.y) * ex) / det
+    const u = ((x - a.x) * dy - (y - a.y) * dx) / det
+    if (t > 0 && t < 1 && u >= 0 && u <= 1) return false
   }
   return true
 }
 
 // Shortest visible route through a handful of junctions around the fountain.
 const junctions = [entry, [471, 178], [317, 277], [413, 371], [625, 145],
-  [835, 377], [948, 281], [797, 182], [1060, 265], [625, 560]].map(p =>
+  [835, 377], [948, 281], [797, 182], [1060, 265], [625, 560], [626, 665], [626, 1010], [626, 1175]].map(p =>
     Array.isArray(p) ? { x: p[0], y: p[1] } : p)
 
 export function route(start: Point, end: Point): Point[] {

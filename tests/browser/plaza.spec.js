@@ -52,7 +52,42 @@ test.describe('touch plaza', () => {
     expect(await page.evaluate(() => window.river.plaza.explorer.x)).toBe(x)
     expect(await page.evaluate(() => window.river.cameras.main.midPoint.x)).toBeCloseTo(x, 0)
     await page.locator('#to-river').tap()
-    await expect(page.locator('#walk')).toBeVisible()
+    await expect(page.locator('#stick')).toBeVisible()
+    await expect(page.locator('#gate')).toBeVisible()
+    expect(await page.pageErrors()).toEqual([])
+  })
+})
+
+test('walk back through the gate and tap to return to the plaza', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.waitForFunction(() => window.river?.plaza?.active)
+  await page.keyboard.down('s')
+  await page.waitForFunction(() => window.river.plaza.explorer.y > 1330)
+  await page.keyboard.up('s')
+  await page.locator('#to-river').click()
+  await expect(page.locator('#gate')).toBeVisible()
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test.describe('continuous joystick', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
+  test('one touch crosses into the river, reverses back and stops on release', async ({ page }) => {
+    await page.goto('/#river')
+    await page.locator('#gate').tap()
+    const box = await page.locator('#stick').boundingBox()
+    const client = await page.context().newCDPSession(page)
+    const drag = (type, direction) => client.send('Input.dispatchTouchEvent', {
+      type, touchPoints: [{ x: box.x + box.width * direction, y: box.y + box.height / 2 }],
+    })
+    await drag('touchStart', 0.8)
+    await page.waitForFunction(() => !window.river.plaza.active && window.river.explorer.x > 330)
+    await drag('touchMove', 0.2)
+    await page.waitForFunction(() => window.river.plaza.active && window.river.plaza.explorer.x < 1000)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    const x = await page.evaluate(() => window.river.plaza.explorer.x)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => window.river.plaza.explorer.x)).toBe(x)
     expect(await page.pageErrors()).toEqual([])
   })
 })
