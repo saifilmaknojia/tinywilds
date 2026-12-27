@@ -8,6 +8,13 @@ const falls = [
   [628, 266, 52, 73, 10], [1160, 221, 36, 70, 7],
 ]
 const pools = [[418, 435], [535, 558], [812, 480], [950, 394], [1190, 432], [1280, 337]]
+// Center, swimming radius, depth, starting phase and color in open water.
+const fish = [
+  [908, 431, 62, 10, 0, 0xffa043],
+  [869, 464, 66, 9, 1.6, 0xffdc6c],
+  [1179, 348, 72, 8, 4, 0xff8059],
+  [526, 534, 37, 6, 2, 0xffc05e],
+]
 const sprigs = [[32, 620, 1], [623, 931, -1], [1230, 824, 1], [1650, 191, -1]]
 const { sin, cos, PI } = Math
 
@@ -42,6 +49,20 @@ export class RiverLife {
         const v = y + height + 12 - sin(phase * PI) * (7 + i % 6 * 4)
         g.fillStyle(0xf4ffff, 0.8 * (1 - phase)).fillCircle(u, v, 1 + i % 4)
       }
+    }
+
+    for (const [x, y, radius, depth, phase, color] of fish) {
+      const angle = t * 0.64 + phase
+      const tail = 4 * sin(10 * t + phase)
+      const facing = Math.tanh(5 * cos(angle))
+      g.save().translateCanvas(x + radius * sin(angle), y + depth * cos(angle))
+      g.scaleCanvas(facing, 1)
+      g.fillStyle(0x065465, 0.36).fillEllipse(0, 6, 31, 11)
+      g.fillStyle(color, 0.86).fillTriangle(-9, 0, -23, tail - 7, -23, tail + 7)
+      g.fillEllipse(0, 0, 30, 13)
+      g.fillStyle(0xfff4cf, 0.75).fillEllipse(2, -2, 15, 3)
+      g.fillStyle(0x173936).fillCircle(10, -1, 1.8)
+      g.restore()
     }
 
     pools.forEach(([x, y], index) => {

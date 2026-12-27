@@ -12,13 +12,14 @@ test.each([30, 60, 120])('one second of walking at %i fps covers 240 pixels', fp
   for (let frame = 0; frame < fps; frame++) {
     x = walkStep(x, x, 1000 / fps, false, true).x
   }
-  expect(x).toBeCloseTo(375)
+  const traveled = Math.hypot(108, 42) + Math.hypot(x - 243, trailHeight(x) - 795)
+  expect(traveled).toBeCloseTo(240)
 })
 
 test('keyboard input cancels a click destination and release stops immediately', () => {
   const step = walkStep(300, 900, 25, true, false)
-  expect(step.x).toBe(294)
-  expect(walkStep(step.x, step.destination, 25, false, false).x).toBe(294)
+  expect(step.x).toBeLessThan(300)
+  expect(walkStep(step.x, step.destination, 25, false, false).x).toBe(step.x)
 })
 
 test('click movement stops at a nearby destination without overshoot', () => {
@@ -33,4 +34,12 @@ test('only leaving the outer radius allows a new greeting', () => {
     return current
   })
   expect(visits).toEqual([-1, 0, 0, 0, 0, 0, -1, 0, 1])
+})
+
+test('the steep climb past Sky uses the same stride both ways, even across a bend', () => {
+  const climb = walkStep(1555, 1555, 50, false, true)
+  expect(Math.hypot(climb.x - 1555, trailHeight(climb.x) - 458)).toBeCloseTo(12)
+  const end = walkStep(1551, 1605, 50, false, false)
+  expect(end.x).toBeGreaterThan(1555)
+  expect(walkStep(end.x, 135, 50, true, false).x).toBeCloseTo(1551)
 })

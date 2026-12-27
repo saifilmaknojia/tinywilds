@@ -64,7 +64,13 @@ nav button { box-shadow: none; background: var(--gold); width: 44px; height: 44p
   background: transparent;
   box-shadow: none;
 }
-#markers button:hover { box-shadow: 0 0 0 3px var(--cream); }
+#markers button { -webkit-tap-highlight-color: transparent; }
+#markers button:active, #markers button:focus-visible {
+  background: radial-gradient(ellipse at 50% 80%, #fff39288, transparent 65%);
+}
+@media (hover: hover) {
+  #markers button:hover { background: radial-gradient(ellipse at 50% 80%, #fff39266, transparent 65%); }
+}
 #home { white-space: nowrap; font-size: clamp(16px, 2vw, 20px); }
 dialog { border: none; border-radius: 26px; padding: 28px; background: var(--cream); color: inherit; max-width: min(320px, 72vw); }
 dialog::backdrop { background: #082b2daa; }
@@ -80,9 +86,6 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 
 #walk { display: none; }
 @media (pointer: coarse) {
-  /* The entrance is 104px above the bottom of the 1672 × 941 artwork.
-     Reserve just the missing space beneath the trail on compact screens. */
-  #scene { bottom: max(0px, 64px + max(12px, env(safe-area-inset-bottom)) - max(11dvh, 6.2vw)); }
   #prev, #next { display: none; }
   #walk {
     display: flex;
@@ -187,8 +190,18 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   font: bold 14px/1.2 system-ui;
   background: #e3f7db;
 }
-#answers button[data-result="correct"] { background: #176349; color: white; }
-#answers button[data-result="hint"] { background: #ffe6b0; border-color: #e7b74a; }
+#answers button[data-result="correct"] { background: #5940b7; border-color: #412698; color: white; box-shadow: 0 3px #351775; }
+#answers button[data-result="hint"] { background: #ffe0e4; border-color: #cc536b; color: #83223e; box-shadow: 0 3px #a74057; }
+#answers button { position: relative; }
+#answers button[data-result]::after {
+  position: absolute; top: -11px; right: -4px; width: 22px; height: 22px;
+  border-radius: 50%; background: white; box-shadow: 0 1px 4px #12251b44;
+  font: bold 16px/22px system-ui;
+}
+#answers button[data-result="correct"]::after { content: '✓'; color: #412698; }
+#answers button[data-result="hint"]::after { content: '?'; color: #83223e; }
+.confetti { position: absolute; pointer-events: none; width: 6px; height: 10px; border-radius: 2px; z-index: 2; }
+.browse button:disabled { opacity: .4; cursor: default; scale: 1; box-shadow: none; }
 #feedback:empty { margin: 0; }
 #feedback { margin: 12px 0; font-weight: 600; }
 #profile details { margin: 16px 0 12px; border-block: 1px solid #16443732; }

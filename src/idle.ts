@@ -34,20 +34,28 @@ export class Idle {
     let pose = animal.frame
     if (t >= 0 && t < duration) {
       if (animal.id === 'turtle') {
-        const bite = t % 0.8
-        if (bite < 0.38) pose++
-        const x = 42
-        const y = pose === animal.frame ? -42 : -62
-        const length = 24 - Math.floor(t / 0.8) * 6
-        props.fillStyle(0x285724).fillEllipse(x + length / 2, y, length + 3, 13)
-        props.fillStyle(0xa5de42).fillEllipse(x + length / 2, y - 1, length, 10)
-        props.lineStyle(2, 0x537d24).lineBetween(x, y, x + length, y - 2)
+        // Keep the open-mouth pose. Draw from the lip in sprite coordinates,
+        // pulling the leaf inward in three bites instead of jumping between poses.
+        pose++
+        const x = (198 - 120) * sprite.scaleX
+        const y = (83 - sprite.displayOriginY) * sprite.scaleY
+        const bite = t / 0.8
+        const chew = 0.5 - 0.5 * Math.cos(2 * Math.PI * (bite % 1))
+        const length = 28 * (1 - (Math.floor(bite) + Math.min(1, (bite % 1) * 1.7)) / 3)
+        if (length > 1) {
+          props.save().translateCanvas(x, y).rotateCanvas(0.26 + 0.3 * chew)
+          props.scaleCanvas(length / 28, Math.sqrt(length / 28))
+          props.fillStyle(0x32631e).fillEllipse(14, 0, 28, 14)
+          props.fillStyle(0x96cf34).fillEllipse(14, -1, 25, 10)
+          props.lineStyle(1.8, 0x488223).lineBetween(0, 0, 24, -1)
+          props.restore()
+        }
       } else if (animal.id === 'otter') {
         pose++
         // Two parabolic flights from the raised paw, with a short catch.
         const flight = Math.min(1, (t % 1.1) / 0.86)
-        const x = 38 + 5 * Math.sin(flight * Math.PI)
-        const y = -65 - 4 * 45 * flight * (1 - flight)
+        const x = 0.3 * sprite.displayWidth + 5 * Math.sin(flight * Math.PI)
+        const y = -0.51 * sprite.displayHeight - 4 * 45 * flight * (1 - flight)
         props.fillStyle(0x362b26).fillEllipse(x, y, 15, 12)
         props.fillStyle(0x9b8373).fillEllipse(x, y - 1, 12, 9)
         props.fillStyle(0xedd9be).fillEllipse(x - 2, y - 3, 5, 2)
