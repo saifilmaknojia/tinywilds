@@ -1,3 +1,4 @@
+import { setupAmbience } from './ambience'
 import { Idle } from './idle'
 import { RiverLife } from './riverLife'
 import { profile, showProfile } from './profiles'
@@ -12,6 +13,8 @@ import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
 
 createIcons({ icons: { Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
+
+setupAmbience()
 
 const help = document.querySelector('dialog')!
 document.getElementById('help')!.onclick = () => help.showModal()
