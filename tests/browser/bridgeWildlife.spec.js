@@ -1,0 +1,51 @@
+import { test, expect } from '@playwright/test'
+
+test.describe('Twin Bridges encounters', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' })
+  for (const [crossing, name, prompt, food, hint, species, answer] of [
+    ['lower', 'Mango', 'Bill boop!', 'Berries', 'round fruits', 'Toco toucan', 'My bill'],
+    ['upper', 'Bean', 'High five!', 'Cricket', 'hops', 'Red-eyed tree frog', 'Sticky toe pads'],
+  ]) {
+    test(name + ' offers a snack challenge and a profile at the crossing', async ({ page }) => {
+      await page.goto('/#bridges')
+      await page.locator('#' + crossing).press('Enter')
+      const cloud = page.locator('#boop')
+      await expect(cloud).toHaveText(prompt)
+      await cloud.tap()
+      await expect(page.locator('#friend')).toHaveText(name)
+      await page.locator('#feed').tap()
+      await page.getByText(/Bread/).tap()
+      await expect(page.locator('#discovery')).toContainText(hint)
+      await page.getByText(new RegExp(food)).tap()
+      await expect(page.locator('#snacks')).toBeHidden()
+      await page.locator('#read').tap()
+      await expect(page.locator('#common')).toHaveText(species)
+      await page.getByText(answer, { exact: true }).tap()
+      await expect(page.locator('#feedback')).toContainText('You got it!')
+      await page.getByLabel('Close profile').tap()
+      await page.getByRole('button', { name: new RegExp('Meet ' + name) }).tap()
+      await expect(page.locator('#profile')).toBeVisible()
+      await page.getByLabel('Close profile').tap()
+      await page.locator('#back').tap()
+      await expect(page.locator('#wildlife')).toBeHidden()
+      await expect(cloud).toBeHidden()
+      expect(await page.pageErrors()).toEqual([])
+    })
+  }
+})
+
+test('steering away cancels a visit and returning triggers a greeting', async ({ page }) => {
+  await page.goto('/#bridges')
+  await page.getByRole('button', { name: /Meet Mango/ }).click()
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(() => window.river.bridges.explorer.x > 710)
+  await page.keyboard.up('ArrowRight')
+  await expect(page.locator('#profile')).toBeHidden()
+  await page.locator('#lower').press('Enter')
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Mango/, { timeout: 10000 })
+  await page.locator('#boop').press('Enter')
+  await page.keyboard.down('ArrowLeft')
+  await expect(page.locator('#encounter')).toBeHidden()
+  await page.keyboard.up('ArrowLeft')
+  expect(await page.pageErrors()).toEqual([])
+})

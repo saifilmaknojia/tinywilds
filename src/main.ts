@@ -57,8 +57,8 @@ class River extends Phaser.Scene {
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
   private encounter = new Encounter(
-    () => this.react(this.nearby),
-    () => this.markers[this.nearby].click(),
+    () => this.bridges.active ? this.bridges.wildlife.react() : this.react(this.nearby),
+    () => this.bridges.active ? this.bridges.wildlife.read() : this.markers[this.nearby].click(),
   )
   private pendingProfile: number | null = null
   private selected = 0
@@ -75,6 +75,7 @@ class River extends Phaser.Scene {
   private markers: HTMLButtonElement[] = []
 
   preload() {
+    this.load.spritesheet('crossings', '/crossings.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('bridges', '/bridges.webp')
     this.load.image('vertical', '/vertical.webp')
     this.load.spritesheet('explorer', '/explorer.webp', { frameWidth: 216, frameHeight: 288 })
@@ -150,7 +151,7 @@ class River extends Phaser.Scene {
     })
     observer.observe(document.getElementById('scene')!)
     this.events.once('shutdown', () => observer.disconnect())
-    this.bridges = new Bridges(this, walked => {
+    this.bridges = new Bridges(this, this.encounter, walked => {
       const [x, y] = trail[trail.length - 1]
       this.explorer.stop().setFrame(0)
       if (walked) this.explorer.setFlipX(true).setPosition(x, y)
@@ -286,7 +287,7 @@ class River extends Phaser.Scene {
     if (this.bridges.active) {
       const k = this.keys
       const { x, y } = this.stick.direction
-      if (!help.open) this.bridges.update(delta,
+      if (!help.open && !profile.open) this.bridges.update(delta,
         Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown) || x,
         Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown) || y)
       if (this.bridges.active) return

@@ -58,18 +58,18 @@ nav {
 nav button { box-shadow: none; background: var(--gold); width: 44px; height: 44px; }
 #home { background: transparent; width: 205px; gap: 9px; font-size: 23px; }
 #home svg { color: #298455; }
-#markers button {
+:is(#markers, #wildlife) button {
   position: absolute;
   translate: -50% -100%;
   background: transparent;
   box-shadow: none;
 }
-#markers button { -webkit-tap-highlight-color: transparent; }
-#markers button:active, #markers button:focus-visible {
+:is(#markers, #wildlife) button { -webkit-tap-highlight-color: transparent; }
+:is(#markers, #wildlife) button:active, :is(#markers, #wildlife) button:focus-visible {
   background: radial-gradient(ellipse at 50% 80%, #fff39288, transparent 65%);
 }
 @media (hover: hover) {
-  #markers button:hover { background: radial-gradient(ellipse at 50% 80%, #fff39266, transparent 65%); }
+  :is(#markers, #wildlife) button:hover { background: radial-gradient(ellipse at 50% 80%, #fff39266, transparent 65%); }
 }
 #home { white-space: nowrap; font-size: clamp(16px, 2vw, 20px); }
 dialog { border: none; border-radius: 26px; padding: 28px; background: var(--cream); color: inherit; max-width: min(320px, 72vw); }
@@ -260,7 +260,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   content: '';
   width: 44px;
   height: 44px;
-  background: url('/animals.webp') 0 var(--row) / 132px no-repeat;
+  background: var(--sheet) 0 var(--row) / 132px no-repeat;
 }
 #discovery { margin: 6px 0 10px; }
 .trail-actions, #snacks:not([hidden]) { display: flex; gap: 6px; clear: both; margin: 8px 0; }
@@ -344,3 +344,5 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #crossings button { width: auto; padding: 0 12px; font-size: 16px; }
 #crossings:not(:focus-within), #crossings [role=status] { clip-path: inset(100%); }
 #crossings [role=status] { position: absolute; }
+
+body:not(.bridges) #wildlife { display: none; }

@@ -63,6 +63,7 @@ Select an animal to visit a deck and read its profile after the greeting. Close 
 
 Keep walking right past Sky or choose **Twin Bridges**. The trail splits near
 the lower bridge. Head up through the bamboo or walk right toward the treehouse.
+Meet **Mango the toco toucan** at the lower crossing and **Bean the red-eyed tree frog** at the upper one. Pause for a wave, then choose **Bill boop!** or **High five!** for facts and a pretend snack.
 Both routes connect at the upper bridge. Steer with WASD, the arrow keys or
 the joystick, or tap a visible path to take the shorter route.
 
@@ -125,7 +126,7 @@ animal sprite sheet. Record the URL, commit, browser and results in
 ### Wildlife range maps
 
 Open **Life in the wild** in a profile. Orange shows a broad native region.
-These hand-drawn sketches summarize the existing profile descriptions reviewed
+These hand-drawn sketches summarize the profile descriptions. The first three were reviewed
 on 2026-12-27. They omit local gaps, seasonal movement and individual waterways.
 They are unsuitable for identifying exact sightings or conservation boundaries.
 
@@ -134,6 +135,8 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 | Fern | Yellow-spotted river turtle, [Podocnemis unifilis](https://animaldiversity.org/accounts/Podocnemis_unifilis/) | Amazon and Orinoco basins |
 | Pip | Asian small-clawed otter, [Aonyx cinereus](https://animaldiversity.org/accounts/Amblonyx_cinereus/) (also Amblonyx cinereus) | South and Southeast Asia |
 | Sky | Common kingfisher, [Alcedo atthis](https://animaldiversity.org/accounts/Alcedo_atthis/) | Europe, Asia and parts of North Africa |
+| Mango | Toco toucan, [Ramphastos toco](https://animaldiversity.org/accounts/Ramphastos_toco/) | South America |
+| Bean | Red-eyed tree frog, [Agalychnis callidryas](https://animaldiversity.org/accounts/Agalychnis_callidryas/) | Southern Mexico and Central America |
 
 Tiny Wilds drew the overlays in longitude and latitude. The public-domain
 [Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)

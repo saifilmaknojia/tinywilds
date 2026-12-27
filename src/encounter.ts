@@ -1,11 +1,13 @@
-import { profiles } from './profiles'
+import { profiles, portraitSheet } from './profiles'
 
 const snacks = {
+  toucan: { food: 'Berries', icon: '🫐', hint: 'Look for tiny round fruits.', why: 'My long bill reaches berries on thin twigs.' },
+  frog: { food: 'Cricket', icon: '🦗', hint: 'Find the snack that hops.', why: 'I hunt insects like crickets after dark.' },
   turtle: { food: 'Fruit', icon: '🍎', hint: 'Look for something that grows on a tree.', why: 'Fruit is on my menu, along with seeds and water plants.' },
   kingfisher: { food: 'Fish', icon: '🐟', hint: 'Look for a snack with fins.', why: 'I dive headfirst to catch small fish in the water.' },
   otter: { food: 'Crab', icon: '🦀', hint: 'Look for a snack with pincers.', why: 'I feel for crabs with my sensitive paws.' },
 }
-type Resident = { id: keyof typeof profiles, name: string, frame: number }
+type Resident = { id: keyof typeof profiles, name: string, frame: number, prompt?: string }
 
 export class Encounter {
   private cloud = document.getElementById('boop')!
@@ -103,7 +105,9 @@ export class Encounter {
       if (greeting) return
       this.friend = animal
       this.marker = marker
-      this.cloud.ariaLabel = 'Boop me! Learn about ' + animal.name
+      this.cloud.textContent = animal.prompt ?? 'Boop me!'
+      this.cloud.ariaLabel = this.cloud.textContent + ' Learn about ' + animal.name
+      this.title.style.setProperty('--sheet', portraitSheet(animal.id))
       this.title.textContent = animal.name
       this.title.style.setProperty('--row', -44 * Math.floor(animal.frame / 3) + 'px')
       this.cloud.hidden = false

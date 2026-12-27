@@ -1,7 +1,10 @@
 import Phaser from 'phaser'
 import { distance, route, start, steer, type Point } from './bridgePath'
+import { BridgeWildlife } from './bridgeWildlife'
+import type { Encounter } from './encounter'
 
 export class Bridges {
+  readonly wildlife: BridgeWildlife
   private layer: Phaser.GameObjects.Container
   private explorer: Phaser.GameObjects.Sprite
   private shadow: Phaser.GameObjects.Ellipse
@@ -14,7 +17,7 @@ export class Bridges {
   private elapsed = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-  constructor(private scene: Phaser.Scene, private leave: (walked: boolean) => void) {
+  constructor(private scene: Phaser.Scene, encounter: Encounter, private leave: (walked: boolean) => void) {
     document.getElementById('lower')!.onclick = () => this.go({ x: 536, y: 872 }, 'Lower bridge')
     document.getElementById('upper')!.onclick = () => this.go({ x: 531, y: 185 }, 'Upper bridge')
     const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
@@ -39,6 +42,7 @@ export class Bridges {
     const lower = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(348, 892, 393, 69)
     this.layer = scene.add.container(0, 0, [background, canopy, this.water, this.shadow, this.explorer, upper, lower])
       .setVisible(false)
+    this.wildlife = new BridgeWildlife(scene, this.layer, encounter, point => this.go(point))
   }
 
   get active() { return this.layer.visible }
@@ -54,6 +58,7 @@ export class Bridges {
   }
 
   close(walked = false) {
+    this.wildlife.reset()
     this.pause()
     this.layer.visible = false
     document.body.classList.remove('bridges')
@@ -65,6 +70,7 @@ export class Bridges {
   go(point: Point, label = '') {
     const path = route(this.explorer, point)
     if (!path.length) return
+    this.wildlife.cancelVisit()
     this.target = path
     this.destination = label
     this.status.textContent = label ? `Walking to ${label}` : ''
@@ -75,6 +81,7 @@ export class Bridges {
     const { x, y } = player
     const stride = 220 * Math.min(delta, 50) / 1000
     if (dx || dy) {
+      this.wildlife.cancelVisit()
       if (this.status.textContent) this.status.textContent = this.destination = ''
       this.target = []
       const next = steer(player, dx, dy, stride)
@@ -114,8 +121,12 @@ export class Bridges {
     this.center.x += (player.x - this.center.x) * follow
     this.center.y += (player.y - 48 - this.center.y) * follow
     const w = width / zoom / 2, h = height / zoom / 2
-    this.scene.cameras.main.setZoom(zoom).centerOn(
-      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h))
+    const center = {
+      x: Phaser.Math.Clamp(this.center.x, w, 1254 - w),
+      y: Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h),
+    }
+    this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
+    this.wildlife.update(player, center, width, height, zoom, delta, this.reduced.matches)
     this.animateWater(delta)
   }
 

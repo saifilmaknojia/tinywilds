@@ -4,6 +4,52 @@ import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 // Regional sketches in longitude/latitude, clipped to land. SVG view boxes
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
+  toucan: {
+    viewBox: '-88 -13 65 56',
+    region: 'M-58 4 L-50 1 -43 -3 -36 -8 -41 -18 -48 -24 -56 -28 -64 -24 -66 -15 -60 -8 Z',
+    common: 'Toco toucan', scientific: 'Ramphastos toco',
+    status: 'Least Concern', diet: 'Mostly fruit, plus insects and eggs.',
+    behavior: 'Pairs nest in tree cavities.',
+    habitat: 'Open woodlands, savannas and forest edges.',
+    range: 'South America, including Brazil, Bolivia, Paraguay and northern Argentina.',
+    hello: 'My bill looks heavy. How can I fly with it? Peek inside and you’d see lots of tiny air spaces!',
+    facts: [
+      'My bill helps me cool down. More blood flows through it when I need to lose heat.',
+      'I can reach fruit on twigs too thin to hold my weight.',
+      'Watch me toss a berry into the air and catch it at the back of my bill!',
+      'Two toes point forward and two point backward. That helps me grip branches.',
+      'My beak has a lightweight framework inside, a bit like a sponge.',
+    ],
+    question: 'Which part helps me let out extra heat?',
+    answers: ['My tail', 'My bill', 'My claws'], correct: 1,
+    explanation: 'Warm blood carries heat to my big bill, where it can escape into the air.',
+    hint: 'Look for the biggest splash of orange.',
+    care: 'Help birds find food by planting native fruiting trees with a grown-up.',
+    account: 'Ramphastos_toco',
+  },
+  frog: {
+    viewBox: '-107 -27 41 26',
+    region: 'M-96 19 L-90 18 -87 17 -83 16 -82 11 -77 10 -77 7 -83 8 -86 11 -88 14 -94 16 Z',
+    common: 'Red-eyed tree frog', scientific: 'Agalychnis callidryas',
+    status: 'Least Concern', diet: 'Insects such as crickets and moths.',
+    behavior: 'It rests on leaves by day and hunts at night.',
+    habitat: 'Humid tropical forests near ponds.',
+    range: 'From southern Mexico through Central America.',
+    hello: 'Could you spot me sleeping on a green leaf? I tuck my bright feet under me and close my ruby eyes.',
+    facts: [
+      'The sticky pads on my toes help me climb smooth, wet leaves.',
+      'My eggs start out on a leaf hanging over water. The tadpoles drop into the pond below!',
+      'When I open my eyes suddenly, the flash of red can surprise a hungry predator.',
+      'I hunt after dark. A cricket on a leaf makes a tasty meal.',
+      'I hide the bright stripes on my sides by folding my legs against my body.',
+    ],
+    question: 'What helps me cling to a leaf?',
+    answers: ['Sharp claws', 'A long tail', 'Sticky toe pads'], correct: 2,
+    explanation: 'The little pads at the ends of my toes grip slippery leaves.',
+    hint: 'Look at the round orange tips on my feet.',
+    care: 'Leave pond plants in place. A leaf might be a nursery for tiny frog eggs.',
+    account: 'Agalychnis_callidryas',
+  },
   turtle: {
     viewBox: '-119 -29 119 70',
     region: 'M-75 4 L-69 9 -62 9 -61 6 -66 3 -59 1 -50 0 -49 -6 -54 -12 -62 -15 -69 -12 -75 -9 -79 -3 Z',
@@ -84,6 +130,10 @@ const lastFact = new Map<keyof typeof profiles, number>()
 const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
+export function portraitSheet(id: keyof typeof profiles) {
+  return id === 'toucan' || id === 'frog' ? 'url(/crossings.webp)' : 'url(/animals.webp)'
+}
+
 export function showProfile(animal: { id: keyof typeof profiles, name: string, frame: number }) {
   const info = profiles[animal.id]
   field('animal-name').textContent = animal.name
@@ -93,6 +143,7 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
   field('care-tip').textContent = info.care
   field('conservation').textContent = 'IUCN · ' + info.status
   const portrait = profile.querySelector<HTMLElement>('.portrait')!
+  portrait.style.backgroundImage = portraitSheet(animal.id)
   portrait.style.backgroundPositionY = Math.floor(animal.frame / 3) * -96 + 'px'
 
   const [previous, next] = profile.querySelectorAll<HTMLButtonElement>('.browse button')
