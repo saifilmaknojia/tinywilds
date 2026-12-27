@@ -1,3 +1,4 @@
+import { Plaza } from './plaza'
 import { setupAmbience } from './ambience'
 import { Idle } from './idle'
 import { RiverLife } from './riverLife'
@@ -62,8 +63,10 @@ class River extends Phaser.Scene {
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
-  private keys!: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'left' | 'right'>
+  private plaza!: Plaza
+  private keys!: Record<string, Phaser.Input.Keyboard.Key>
   private held: { pointer: number, direction: number } | null = null
+  private exitHold = 0
   private destination = trail[0][0]
   private bank!: Phaser.GameObjects.Image
   private clearance = 0
@@ -71,6 +74,8 @@ class River extends Phaser.Scene {
   private markers: HTMLButtonElement[] = []
 
   preload() {
+    this.load.image('plaza', '/plaza.webp')
+    this.load.image('vertical', '/vertical.webp')
     this.load.spritesheet('explorer', '/explorer.webp', { frameWidth: 216, frameHeight: 288 })
     this.load.spritesheet('animals', '/animals.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('river', '/river.webp')
@@ -96,7 +101,8 @@ class River extends Phaser.Scene {
     })
     this.idles = this.residents.map((sprite, i) => new Idle(sprite, animals[i]))
     const keyboard = this.input.keyboard!
-    this.keys = { left: keyboard.addKey('LEFT'), right: keyboard.addKey('RIGHT') }
+    this.keys = Object.fromEntries(['LEFT', 'RIGHT', 'UP', 'DOWN', 'W', 'A', 'S', 'D'].map(key =>
+      [key, keyboard.addKey(key, false)]))
     this.shadow = this.add.ellipse(0, 0, 82, 17, 0x472410, 0.3)
     this.explorer = this.add.sprite(trail[0][0], trail[0][1], 'explorer').setOrigin(0.5, 0.97).setScale(0.5)
     this.anims.create({
@@ -116,6 +122,7 @@ class River extends Phaser.Scene {
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
+      if (this.plaza.active) return this.plaza.go({ x, y })
       if (Math.abs(y - trailHeight(x)) < 45) this.moveTo(x)
     })
     this.bindWalkingControls()
@@ -123,7 +130,7 @@ class River extends Phaser.Scene {
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
-      if (help.open || profile.open || event.repeat) return
+      if (this.plaza.active || help.open || profile.open || event.repeat) return
       if (event.key === 'Escape' && !this.encounter.dismiss()) this.visit(0)
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
@@ -136,7 +143,15 @@ class River extends Phaser.Scene {
     })
     observer.observe(document.getElementById('scene')!)
     this.events.once('shutdown', () => observer.disconnect())
+    this.plaza = new Plaza(this, () => {
+      this.explorer.stop().setFrame(0).setFlipX(false).setPosition(trail[0][0], trail[0][1])
+      this.destination = this.explorer.x
+      this.visit(0, false)
+    })
+    document.getElementById('gate')!.onclick = () => this.returnToPlaza()
+    help.addEventListener('focusin', () => this.plaza.release())
     this.visit(0, false)
+    if (location.hash !== '#river') this.plaza.open(true)
   }
 
   private bindWalkingControls() {
@@ -170,6 +185,15 @@ class River extends Phaser.Scene {
     this.events.once('shutdown', () => controller.abort())
   }
 
+  private returnToPlaza() {
+    this.exitHold = 0
+    this.pendingProfile = null
+    this.nearby = -1
+    this.encounter.reset()
+    this.held = null
+    this.plaza.open(false)
+  }
+
   private step(delta: number) {
     this.visit(Phaser.Math.Wrap(this.selected + delta, 0, stops.length))
   }
@@ -183,12 +207,17 @@ class River extends Phaser.Scene {
   }
 
   private walk(delta: number) {
-    const { left, right } = this.keys
+    const left = this.keys.LEFT.isDown || this.keys.A.isDown
+    const right = this.keys.RIGHT.isDown || this.keys.D.isDown
     const player = this.explorer
+    // A short pause at the boundary lets a visitor stop at the river entrance.
+    const leaving = player.x === trail[0][0] && (left || this.held?.direction === -1) && !right
+    this.exitHold = leaving && !help.open ? this.exitHold + delta : 0
+    if (this.exitHold >= 500) return this.returnToPlaza()
     const step = walkStep(player.x, this.destination, delta,
-      left.isDown || this.held?.direction === -1, right.isDown || this.held?.direction === 1)
+      left || this.held?.direction === -1, right || this.held?.direction === 1)
     if (!help.open) {
-      if (left.isDown || right.isDown || this.held) this.pendingProfile = null
+      if (left || right || this.held) this.pendingProfile = null
       this.destination = step.destination
     }
     if (help.open || step.x === player.x) {
@@ -258,6 +287,7 @@ class River extends Phaser.Scene {
 
   private updateVisit(delta: number) {
     this.walk(Math.min(delta, 50))
+    if (this.plaza.active) return
     this.greetOnApproach()
     const index = this.pendingProfile
     if (index !== null && !help.open && !this.explorer.anims.isPlaying &&
@@ -269,8 +299,16 @@ class River extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    if (this.plaza.active) {
+      const k = this.keys
+      if (!help.open) this.plaza.update(delta,
+        Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown),
+        Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown))
+      if (this.plaza.active) return
+    }
     this.life.update(delta, this.reducedMotion.matches, profile.open || help.open)
     if (!profile.open) this.updateVisit(delta)
+    if (this.plaza.active) return
     const seconds = profile.open || help.open ? 0 : Math.min(delta, 80) / 1000
     this.idles.forEach((idle, i) => idle.update(seconds, this.nearby === i, this.reducedMotion.matches))
 

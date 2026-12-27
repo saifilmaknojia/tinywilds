@@ -25,8 +25,8 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 
 ## Roadmap
 
-- [ ] Basic explorable environment
-- [ ] Character movement and controls
+- [x] Basic explorable environment
+- [x] Character movement and controls
 - [ ] First animal habitat
 - [ ] Animal animations and interactions
 - [ ] Interactive animal information cards
@@ -55,7 +55,14 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
+Open the local URL printed by Vite. The explorer walks under the Tiny Wilds
+gate unless reduced motion is enabled. Use WASD, arrow keys, the touch stick
+or tap a path to explore either side of the fountain. Follow the wave sign
+east or select **Tropical River** to walk to the animal trail. Hold left at
+the trail entrance or select the Tiny Wilds logo to return to the plaza.
+The `/#river` link starts directly on the animal trail.
+
+On the narrower river trail, hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, hold either bottom-left arrow to walk and lift your finger to stop. Tap the path to walk there.
 Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
 

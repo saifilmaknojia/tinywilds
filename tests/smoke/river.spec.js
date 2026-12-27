@@ -21,6 +21,9 @@ test('walk past three greetings and read all three profiles in the published gam
   expect(response?.ok()).toBe(true)
   await expect(page.locator('#scene canvas')).toBeVisible()
   await expect(page.locator('#markers button')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Tropical River', exact: true }).click()
+  await expect(page.locator('#to-river')).toBeHidden({ timeout: 25000 })
+  await expect(page.locator('#markers button')).toHaveCount(3)
   expect(await page.evaluate(() => 'river' in window)).toBe(false)
 
   await test.step('Pass Fern, Pip and Sky with the right arrow', async () => {
