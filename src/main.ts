@@ -1,4 +1,5 @@
 import { profile, showProfile } from './profiles'
+import { Encounter } from './encounter'
 import Phaser from 'phaser'
 import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
@@ -45,6 +46,10 @@ const stops = [
 class River extends Phaser.Scene {
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
+  private encounter = new Encounter(
+    () => this.react(this.nearby),
+    () => this.markers[this.nearby].click(),
+  )
   private pendingProfile: number | null = null
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
@@ -104,7 +109,7 @@ class River extends Phaser.Scene {
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
       if (help.open || profile.open || event.repeat) return
-      if (event.key === 'Escape') this.visit(0)
+      if (event.key === 'Escape' && !this.encounter.dismiss()) this.visit(0)
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
     // Rotation can finish laying out the container after the window resize event.
@@ -186,9 +191,12 @@ class River extends Phaser.Scene {
   private greetOnApproach() {
     const index = nearbyIndex(this.explorer.x, this.residents, this.nearby)
     if (index === this.nearby) return
+    this.encounter.reset()
     this.nearby = index
-    if (index === -1) return
+    if (index !== -1) this.react(index)
+  }
 
+  private react(index: number) {
     const animal = animals[index]
     const sprite = this.residents[index]
     sprite.play(animal.id)
@@ -267,6 +275,11 @@ class River extends Phaser.Scene {
         py <= 0 || py - hitHeight >= height
       button.style.left = px + 'px'
       button.style.top = py + 'px'
+      if (index === this.nearby) {
+        this.encounter.update(animals[index], button, px, py - hitHeight, hitWidth, width,
+          button.hidden || help.open || profile.open || this.pendingProfile !== null,
+          this.residents[index].anims.isPlaying)
+      }
     })
   }
 }
