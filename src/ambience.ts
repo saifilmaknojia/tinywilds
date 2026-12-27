@@ -1,3 +1,4 @@
+import { blendLoop } from './blendLoop'
 import { Volume2, VolumeX, createElement } from 'lucide'
 
 // One stereo loop. Smooth the noise for rushing water, then add short
@@ -6,11 +7,12 @@ function riverLoop(context: AudioContext) {
   const rate = 22050
   const buffer = context.createBuffer(2, rate * 16, rate)
   for (let channel = 0; channel < 2; channel++) {
-    const samples = buffer.getChannelData(channel)
+    const output = buffer.getChannelData(channel)
+    const samples = new Float32Array(output.length + rate / 10)
     let water = 0
     for (let i = 0; i < samples.length; i++) {
       water += 0.12 * (Math.random() * 2 - 1 - water)
-      samples[i] = water * (0.7 + 0.1 * Math.sin(4 * Math.PI * i / samples.length))
+      samples[i] = water * (0.7 + 0.1 * Math.sin(4 * Math.PI * i / output.length))
     }
     for (let start = rate; start < samples.length - rate; start += Math.floor(rate * (1 + 3 * Math.random()))) {
       const length = Math.floor(rate * (0.25 + 0.7 * Math.random()))
@@ -21,6 +23,7 @@ function riverLoop(context: AudioContext) {
         samples[start + i] += (noise - breeze) * 0.24 * Math.sin(Math.PI * i / length) ** 2
       }
     }
+    blendLoop(samples, output)
   }
   const source = context.createBufferSource()
   source.buffer = buffer
