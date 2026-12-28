@@ -1,3 +1,4 @@
+import { guide, addPin, openGuide } from './zooMap'
 import { Joystick } from './joystick'
 import { residents as bridgeResidents } from './bridgeWildlife'
 import { Bridges } from './bridges'
@@ -9,17 +10,16 @@ import { Encounter } from './encounter'
 import Phaser from 'phaser'
 import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
-  ChevronLeft, ChevronRight, CircleQuestionMark, Map,
+  ChevronLeft, ChevronRight, CircleQuestionMark, Map, House,
   Maximize, Minimize, Lightbulb, X, BookOpen, createIcons, createElement,
 } from 'lucide'
 import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
 
-createIcons({ icons: { Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
+createIcons({ icons: { House, Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
 
 setupAmbience()
 
-const guide = document.querySelector<HTMLDialogElement>('#guide')!
 const help = document.querySelector('dialog')!
 document.getElementById('help')!.onclick = () => help.showModal()
 const fullscreen = document.getElementById('fullscreen')!
@@ -179,36 +179,16 @@ class River extends Phaser.Scene {
       this.stick.release()
       if (this.bridges.active) this.bridges.pause()
       else this.explorer.stop()
-      guide.showModal()
+      openGuide(this.explorer.x, this.bridges.active ? this.bridges.mapPosition : undefined)
     }
-    const add = (group: string, animal: { name: string, species: string }, visit: () => void) => {
-      const button = document.createElement('button')
-      button.textContent = animal.name
-      button.ariaLabel = 'Walk to ' + animal.name + ' the ' + animal.species
-      button.onclick = () => {
-        guide.close()
-        visit()
-      }
-      document.getElementById(group)!.append(button)
-      return button
-    }
-    animals.forEach((animal, i) => {
-      const button = add('river-list', animal, () => {
-        if (this.bridges.active) this.bridges.close()
-        this.markers[i].click()
-      })
-      button.textContent += ' the ' + animal.species
-    })
-    bridgeResidents.forEach((animal, i) => {
-      const pin = add('bridge-pins', animal, () => {
-        if (!this.bridges.active) this.openBridges()
-        this.bridges.wildlife.visit(i)
-      })
-      // Spread adjacent labels so both riverbank targets fit on compact screens.
-      const left = animal.id === 'crocodile' ? 21 : animal.id === 'toucan' ? 57 : animal.x / 12.54
-      pin.style.left = Math.max(17, Math.min(83, left)) + '%'
-      pin.style.top = Math.max(10, animal.y / 12.54) + '%'
-    })
+    animals.forEach((animal, i) => addPin(animal, () => {
+      if (this.bridges.active) this.bridges.close()
+      this.markers[i].click()
+    }))
+    bridgeResidents.forEach((animal, i) => addPin(animal, () => {
+      if (!this.bridges.active) this.openBridges()
+      this.bridges.wildlife.visit(i)
+    }))
   }
 
   private openBridges() {

@@ -1,0 +1,59 @@
+import type { Point } from './bridgePath'
+import { portraitSheet, type profiles } from './profiles'
+
+// The illustrated guide compresses the river and straightens the bamboo path.
+// Interpolate along the artwork, rather than scaling the two game cameras.
+const river = [
+  [135, 5, 85], [300, 13, 78], [410, 19, 76], [690, 27, 80],
+  [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
+]
+const pins = {
+  turtle: [19, 60], otter: [35, 58], kingfisher: [49, 51],
+  sloth: [65, 32], frog: [76, 13], monkey: [88, 41],
+  crocodile: [65, 55], toucan: [76, 80],
+} as const
+type Animal = { id: keyof typeof profiles, frame: number, name: string, species: string }
+
+export const guide = document.querySelector<HTMLDialogElement>('#guide')!
+const board = document.getElementById('park')!
+
+function place(element: HTMLElement, x: number, y: number) {
+  element.style.left = x + '%'
+  element.style.top = y + '%'
+}
+
+export function addPin(animal: Animal, visit: () => void) {
+  const button = document.createElement('button')
+  button.textContent = animal.name
+  button.ariaLabel = 'Walk to ' + animal.name + ' the ' + animal.species
+  button.style.setProperty('--face', portraitSheet(animal.id))
+  button.style.setProperty('--row', String(Math.floor(animal.frame / 3)))
+  const [x, y] = pins[animal.id]
+  place(button, x, y)
+  button.onclick = () => {
+    guide.close()
+    visit()
+  }
+  board.append(button)
+}
+
+export function openGuide(riverX: number, bridge?: Point) {
+  const here = document.getElementById('here')!
+  let x, y
+  if (bridge) {
+    x = bridge.x
+    y = bridge.y
+  } else {
+    const end = river.findIndex(([position], i) => i > 0 && (position >= riverX || i === river.length - 1))
+    const [a, x1, y1] = river[end - 1]
+    const [b, x2, y2] = river[end]
+    const t = Math.min(1, Math.max(0, (riverX - a) / (b - a)))
+    x = x1 + (x2 - x1) * t
+    y = y1 + (y2 - y1) * t
+  }
+  place(here, x, y)
+  document.getElementById('area')!.textContent = bridge ? 'Twin Bridges' : 'Tropical River'
+  guide.showModal()
+  const view = board.parentElement!
+  view.scrollLeft = board.clientWidth * x / 100 - view.clientWidth / 2
+}

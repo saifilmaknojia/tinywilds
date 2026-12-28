@@ -72,7 +72,7 @@ return you to your previous spot. The direct link `/#bridges` opens the loop.
 
 ### Zoo map and activities
 
-Use the map in the top bar to choose any of the eight residents. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
+Use the map at bottom right to choose any of the eight residents. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
 
 Tap a Twin Bridges animal to walk closer. A short reaction leads to a choice of a snack animation, a playful trick, Discover, About me or Done. Tap the animal again for a different reaction. Discover opens the fact and pretend snack panel. About me opens the full profile. Move away or choose Done to return to exploration. Reduced motion skips the zoom and wait and shows a still pose.
 

@@ -369,54 +369,102 @@ body:not(.bridges) #wildlife { display: none; }
 @media (max-width: 680px) {
   #actions:not([hidden]) { bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(86px, 22vmin, 126px) + 12px); left: 8px; right: 8px; justify-content: center; flex-wrap: wrap; }
 }
-#guide[open] {
-  display: flex;
-  gap: 20px;
-  padding: 16px;
-  max-width: 92vw;
-  max-height: 92dvh;
-  box-sizing: border-box;
-  background: var(--cream);
-}
-#guide h2 { margin: 4px 0; font-size: 32px; }
-#guide p { font: 15px system-ui; margin: 6px 0 16px; }
-#guide h3 { margin: 0 0 8px; font-size: 21px; }
-#guide form button { width: 44px; float: right; }
-.guide-copy { width: 210px; }
-#river-list { display: grid; gap: 7px; }
-#river-list button { width: 100%; background: #ceeea8; height: 44px; font-size: 17px; }
-#bridge-pins {
-  position: relative;
-  width: clamp(294px, 66dvh, 510px);
-  aspect-ratio: 1;
-  border-radius: 20px;
-  background: center top / 100% auto url('/bridges.webp');
-}
-#bridge-pins button {
-  position: absolute;
-  translate: -50% -50%;
-  background: var(--gold);
-  font-size: 18px;
-  width: 80px;
-  height: 44px;
-  border: 2px solid var(--cream);
-}
-@media (max-width: 650px) {
-  #guide[open] { flex-direction: column; padding: 12px; gap: 14px; }
-  .guide-copy, #bridge-pins { width: min(82vw, 380px); }
-  #river-list { grid-template-columns: repeat(3,1fr); }
-  #river-list button { border-radius: 14px; font-size: 14px; }
-  #bridge-pins button { width: 69px; font-size: 16px; }
-}
-@media (max-width: 440px) {
-  header { gap: 5px; inset-inline: 7px; }
-  header h1 { font-size: clamp(18px, 6.7vw, 28px); }
-  header button { flex-shrink: 0; width: 40px; }
-}
 @media (max-width: 680px) and (orientation: portrait) {
   #actions:not([hidden]) { max-width: 320px; margin-inline: auto; }
 }
 @media (max-width: 680px) and (orientation: landscape) {
   #actions:not([hidden]) { bottom: 8px; left: 108px; right: 4px; gap: 4px; }
   #actions button { font-size: 14px; padding-inline: 6px; }
+}
+
+/* Leave the folded map in the same corner across habitats. */
+:root { --edge: max(14px, env(safe-area-inset-right)); }
+#zoo-map {
+  position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); right: var(--edge);
+  width: 54px; height: 54px; background: var(--cream); color: #157752; border: 3px solid #fff;
+}
+#zoo-map svg { width: 30px; height: 30px; }
+#cross, .bridges #back { right: calc(var(--edge) + 67px); }
+@media (pointer: coarse), (max-width: 740px) {
+  #zoo-map { bottom: max(12px, env(safe-area-inset-bottom)); }
+  #cross { right: var(--edge); }
+  .bridges #back { bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) {
+  nav { right: calc(var(--edge) + 66px); }
+  #home { width: clamp(44px, 100vw - 216px, 185px); }
+}
+@media (max-width: 390px) {
+  .bridges #back { font-size: 14px; padding-inline: 6px; }
+  #home { font-size: 13px; gap: 4px; }
+  #home span { white-space: normal; }
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  #actions:not([hidden]) { right: calc(var(--edge) + 64px); }
+}
+@media (orientation: landscape) and (max-width: 680px) {
+  #actions:not([hidden]) { right: calc(var(--edge) + 59px); }
+}
+#guide {
+  padding: 0 12px; width: min(96vw, 1100px, max(600px, 200dvh - 232px));
+  max-width: none; max-height: 96dvh; box-sizing: border-box;
+  background: var(--cream); box-shadow: 0 9px 0 #103527aa;
+}
+.guide-heading { display: flex; align-items: center; padding: 9px 0 12px; gap: 14px; }
+#guide h2 { font-size: clamp(21px, 4vw, 36px); margin-left: 6px; }
+#guide form { margin-left: auto; }
+#guide form button { width: 44px; height: 44px; }
+#guide p { text-align: center; margin: 9px 0; font-size: 15px; }
+#guide p span { display: none; }
+.map-window { overflow-x: auto; border-radius: 18px; overscroll-behavior: contain; }
+#park {
+  position: relative; width: 100%; min-width: 576px; aspect-ratio: 2;
+  background: center / cover url('/zoo-map.webp');
+}
+#park button {
+  --face-size: clamp(36px, 7dvh, 60px);
+  position: absolute; translate: -50% -50%; flex-direction: column; gap: 1px;
+  width: auto; height: auto; min-width: 54px; padding: 3px 6px;
+  background: var(--cream); border: 2px solid var(--gold); font-size: clamp(14px, 2.5dvh, 20px);
+  border-radius: 40px 40px 18px 18px;
+}
+#park button::before {
+  content: ''; width: var(--face-size); height: var(--face-size);
+  background: var(--face) 0 calc(-1 * var(--row) * var(--face-size)) / 300% no-repeat;
+}
+#park button:hover, #park button:focus-visible { background: var(--gold); }
+#here, .guide-heading span::before {
+  display: inline-block; border: 3px solid white; border-radius: 100%;
+  background: #f12653; width: 14px; height: 14px; box-shadow: 0 1px 4px #331c2f99;
+}
+#here { position: absolute; translate: -50% -50%; pointer-events: none; z-index: 1; }
+.guide-heading span::before { content: ''; vertical-align: middle; margin-right: 6px; }
+.river-label, .loop-label {
+  position: absolute; translate: -50% -50%; padding: 4px 12px;
+  border-radius: 18px; background: #114331e8; color: var(--cream);
+  font-size: clamp(15px, 2.6dvh, 22px); white-space: nowrap;
+}
+.river-label { left: 32%; top: 25%; }
+.loop-label { left: 90%; top: 89%; }
+@media (max-width: 625px) {
+  #guide p span { display: inline; }
+  #guide p { font-size: 13px; }
+  .guide-heading { font-size: 13px; gap: 6px; }
+  #park button { --face-size: 38px; font-size: 14px; }
+}
+@media (max-height: 400px) {
+  #guide p { display: none; }
+  .guide-heading { padding-block: 4px 7px; }
+  #guide { padding-bottom: 8px; }
+}
+@media (max-width: 375px) {
+  .guide-heading h2 { white-space: nowrap; }
+  .guide-heading span { text-align: center; }
+  #area { display: block; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  #guide { width: min(96vw, 200dvh - 144px); }
+  #park { min-width: 458px; }
+  #park button { --face-size: 25px; font-size: 12px; min-width: 44px; padding: 1px 3px; }
+  .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
 }

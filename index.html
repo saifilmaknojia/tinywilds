@@ -32,7 +32,6 @@
       </section>
       <header>
         <h1>Tiny <span>Wilds</span></h1>
-        <button id="zoo-map" aria-label="Zoo map"><i data-lucide="map"></i></button>
         <button id="ambience" aria-label="River sounds" aria-pressed="false" title="River sounds"></button>
         <button id="help" aria-label="How to explore"><i data-lucide="circle-help"></i></button>
         <button id="fullscreen" aria-label="Enter fullscreen"><i data-lucide="maximize"></i></button>
@@ -52,10 +51,11 @@
       <nav aria-label="Viewing spots">
         <button id="prev" aria-label="Previous viewpoint"><i data-lucide="chevron-left"></i></button>
         <button id="home" aria-label="Return to Tropical River entrance">
-          <i data-lucide="map"></i><span aria-live="polite">Tropical River</span>
+          <i data-lucide="house"></i><span aria-live="polite">Tropical River</span>
         </button>
         <button id="next" aria-label="Next viewpoint"><i data-lucide="chevron-right"></i></button>
       </nav>
+      <button id="zoo-map" aria-label="Zoo map" title="Zoo map"><i data-lucide="map"></i></button>
     </main>
     <dialog aria-labelledby="title">
       <h2 id="title">Explore Tropical River</h2>
@@ -63,21 +63,23 @@
       <p>Walk up to an animal and wait for the “Boop me!” cloud. Tap it to play or press Enter while the cloud is focused.</p>
       <p>Use the speaker to turn the river and rustling leaves on or off. You can still play animal calls separately.</p>
       <p>Keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
-      <p>Select the map or press Escape to return to the entrance.</p>
+      <p>Open the map at bottom right to find a friend. On the river trail, choose Home or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
     <dialog id="guide" aria-labelledby="guide-title">
-      <div class="guide-copy">
-        <form method="dialog"><button aria-label="Close map"><i data-lucide="x"></i></button></form>
+      <div class="guide-heading">
         <h2 id="guide-title">Zoo map</h2>
-        <p>Pick a friend to walk over.</p>
-        <h3>Tropical River</h3>
-        <div id="river-list"></div>
+        <span>You are here · <b id="area"></b></span>
+        <form method="dialog"><button aria-label="Close map"><i data-lucide="x"></i></button></form>
       </div>
-      <div class="guide-loop">
-        <h3>Twin Bridges</h3>
-        <div id="bridge-pins"></div>
+      <div class="map-window">
+        <div id="park">
+          <span class="river-label">Tropical River</span>
+          <span class="loop-label">Twin Bridges</span>
+          <span id="here" aria-hidden="true"></span>
+        </div>
       </div>
+      <p><span>Swipe to explore. </span>Choose an animal to walk over.</p>
     </dialog>
     <dialog id="profile" aria-labelledby="animal-name">
       <div class="identity">

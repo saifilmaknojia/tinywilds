@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { distance, route, start, steer, type Point } from './bridgePath'
+import { bridgePosition, distance, route, start, steer, type Point } from './bridgePath'
 import { BridgeWildlife } from './bridgeWildlife'
 import type { Encounter } from './encounter'
 
@@ -47,6 +47,8 @@ export class Bridges {
     this.wildlife = new BridgeWildlife(scene, this.layer, encounter, point => this.go(point))
     this.layer.add([this.shadow, this.explorer, upper, lower])
   }
+
+  get mapPosition() { return bridgePosition(this.explorer) }
 
   get active() { return this.layer.visible }
 
