@@ -40,9 +40,11 @@ export class Bridges {
     // Paint the near posts and rope in front of the walker's shoes.
     const upper = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(371, 201, 339, 55)
     const lower = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(348, 892, 393, 69)
-    this.layer = scene.add.container(0, 0, [background, canopy, this.water, this.shadow, this.explorer, upper, lower])
+    this.layer = scene.add.container(0, 0, [background, canopy, this.water])
       .setVisible(false)
+    // The animals perch on the far rail. The explorer passes between the rails.
     this.wildlife = new BridgeWildlife(scene, this.layer, encounter, point => this.go(point))
+    this.layer.add([this.shadow, this.explorer, upper, lower])
   }
 
   get active() { return this.layer.visible }

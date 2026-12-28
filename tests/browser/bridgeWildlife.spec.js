@@ -63,3 +63,36 @@ test('Escape restores visible focus from bridge wildlife controls', async ({ pag
     await expect(cross).toBeFocused({ timeout: 1500 })
   }
 })
+
+test('portrait crossings keep the explorer in front and both perches clear of her head', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#bridges')
+  for (const [crossing, name] of [['lower', 'Mango'], ['upper', 'Bean']]) {
+    await page.locator('#' + crossing).press('Enter')
+    const marker = page.getByRole('button', { name: new RegExp('Meet ' + name) })
+    await expect(marker).toBeInViewport({ ratio: 1 })
+    await page.evaluate(index => {
+      const { explorer, wildlife } = window.river.bridges
+      explorer.x = wildlife.sprites[index].x
+    }, crossing === 'lower' ? 0 : 1)
+    await expect.poll(async () => {
+      const box = await marker.boundingBox()
+      return Math.abs(box.x + box.width / 2 - 195)
+    }).toBeLessThan(1)
+    const { inFront, clearance } = await page.evaluate(() => {
+      const { layer, explorer, wildlife } = window.river.bridges
+      const animal = wildlife.sprites.find(sprite => sprite.x === explorer.x)
+      return {
+        inFront: layer.getIndex(explorer) > layer.getIndex(animal),
+        clearance: explorer.getBounds().top - animal.getBounds().bottom,
+      }
+    })
+    expect(inFront).toBe(true)
+    expect(clearance).toBeGreaterThan(0)
+    expect((await marker.boundingBox()).width).toBeGreaterThan(55)
+    await marker.click()
+    await expect(page.locator('#animal-name')).toHaveText(name)
+    await page.getByLabel('Close profile').click()
+  }
+})
