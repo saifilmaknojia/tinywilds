@@ -113,7 +113,8 @@ export class Bridges {
       this.destination = ''
     }
     if (player.x <= 28) return this.close(true)
-    if (distance(player, { x, y }) > 0.05 && !this.reduced.matches) {
+    const moving = distance(player, { x, y }) > 0.05 && !this.reduced.matches
+    if (moving) {
       this.facing = Math.abs(player.x - x) > Math.abs(player.y - y) ? 'walk' : player.y > y ? 'south' : 'north'
       player.play(this.facing, true)
       player.setFlipX(this.facing === 'walk' ? player.x < x : player.anims.currentFrame!.index >= 4)
@@ -127,7 +128,6 @@ export class Bridges {
     const baseZoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
     const zoom = baseZoom + this.closeUp * Math.max(0, Math.min(baseZoom * 0.6, height / 355 - baseZoom, width / 285 - baseZoom))
     const scale = Math.min(width, height) <= 640 ? 0.31 : 0.36
-    player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.36)
     const follow = this.reduced.matches || !delta ? 1 : 1 - Math.exp(-delta / 90)
     const look = focus && !this.reduced.matches ? this.closeUp : 0
@@ -142,6 +142,8 @@ export class Bridges {
     }
     this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
     this.wildlife.update(player, center, width, height, zoom, delta, this.reduced.matches)
+    this.wildlife.faceResident(player, delta, this.reduced.matches, moving)
+    player.setScale(scale * (player.texture.key === 'vertical' ? 1.06 : 1))
     this.animateWater(delta)
   }
 

@@ -1,3 +1,4 @@
+import { ExplorerReaction } from './explorerReaction'
 import type Phaser from 'phaser'
 import { distance, type Point } from './bridgePath'
 import type { Encounter } from './encounter'
@@ -8,13 +9,14 @@ import { perform, surprise, type Reaction } from './bridgeReactions'
 
 export const residents = [
   { id: 'toucan', name: 'Mango', species: 'Toucan', prompt: 'Bill boop!', frame: 0, snack: 'Berry toss', play: 'Wave!', x: 602, y: 761, size: 94, approach: { x: 536, y: 872 } },
-  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, snack: 'Catch a fly', play: 'Hop!', x: 553, y: 80, size: 85, approach: { x: 531, y: 185 } },
+  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, snack: 'Catch a fly', play: 'Hop!', x: 553, y: 80, size: 85, approach: { x: 470, y: 191.45 } },
   { id: 'sloth', name: 'Moss', species: 'Sloth', prompt: 'Hang out!', frame: 0, snack: 'Leaf time', play: 'Slow wave', x: 162, y: 432, size: 140, approach: { x: 294, y: 471 } },
   { id: 'monkey', name: 'Tiko', species: 'Capuchin', prompt: 'Clap along!', frame: 3, snack: 'Fruit toss', play: 'Clap!', x: 963, y: 478, size: 125, approach: { x: 1192, y: 550 } },
   { id: 'crocodile', name: 'Sunny', species: 'Crocodile', prompt: 'Big yawn!', frame: 6, snack: 'Fish time', play: 'Yawn!', x: 363, y: 717, size: 141, approach: { x: 220, y: 689 } },
 ] as const
 
 export class BridgeWildlife {
+  private reaction = new ExplorerReaction()
   private menu = document.getElementById('actions')!
   private effects: Phaser.GameObjects.Graphics
   private last = new Map<number, Reaction>()
@@ -88,6 +90,7 @@ export class BridgeWildlife {
   get focus() { return this.action ? residents[this.nearby] : undefined }
 
   private play(action = surprise(this.last.get(this.nearby))) {
+    this.reaction.start(residents[this.nearby], action)
     this.action = action
     this.last.set(this.nearby, action)
     this.elapsed = this.greeting = 0
@@ -96,6 +99,7 @@ export class BridgeWildlife {
   reset() {
     this.cancelVisit()
     this.encounter.reset()
+    this.reaction.clear()
     this.nearby = this.pending = -1
     this.greeting = 0
   }
@@ -106,10 +110,19 @@ export class BridgeWildlife {
     if (this.menu.contains(document.activeElement)) this.markers[this.nearby].focus({ preventScroll: true })
     this.menu.hidden = true
     this.action = undefined
+    this.reaction.interrupt()
     this.effects.clear()
     this.encounter.resume()
   }
-  react() { this.greeting = 900 }
+  react() {
+    this.reaction.start(residents[this.nearby], 'discovery')
+    this.greeting = 900
+  }
+
+  faceResident(player: Phaser.GameObjects.Sprite, delta: number, reduced: boolean, moving: boolean) {
+    if (moving) this.reaction.interrupt()
+    else this.reaction.face(player, residents[this.nearby], delta, reduced)
+  }
   read() { showProfile(residents[this.nearby]) }
 
   update(player: Point, center: Point, width: number, height: number, zoom: number, delta: number, reduced: boolean) {
@@ -118,7 +131,8 @@ export class BridgeWildlife {
       if (this.action) this.cancelVisit()
       this.encounter.reset()
       this.nearby = near
-      this.react()
+      this.reaction.clear()
+      this.greeting = 900
     }
     if (near >= 0 && this.pending === near && distance(player, residents[near].approach) < 1) {
       this.pending = -1
