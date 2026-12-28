@@ -14,6 +14,7 @@ export class Bridges {
   private status = document.querySelector('#crossings [role=status]')!
   private facing = 'walk'
   private center = { ...start }
+  private closeUp = 0
   private elapsed = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -51,6 +52,7 @@ export class Bridges {
 
   open() {
     this.status.textContent = this.destination = ''
+    this.closeUp = 0
     this.layer.visible = true
     document.body.classList.add('bridges')
     this.target = []
@@ -60,7 +62,7 @@ export class Bridges {
   }
 
   close(walked = false) {
-    const restoreFocus = document.activeElement?.closest('#boop, #encounter, #wildlife, #crossings, #back')
+    const restoreFocus = document.activeElement?.closest('#actions, #boop, #encounter, #wildlife, #crossings, #back')
     this.wildlife.reset()
     this.pause()
     this.layer.visible = false
@@ -117,13 +119,20 @@ export class Bridges {
     else player.stop().setFlipX(false).setTexture('vertical', this.facing + '0')
 
     const { width, height } = this.scene.scale
-    const zoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const focus = this.wildlife.focus
+    const amount = this.reduced.matches ? 1 : 1 - Math.exp(-delta / 260)
+    this.closeUp += ((focus && !this.reduced.matches ? 1 : 0) - this.closeUp) * amount
+    const baseZoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const zoom = baseZoom + this.closeUp * Math.max(0, Math.min(baseZoom * 0.6, height / 355 - baseZoom, width / 285 - baseZoom))
     const scale = Math.min(width, height) <= 640 ? 0.31 : 0.36
     player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.36)
     const follow = this.reduced.matches || !delta ? 1 : 1 - Math.exp(-delta / 90)
-    this.center.x += (player.x - this.center.x) * follow
-    this.center.y += (player.y - 48 - this.center.y) * follow
+    const look = focus && !this.reduced.matches ? this.closeUp : 0
+    const aimX = player.x + ((focus?.x ?? player.x) - player.x) * look * 0.58
+    const aimY = player.y - 48 + ((focus?.y ?? player.y) - player.y + 32) * look
+    this.center.x += (aimX - this.center.x) * follow
+    this.center.y += (aimY - this.center.y) * follow
     const w = width / zoom / 2, h = height / zoom / 2
     const center = {
       x: Phaser.Math.Clamp(this.center.x, w, 1254 - w),

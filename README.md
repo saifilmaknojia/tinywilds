@@ -57,18 +57,26 @@ npm run dev
 
 Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, drag the joystick to walk and lift your finger to stop. Tap the path to walk there.
-Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the map or press Escape to return to the entrance.
+Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the entrance.
 
 ### Twin Bridges
 
 Keep walking right past Sky or choose **Twin Bridges**. The trail splits near
 the lower bridge. Head up through the bamboo or walk right toward the treehouse.
-Meet **Mango the toco toucan** at the lower crossing and **Bean the red-eyed tree frog** at the upper one. Pause for a wave, then choose **Bill boop!** or **High five!** for facts and a pretend snack.
+Look for Mango on the lower bridge perch, Bean on a flowering lily pad, Moss hanging beside the bamboo trail, Sunny on a riverbank rock and Tiko on the treehouse railing.
 Both routes connect at the upper bridge. Steer with WASD, the arrow keys or
 the joystick, or tap a visible path to take the shorter route.
 
 Walk off the left edge to return beside Sky. **Tropical River** and Escape
 return you to your previous spot. The direct link `/#bridges` opens the loop.
+
+### Zoo map and activities
+
+Use the map in the top bar to choose any of the eight residents. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
+
+Tap a Twin Bridges animal to walk closer. A short reaction leads to a choice of a snack animation, a playful trick, Discover, About me or Done. Tap the animal again for a different reaction. Discover opens the fact and pretend snack panel. About me opens the full profile. Move away or choose Done to return to exploration. Reduced motion skips the zoom and wait and shows a still pose.
+
+The prompts above animals still take you directly to a fact. These are pretend interactions. Keep your distance from wild animals.
 
 ### Trail encounters
 
@@ -137,6 +145,9 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 | Sky | Common kingfisher, [Alcedo atthis](https://animaldiversity.org/accounts/Alcedo_atthis/) | Europe, Asia and parts of North Africa |
 | Mango | Toco toucan, [Ramphastos toco](https://animaldiversity.org/accounts/Ramphastos_toco/) | South America |
 | Bean | Red-eyed tree frog, [Agalychnis callidryas](https://animaldiversity.org/accounts/Agalychnis_callidryas/) | Southern Mexico and Central America |
+| Moss | Brown-throated three-toed sloth, [Bradypus variegatus](https://animaldiversity.org/accounts/Bradypus_variegatus/) | Central and South America |
+| Tiko | Colombian white-faced capuchin, [Cebus capucinus](https://animaldiversity.org/accounts/Cebus_capucinus/) | Eastern Panama and northwestern Colombia |
+| Sunny | American crocodile, [Crocodylus acutus](https://animaldiversity.org/accounts/Crocodylus_acutus/) | Southern Florida, Caribbean, Mexico, Central and South America |
 
 Tiny Wilds drew the overlays in longitude and latitude. The public-domain
 [Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)

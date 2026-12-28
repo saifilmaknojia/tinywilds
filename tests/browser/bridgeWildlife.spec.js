@@ -24,6 +24,8 @@ test.describe('Twin Bridges encounters', () => {
       await expect(page.locator('#feedback')).toContainText('You got it!')
       await page.getByLabel('Close profile').tap()
       await page.getByRole('button', { name: new RegExp('Meet ' + name) }).tap()
+      await expect(page.locator('#actions')).toBeVisible()
+      await page.locator('#about').tap()
       await expect(page.locator('#profile')).toBeVisible()
       await page.getByLabel('Close profile').tap()
       await page.locator('#back').tap()
@@ -92,6 +94,7 @@ test('portrait crossings keep the explorer in front and both perches clear of he
     expect(clearance).toBeGreaterThan(0)
     expect((await marker.boundingBox()).width).toBeGreaterThan(55)
     await marker.click()
+    await page.locator('#about').click()
     await expect(page.locator('#animal-name')).toHaveText(name)
     await page.getByLabel('Close profile').click()
   }

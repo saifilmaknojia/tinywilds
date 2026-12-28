@@ -1,4 +1,5 @@
 import { Joystick } from './joystick'
+import { residents as bridgeResidents } from './bridgeWildlife'
 import { Bridges } from './bridges'
 import { setupAmbience } from './ambience'
 import { Idle } from './idle'
@@ -18,6 +19,7 @@ createIcons({ icons: { Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, Circle
 
 setupAmbience()
 
+const guide = document.querySelector<HTMLDialogElement>('#guide')!
 const help = document.querySelector('dialog')!
 document.getElementById('help')!.onclick = () => help.showModal()
 const fullscreen = document.getElementById('fullscreen')!
@@ -75,6 +77,7 @@ class River extends Phaser.Scene {
   private markers: HTMLButtonElement[] = []
 
   preload() {
+    this.load.spritesheet('neighbors', '/neighbors.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.spritesheet('crossings', '/crossings.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('bridges', '/bridges.webp')
     this.load.image('vertical', '/vertical.webp')
@@ -134,7 +137,7 @@ class River extends Phaser.Scene {
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
-      if (help.open || profile.open || event.repeat) return
+      if (guide.open || help.open || profile.open || event.repeat) return
       if (this.bridges.active) {
         if (event.key === 'Escape') this.bridges.close()
         return
@@ -158,6 +161,7 @@ class River extends Phaser.Scene {
       this.destination = this.explorer.x
       this.visit(walked ? 0 : this.selected, false)
     })
+    this.setupMap()
     document.getElementById('cross')!.onclick = () => this.openBridges()
     document.getElementById('back')!.onclick = () => this.bridges.close()
     help.addEventListener('focusin', () => {
@@ -168,6 +172,43 @@ class River extends Phaser.Scene {
     this.visit(0, false)
     document.body.classList.remove('loading')
     if (location.hash === '#bridges') this.openBridges()
+  }
+
+  private setupMap() {
+    document.getElementById('zoo-map')!.onclick = () => {
+      this.stick.release()
+      if (this.bridges.active) this.bridges.pause()
+      else this.explorer.stop()
+      guide.showModal()
+    }
+    const add = (group: string, animal: { name: string, species: string }, visit: () => void) => {
+      const button = document.createElement('button')
+      button.textContent = animal.name
+      button.ariaLabel = 'Walk to ' + animal.name + ' the ' + animal.species
+      button.onclick = () => {
+        guide.close()
+        visit()
+      }
+      document.getElementById(group)!.append(button)
+      return button
+    }
+    animals.forEach((animal, i) => {
+      const button = add('river-list', animal, () => {
+        if (this.bridges.active) this.bridges.close()
+        this.markers[i].click()
+      })
+      button.textContent += ' the ' + animal.species
+    })
+    bridgeResidents.forEach((animal, i) => {
+      const pin = add('bridge-pins', animal, () => {
+        if (!this.bridges.active) this.openBridges()
+        this.bridges.wildlife.visit(i)
+      })
+      // Spread adjacent labels so both riverbank targets fit on compact screens.
+      const left = animal.id === 'crocodile' ? 21 : animal.id === 'toucan' ? 57 : animal.x / 12.54
+      pin.style.left = Math.max(17, Math.min(83, left)) + '%'
+      pin.style.top = Math.max(10, animal.y / 12.54) + '%'
+    })
   }
 
   private openBridges() {
@@ -284,6 +325,7 @@ class River extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    if (guide.open) return
     if (this.bridges.active) {
       const k = this.keys
       const { x, y } = this.stick.direction

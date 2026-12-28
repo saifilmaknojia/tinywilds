@@ -3,12 +3,23 @@ import { distance, type Point } from './bridgePath'
 import type { Encounter } from './encounter'
 import { showProfile } from './profiles'
 
-const residents = [
-  { id: 'toucan', name: 'Mango', species: 'Toucan', prompt: 'Bill boop!', frame: 0, x: 602, y: 761, post: 813, size: 94, approach: { x: 536, y: 872 } },
-  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, x: 489, y: 79, post: 141, size: 85, approach: { x: 531, y: 185 } },
+import { lilyPad } from './lilyPad'
+import { perform, surprise, type Reaction } from './bridgeReactions'
+
+export const residents = [
+  { id: 'toucan', name: 'Mango', species: 'Toucan', prompt: 'Bill boop!', frame: 0, snack: 'Berry toss', play: 'Wave!', x: 602, y: 761, size: 94, approach: { x: 536, y: 872 } },
+  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, snack: 'Catch a fly', play: 'Hop!', x: 553, y: 80, size: 85, approach: { x: 531, y: 185 } },
+  { id: 'sloth', name: 'Moss', species: 'Sloth', prompt: 'Hang out!', frame: 0, snack: 'Leaf time', play: 'Slow wave', x: 162, y: 432, size: 140, approach: { x: 294, y: 471 } },
+  { id: 'monkey', name: 'Tiko', species: 'Capuchin', prompt: 'Clap along!', frame: 3, snack: 'Fruit toss', play: 'Clap!', x: 963, y: 478, size: 125, approach: { x: 1192, y: 550 } },
+  { id: 'crocodile', name: 'Sunny', species: 'Crocodile', prompt: 'Big yawn!', frame: 6, snack: 'Fish time', play: 'Yawn!', x: 363, y: 717, size: 141, approach: { x: 220, y: 689 } },
 ] as const
 
 export class BridgeWildlife {
+  private menu = document.getElementById('actions')!
+  private effects: Phaser.GameObjects.Graphics
+  private last = new Map<number, Reaction>()
+  private action?: Reaction
+  private elapsed = 0
   private nearby = -1
   private pending = -1
   private greeting = 0
@@ -20,7 +31,7 @@ export class BridgeWildlife {
     // Sample vertical timber from a bridge post so the raised perches match the rails.
     scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
     residents.forEach((animal, i) => {
-      const { x, y, post, size, frame, id } = animal
+      const { x, y, size, frame, id } = animal
       const light = scene.textures.createCanvas(id + '-light', 160, 160)!
       const ctx = light.context
       const glow = ctx.createRadialGradient(80, 80, 0, 80, 80, 80)
@@ -30,21 +41,26 @@ export class BridgeWildlife {
       ctx.fillStyle = glow
       ctx.fillRect(0, 0, 160, 160)
       light.refresh()
-      layer.add([
-        scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8),
-        scene.add.image(x, y, 'bridges', 'timber').setOrigin(0.5, 0).setDisplaySize(18, post - y + 3),
+      layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
+      if (id === 'frog') layer.add(lilyPad(scene, x, y))
+      else if (id === 'toucan') layer.add([
+        scene.add.image(x, y, 'bridges', 'timber').setOrigin(0.5, 0).setDisplaySize(18, 55),
         scene.add.ellipse(x, y + 6, 60, 20, 0x763712),
         scene.add.ellipse(x, y + 3, 61, 19, 0xce772b),
         scene.add.ellipse(x, y, 60, 17, 0xffda87).setStrokeStyle(2, 0xfff3be),
         scene.add.ellipse(x, y, 42, 10, 0x683516, 0.45),
       ])
-      const sprite = scene.add.image(x, y, 'crossings', frame)
-        .setOrigin(0.5, 0.92).setDisplaySize(size, size)
+      const sprite = scene.add.image(x, y, id === 'frog' || id === 'toucan' ? 'crossings' : 'neighbors', frame)
+        .setOrigin(0.5, id === 'frog' || id === 'toucan' ? 0.92 : 0.82).setDisplaySize(size, size)
       layer.add(sprite)
       this.sprites.push(sprite)
       const marker = document.createElement('button')
       marker.ariaLabel = 'Meet ' + animal.name + ' the ' + animal.species
       marker.onclick = () => {
+        if (this.action && this.nearby === i) {
+          this.play()
+          return
+        }
         this.reset()
         walk(animal.approach)
         this.pending = i
@@ -52,45 +68,91 @@ export class BridgeWildlife {
       document.getElementById('wildlife')!.append(marker)
       this.markers.push(marker)
     })
+    this.effects = scene.add.graphics()
+    layer.add(this.effects)
+    document.getElementById('snack-show')!.onclick = () => this.play('snack')
+    document.getElementById('play-show')!.onclick = () => this.play('play')
+    document.getElementById('discover')!.onclick = () => {
+      this.cancelVisit()
+      this.encounter.open()
+    }
+    document.getElementById('about')!.onclick = () => {
+      this.cancelVisit()
+      this.read()
+    }
+    document.getElementById('done')!.onclick = () => this.cancelVisit()
+  }
+
+  visit(i: number) { this.markers[i].click() }
+
+  get focus() { return this.action ? residents[this.nearby] : undefined }
+
+  private play(action = surprise(this.last.get(this.nearby))) {
+    this.action = action
+    this.last.set(this.nearby, action)
+    this.elapsed = this.greeting = 0
   }
 
   reset() {
+    this.cancelVisit()
     this.encounter.reset()
     this.nearby = this.pending = -1
     this.greeting = 0
   }
 
-  cancelVisit() { this.pending = -1 }
+  cancelVisit() {
+    this.pending = -1
+    if (!this.action) return
+    if (this.menu.contains(document.activeElement)) this.markers[this.nearby].focus({ preventScroll: true })
+    this.menu.hidden = true
+    this.action = undefined
+    this.effects.clear()
+    this.encounter.resume()
+  }
   react() { this.greeting = 900 }
   read() { showProfile(residents[this.nearby]) }
 
   update(player: Point, center: Point, width: number, height: number, zoom: number, delta: number, reduced: boolean) {
     const near = residents.findIndex(a => distance(a.approach, player) < 104)
     if (near !== this.nearby) {
+      if (this.action) this.cancelVisit()
       this.encounter.reset()
       this.nearby = near
       this.react()
     }
+    if (near >= 0 && this.pending === near && distance(player, residents[near].approach) < 1) {
+      this.pending = -1
+      this.play()
+    }
+    this.effects.clear()
     this.greeting = reduced ? 0 : Math.max(0, this.greeting - Math.min(50, delta))
     residents.forEach((animal, i) => {
       const { x, y, size, frame } = animal
       const greeting = i === near && this.greeting > 0
       const wave = greeting && this.greeting % 450 > 120
-      this.sprites[i].setFrame(frame + Number(wave))
+      const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + Number(wave))
+      if (i === near && this.action) {
+        this.elapsed += Math.min(delta, 80)
+        if (!reduced && this.elapsed < 1800) {
+          perform(this.effects, sprite, animal, this.action, this.elapsed / 1800)
+        } else if (this.menu.hidden) {
+          const snack = document.getElementById('snack-show')!
+          snack.textContent = animal.snack
+          document.getElementById('play-show')!.textContent = animal.play
+          this.menu.ariaLabel = animal.name + ' activities'
+          this.menu.hidden = false
+          snack.focus({ preventScroll: true })
+        }
+        if (reduced) perform(this.effects, sprite, animal, this.action, 0.48)
+      }
       const px = width / 2 + (x - center.x) * zoom
-      const py = height / 2 + (y - center.y) * zoom
+      const py = height / 2 + (sprite.y - center.y) * zoom
       const hit = Math.max(44, size * zoom)
       const marker = this.markers[i]
       marker.hidden = px + hit / 2 <= 0 || px - hit / 2 >= width || py <= 0 || py - hit >= height
       Object.assign(marker.style, { left: px + 'px', top: py + 'px', width: hit + 'px', height: hit + 'px' })
       if (i !== near) return
-      if (this.pending === i && !greeting && distance(player, animal.approach) < 1) {
-        this.cancelVisit()
-        marker.focus({ preventScroll: true })
-        this.read()
-        return
-      }
-      this.encounter.update(animal, marker, px, py - hit, hit, width, marker.hidden || this.pending >= 0, greeting)
+      this.encounter.update(animal, marker, px, py - hit, hit, width, marker.hidden || this.pending >= 0, greeting, Boolean(this.action))
     })
   }
 }
