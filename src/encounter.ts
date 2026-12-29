@@ -1,25 +1,13 @@
 import type { EncounterMood } from './explorerReaction'
 import { profiles, portraitSheet } from './profiles'
 
-const snacks = {
-  sloth: { food: 'Leaves', icon: '🌿', hint: 'Find something green on a branch.', why: 'My stomach takes a long time to digest leaves.' },
-  monkey: { food: 'Mango', icon: '🥭', hint: 'Find a juicy fruit.', why: 'I eat fruit and help spread seeds through the forest.' },
-  crocodile: { food: 'Fish', icon: '🐟', hint: 'Find something with fins.', why: 'I catch fish in the water with my jaws.' },
-  toucan: { food: 'Berries', icon: '🫐', hint: 'Look for tiny round fruits.', why: 'My long bill reaches berries on thin twigs.' },
-  frog: { food: 'Cricket', icon: '🦗', hint: 'Find the snack that hops.', why: 'I hunt insects like crickets after dark.' },
-  turtle: { food: 'Fruit', icon: '🍎', hint: 'Look for something that grows on a tree.', why: 'Fruit is on my menu, along with seeds and water plants.' },
-  kingfisher: { food: 'Fish', icon: '🐟', hint: 'Look for a snack with fins.', why: 'I dive headfirst to catch small fish in the water.' },
-  otter: { food: 'Crab', icon: '🦀', hint: 'Look for a snack with pincers.', why: 'I feel for crabs with my sensitive paws.' },
-}
 type Resident = { id: keyof typeof profiles, name: string, frame: number, prompt?: string }
 
 export class Encounter {
   private cloud = document.getElementById('boop')!
   private panel = document.getElementById('encounter')!
   private message = document.getElementById('discovery')!
-  private snacks = document.getElementById('snacks')!
   private more = document.getElementById('another')!
-  private feed = document.getElementById('feed')!
   private friend?: Resident
   private marker?: HTMLButtonElement
   private title = document.getElementById('friend')!
@@ -28,8 +16,7 @@ export class Encounter {
 
   constructor(private react: (mood: EncounterMood) => void, openProfile: () => void) {
     this.cloud.onclick = () => this.open()
-    this.more.onclick = () => this.discover()
-    this.feed.onclick = () => this.chooseSnack()
+    this.more.onclick = () => this.discover('another')
     document.getElementById('read')!.onclick = () => {
       this.dismiss()
       openProfile()
@@ -67,42 +54,14 @@ export class Encounter {
     return true
   }
 
-  private discover() {
+  private discover(mood: EncounterMood = 'discovery') {
     const { id } = this.friend!
     const facts = profiles[id].facts
     const index = this.next.get(id) ?? 0
     this.next.set(id, (index + 1) % facts.length)
-    this.snacks.hidden = true
     this.message.textContent = facts[index]
     this.panel.scrollTop = 0
-    this.react('discovery')
-  }
-
-  private chooseSnack() {
-    const snack = snacks[this.friend!.id]
-    this.message.textContent = 'Which pretend snack would I eat?'
-    this.snacks.replaceChildren()
-    this.snacks.hidden = false
-    this.panel.scrollTop = 0
-    const choices = [snack, { food: 'Bread', icon: '🍞' }]
-    if (this.friend!.id === 'otter') choices.reverse()
-    for (const item of choices) {
-      const button = document.createElement('button')
-      button.textContent = item.icon + ' ' + item.food
-      button.onclick = () => {
-        if (item !== snack) {
-          this.message.textContent = snack.hint
-          return
-        }
-        this.message.textContent = snack.icon + ' ' + snack.why
-        this.panel.scrollTop = 0
-        this.snacks.hidden = true
-        this.more.focus({ preventScroll: true })
-        this.react('correct')
-      }
-      this.snacks.append(button)
-    }
-    this.snacks.querySelector('button')!.focus()
+    this.react(mood)
   }
 
   update(animal: Resident, marker: HTMLButtonElement, x: number, top: number, size: number, width: number, blocked: boolean, greeting: boolean, activities = false) {

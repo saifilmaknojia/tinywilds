@@ -33,7 +33,7 @@ export class Idle {
     if (sprite.anims.isPlaying) return
 
     sprite.y = animal.y
-    if (t >= 0 && t < duration) this.trick(t, duration)
+    if (!reduced && t >= 0 && t < duration) this.trick(t, duration)
     else sprite.setFrame(animal.frame)
   }
 

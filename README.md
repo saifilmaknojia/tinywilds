@@ -76,18 +76,18 @@ Use the map at bottom right to choose any of the eight residents. The red dot ma
 
 Tap any animal to walk closer and watch a 2.2-second surprise. Each resident has three reactions. Tap again to see a different one. Try spotting Pip’s pebble toss or Sky catching a fish. Reduced motion skips the wait and close-up and shows a still pose.
 
-- **Play & Learn** opens a discovery and a pretend snack challenge.
+- **Play & Learn** shows a quick fact and lets you ask for another.
 - **Animal Facts** opens a profile with a range map, quiz and any available recording.
 - **Done** returns to exploration. Steering also cancels a visit.
 
-The prompts above animals still take you directly to a fact. These are pretend interactions. Keep your distance from wild animals.
+The prompts above animals still take you directly to a fact. Keep your distance from wild animals.
 
 ### Trail encounters
 
-Stop beside an animal and the explorer turns toward it. She waves and shades her eyes for a closer look, claps along with tricks and laughs at snack catches. A new fact makes her pause to think. Pick the right pretend snack for a thumbs-up and a cheer. Walking interrupts the gesture. With reduced motion she faces the animal without playing a gesture.
+Stop beside an animal and the explorer turns toward it. She waves and shades her eyes for a closer look, claps along with tricks and laughs at snack catches. A new fact makes her pause to think. Ask for another fact for a thumbs-up and a cheer. Walking interrupts the gesture. With reduced motion she faces the animal without playing a gesture.
 
 Walk close to Fern, Pip or Sky and pause for a greeting. Select the speech cloud to
-discover a fact or choose a pretend snack. Walk away or close the panel to keep exploring.
+discover a fact. Walk away or close the panel to keep exploring.
 Select Profile for the full card. In the wild, give animals space and never feed or touch them.
 
 ### Animal recordings

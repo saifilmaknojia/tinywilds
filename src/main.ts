@@ -381,7 +381,8 @@ class River extends Phaser.Scene {
     const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
       this.explorer.y * zoom - height + clearance, (this.explorer.y - 150) * zoom)
     const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)
-    const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance)
+    const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance,
+      portraitMenu ? this.explorer.y * zoom + clearance : 0)
     const top = Phaser.Math.Clamp(cameraY, 0, bank - height)
     const extra = Math.max(0, (top + height) / zoom - 941)
     this.bank.visible = extra > 0

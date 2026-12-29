@@ -110,3 +110,21 @@ test('every resident offers the same choices and a different trick on the next t
   await expect(page.getByTitle('Fern the Turtle')).toBeFocused()
   expect(await page.pageErrors()).toEqual([])
 })
+
+test('compact reduced-motion visits leave room for feet and reset idle poses after Done', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  for (const [index, name] of ['Fern', 'Pip'].entries()) {
+    await page.locator('#zoo-map').tap()
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    const feet = await page.evaluate(() => {
+      const { explorer, cameras } = window.river
+      return (explorer.y - cameras.main.worldView.top) * cameras.main.zoom
+    })
+    expect(feet).toBeLessThan((await page.locator('#actions').boundingBox()).y)
+    await page.locator('#done').tap()
+    await expect.poll(() => page.evaluate(i => window.river.residents[i].frame.name, index)).toBe(index * 3)
+  }
+})

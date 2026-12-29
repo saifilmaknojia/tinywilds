@@ -2,22 +2,21 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Twin Bridges encounters', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' })
-  for (const [crossing, name, prompt, food, hint, species, answer] of [
-    ['lower', 'Mango', 'Bill boop!', 'Berries', 'round fruits', 'Toco toucan', 'My bill'],
-    ['upper', 'Bean', 'High five!', 'Cricket', 'hops', 'Red-eyed tree frog', 'Sticky toe pads'],
+  for (const [crossing, name, prompt, species, answer] of [
+    ['lower', 'Mango', 'Bill boop!', 'Toco toucan', 'My bill'],
+    ['upper', 'Bean', 'High five!', 'Red-eyed tree frog', 'Sticky toe pads'],
   ]) {
-    test(name + ' offers a snack challenge and a profile at the crossing', async ({ page }) => {
+    test(name + ' offers new facts and a profile at the crossing', async ({ page }) => {
       await page.goto('/#bridges')
       await page.locator('#' + crossing).press('Enter')
       const cloud = page.locator('#boop')
       await expect(cloud).toHaveText(prompt)
       await cloud.tap()
       await expect(page.locator('#friend')).toHaveText(name)
-      await page.locator('#feed').tap()
-      await page.getByText(/Bread/).tap()
-      await expect(page.locator('#discovery')).toContainText(hint)
-      await page.getByText(new RegExp(food)).tap()
-      await expect(page.locator('#snacks')).toBeHidden()
+      const fact = page.locator('#discovery')
+      const first = await fact.innerText()
+      await page.locator('#another').tap()
+      await expect(fact).not.toHaveText(first)
       await page.locator('#read').tap()
       await expect(page.locator('#common')).toHaveText(species)
       await page.getByText(answer, { exact: true }).tap()

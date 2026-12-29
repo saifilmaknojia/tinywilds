@@ -40,12 +40,8 @@ test('walk up, wait for the greeting, boop by keyboard and leave for a new disco
 
 test.describe('Touch encounters', () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' })
-  for (const [name, food, why] of [
-    ['Fern the Turtle', 'Fruit', 'seeds'],
-    ['Pip the Otter', 'Crab', 'paws'],
-    ['Sky the Kingfisher', 'Fish', 'dive'],
-  ]) {
-    test(name + ' plays, gives snack hints and opens a full profile', async ({ page }) => {
+  for (const name of ['Fern the Turtle', 'Pip the Otter', 'Sky the Kingfisher']) {
+    test(name + ' shares facts and opens a full profile', async ({ page }) => {
       const cloud = page.locator('#boop')
       const marker = page.getByTitle(name)
       await marker.tap()
@@ -61,12 +57,8 @@ test.describe('Touch encounters', () => {
       const first = await note.innerText()
       await page.getByText('New fact').tap()
       await expect(note).not.toHaveText(first)
-      await page.getByText('Pick a snack').tap()
       await page.setViewportSize({ width: 390, height: 844 })
-      await page.getByRole('button', { name: /Bread/ }).tap()
-      await expect(note).toContainText('Look for')
-      await page.getByRole('button', { name: new RegExp(food) }).tap()
-      await expect(note).toContainText(why)
+      await expect(page.locator('.trail-actions button')).toHaveText(['New fact', 'Profile'])
       await page.locator('#read').tap()
       await expect(page.locator('#profile')).toBeVisible()
       await expect(page.locator('#encounter')).toBeHidden()

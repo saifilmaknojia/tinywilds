@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import type { Reaction } from './bridgeReactions'
 
-export type EncounterMood = 'discovery' | 'correct'
+export type EncounterMood = 'discovery' | 'another'
 type Mood = Reaction | 'hello' | EncounterMood
 
 // Frame order on expressions.webp. Each step ends at the given elapsed time.
@@ -13,7 +13,7 @@ const gestures: Record<Mood, [until: number, frame: number][]> = {
   snack: [[1100, surprise], [1640, laugh]],
   sparkles: [[470, surprise], [1520, cheer]],
   discovery: [[520, surprise], [1550, think]],
-  correct: [[980, thumbsUp], [1620, cheer]],
+  another: [[980, thumbsUp], [1620, cheer]],
 }
 
 export function expression(mood: Mood, ms: number) {

@@ -70,7 +70,7 @@ test('the river explorer greets Fern from either side and reacts to a discovery'
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('walking to Mango preserves the arrival gesture and rewards a correct snack', async ({ page }) => {
+test('walking to Mango preserves the arrival gesture and celebrates a second fact', async ({ page }) => {
   await page.goto('/#bridges')
   await page.locator('#zoo-map').click()
   await page.getByRole('button', { name: /Walk to Mango/ }).click()
@@ -84,8 +84,7 @@ test('walking to Mango preserves the arrival gesture and rewards a correct snack
     return p.texture.key === 'expressions' && p.frame.name === expected
   }, frame, { timeout: 5000 })
   await pose(5)
-  await page.locator('#feed').click()
-  await page.getByRole('button', { name: /Berries/ }).click()
+  await page.locator('#another').click()
   await pose(6)
   await pose(7)
 })
