@@ -1,0 +1,100 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ hasTouch: true, viewport: { width: 1280, height: 800 } })
+
+async function travel(page, savanna) {
+  await page.locator('#zoo-map').tap()
+  await page.getByRole('button', { name: savanna ? 'Visit African Savanna' : 'Return to Tropical River' }).tap()
+  await expect(page.locator('#guide')).toBeHidden()
+  await expect.poll(() => page.evaluate(() => window.river.savanna)).toBe(savanna)
+  await expect.poll(() => page.evaluate(() => window.river.landscape.frame.width)).toBe(1672)
+}
+
+test('habitats load on demand and remember both trails and the bridge loop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const files = []
+  page.on('request', r => { if (/\/(savanna|plains)\.webp/.test(r.url())) files.push(r.url()) })
+  await page.goto('/')
+  const x = () => page.evaluate(() => window.river.explorer.x)
+  await page.getByTitle('Pip the Otter').tap()
+  await page.locator('#done').tap()
+  expect(files).toHaveLength(0)
+  await travel(page, true)
+  expect(files.length).toBeGreaterThan(0)
+  await expect(page.locator('#cross')).toBeHidden()
+  await page.getByTitle('Doti the Zebra').tap()
+  await page.locator('#done').tap()
+  await travel(page, false)
+  expect(await x()).toBe(950)
+  await page.locator('#cross').tap()
+  await page.locator('#upper').press('Enter')
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
+  await travel(page, true)
+  expect(await x()).toBe(1280)
+  await travel(page, false)
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
+  await page.locator('#back').tap()
+  expect(await x()).toBe(950)
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('all three map visits offer discoveries, native ranges, sources and a quiz', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.goto('/')
+  await travel(page, true)
+  for (const [name, species, answer, range] of [
+    ['Zuri', 'Reticulated giraffe', 'With my tongue', 'Kenya'],
+    ['Tembo', 'African savanna elephant', 'My ears', 'Sahara'],
+    ['Doti', 'Plains zebra', 'Stripe patterns', 'Ethiopia'],
+  ]) {
+    await page.locator('#zoo-map').tap()
+    await expect(page.locator('#area')).toHaveText('African Savanna')
+    await expect(page.locator('#park button:visible')).toHaveCount(3)
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toHaveAccessibleName(name + ' activities')
+    await page.locator('#discover').tap()
+    await expect(page.locator('#friend')).toHaveText(name)
+    await page.locator('#read').tap()
+    await expect(page.locator('#common')).toHaveText(species)
+    await page.getByRole('button', { name: answer, exact: true }).tap()
+    await expect(page.locator('#feedback')).toContainText('You got it!')
+    await page.locator('summary').tap()
+    await expect(page.locator('#wild')).toContainText(range)
+    await expect(page.locator('#profile footer a')).toHaveCount(2)
+    await page.getByLabel('Close profile').tap()
+  }
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('the savanna walk greets each animal and stops at the end', async ({ page }) => {
+  await page.goto('/')
+  await travel(page, true)
+  await page.evaluate(() => {
+    window.greetings = []
+    for (const sprite of window.river.residents) sprite.on('animationstart', a => window.greetings.push(a.key))
+  })
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(() => window.river.explorer.x === 1605)
+  await page.waitForTimeout(650)
+  await page.keyboard.up('ArrowRight')
+  expect(await page.evaluate(() => window.greetings)).toEqual(['giraffe', 'elephant', 'zebra'])
+  await expect(page.locator('#back')).toBeHidden()
+  await page.getByTitle('Doti the Zebra').tap()
+  await expect(page.locator('#actions')).toBeVisible({ timeout: 12000 })
+  await page.keyboard.down('a')
+  await expect(page.locator('#actions')).toBeHidden()
+  await page.keyboard.up('a')
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('failed habitat downloads keep the river playable and allow retry', async ({ page }) => {
+  await page.route('**/plains.webp', route => route.abort())
+  await page.goto('/')
+  await page.locator('#zoo-map').click()
+  await page.locator('#travel').click()
+  await expect(page.locator('#travel-status')).toContainText('retry')
+  await page.unroute('**/plains.webp')
+  await page.locator('#travel').click()
+  await expect(page.getByTitle('Zuri the Giraffe')).toBeVisible()
+})

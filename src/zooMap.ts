@@ -1,3 +1,5 @@
+import { savannaTrail } from './savanna'
+import { trailHeight } from './trail'
 import type { Point } from './bridgePath'
 import { portraitSheet, type profiles } from './profiles'
 
@@ -8,6 +10,7 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
+  giraffe: [19, 49], elephant: [51, 49], zebra: [83, 46],
   turtle: [19, 60], otter: [35, 58], kingfisher: [49, 51],
   sloth: [65, 32], frog: [76, 13], monkey: [88, 41],
   crocodile: [65, 55], toucan: [76, 80],
@@ -22,8 +25,9 @@ function place(element: HTMLElement, x: number, y: number) {
   element.style.top = y + '%'
 }
 
-export function addPin(animal: Animal, visit: () => void) {
+export function addPin(animal: Animal, visit: () => void, savanna = false) {
   const button = document.createElement('button')
+  button.dataset.habitat = savanna ? 'savanna' : 'river'
   button.textContent = animal.name
   button.ariaLabel = 'Walk to ' + animal.name + ' the ' + animal.species
   button.style.setProperty('--face', portraitSheet(animal.id))
@@ -37,10 +41,17 @@ export function addPin(animal: Animal, visit: () => void) {
   board.append(button)
 }
 
-export function openGuide(riverX: number, bridge?: Point) {
+export function openGuide(riverX: number, bridge?: Point, savanna = false) {
+  board.classList.toggle('plains', savanna)
+  board.querySelectorAll('button').forEach(button => {
+    button.hidden = button.dataset.habitat !== (savanna ? 'savanna' : 'river')
+  })
   const here = document.getElementById('here')!
   let x, y
-  if (bridge) {
+  if (savanna) {
+    x = riverX / 1672 * 100
+    y = (trailHeight(riverX, savannaTrail) - 52.5) / 836 * 100
+  } else if (bridge) {
     x = bridge.x
     y = bridge.y
   } else {
@@ -52,7 +63,7 @@ export function openGuide(riverX: number, bridge?: Point) {
     y = y1 + (y2 - y1) * t
   }
   place(here, x, y)
-  document.getElementById('area')!.textContent = bridge ? 'Twin Bridges' : 'Tropical River'
+  document.getElementById('area')!.textContent = savanna ? 'African Savanna' : bridge ? 'Twin Bridges' : 'Tropical River'
   guide.showModal()
   const view = board.parentElement!
   view.scrollLeft = board.clientWidth * x / 100 - view.clientWidth / 2

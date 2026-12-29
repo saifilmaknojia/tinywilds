@@ -6,32 +6,32 @@ export const trail = [
   [1555, 458], [1570, 369], [1605, 327],
 ]
 
-export function trailHeight(x: number) {
-  for (let i = 1; i < trail.length; i++) {
-    const [endX, endY] = trail[i]
+export function trailHeight(x: number, path = trail) {
+  for (let i = 1; i < path.length; i++) {
+    const [endX, endY] = path[i]
     if (x <= endX) {
-      const [startX, startY] = trail[i - 1]
+      const [startX, startY] = path[i - 1]
       return startY + (endY - startY) * (x - startX) / (endX - startX)
     }
   }
-  return trail[trail.length - 1][1]
+  return path[path.length - 1][1]
 }
 
-export function walkStep(x: number, destination: number, deltaMs: number, left: boolean, right: boolean) {
+export function walkStep(x: number, destination: number, deltaMs: number, left: boolean, right: boolean, path = trail) {
   const stride = 240 * deltaMs / 1000
   const manual = left || right
   const direction = manual ? Number(right) - Number(left) : Math.sign(destination - x)
   if (!direction) return { x, destination: x }
 
   // Spend the stride along the polyline, carrying spare distance across bends.
-  const target = manual ? (right ? trail[trail.length - 1][0] : trail[0][0])
-    : Math.max(trail[0][0], Math.min(trail[trail.length - 1][0], destination))
+  const target = manual ? (right ? path[path.length - 1][0] : path[0][0])
+    : Math.max(path[0][0], Math.min(path[path.length - 1][0], destination))
   let remaining = stride
-  for (let i = direction > 0 ? 1 : trail.length - 2; i >= 0 && i < trail.length; i += direction) {
-    const edge = trail[i][0]
+  for (let i = direction > 0 ? 1 : path.length - 2; i >= 0 && i < path.length; i += direction) {
+    const edge = path[i][0]
     if ((edge - x) * direction <= 0) continue
     const end = direction > 0 ? Math.min(edge, target) : Math.max(edge, target)
-    const distance = Math.hypot(end - x, trailHeight(end) - trailHeight(x))
+    const distance = Math.hypot(end - x, trailHeight(end, path) - trailHeight(x, path))
     if (remaining < distance) {
       x += (end - x) * remaining / distance
       break

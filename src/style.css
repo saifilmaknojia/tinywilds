@@ -475,3 +475,17 @@ body:not(.bridges) #wildlife { display: none; }
   #actions svg { display: none; }
   #actions button { padding-inline: 8px; font-size: 15px; }
 }
+
+#travel {
+  width: 100%; height: 44px; margin-bottom: 8px;
+  color: #173d2e; background: var(--gold); font-size: 19px; gap: 10px;
+}
+#travel::after { content: '➜'; }
+#travel:hover { scale: 1; background: #ffdc78; }
+#travel-status:not(:empty) { margin: 10px; }
+#park.plains { background-image: url('/savanna.webp'); }
+#park.plains :is(.loop-label, .river-label), .savanna #cross, #park button[hidden] { display: none; }
+@media (max-height: 420px) and (min-width: 640px) {
+  #guide .guide-heading { padding-right: 225px; }
+  #guide #travel { position: absolute; top: 4px; right: 12px; width: 215px; font-size: 16px; }
+}

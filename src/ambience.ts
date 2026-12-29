@@ -51,7 +51,7 @@ export function setupAmbience() {
 
   function mix() {
     if (!context || !level) return
-    const volume = !enabled || document.hidden ? 0 : call.paused || call.ended || call.error ? 0.18 : 0.04
+    const volume = button.hidden || !enabled || document.hidden ? 0 : call.paused || call.ended || call.error ? 0.18 : 0.04
     level.setTargetAtTime(volume, context.currentTime, 0.05)
   }
 
@@ -88,4 +88,8 @@ export function setupAmbience() {
   })
   document.addEventListener('visibilitychange', mix)
   for (const event of ['playing', 'pause', 'ended', 'error', 'emptied']) call.addEventListener(event, mix)
+  return (onRiver: boolean) => {
+    button.hidden = !onRiver
+    mix()
+  }
 }

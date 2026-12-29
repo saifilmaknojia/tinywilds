@@ -1,3 +1,4 @@
+import { savannaAnimals, savannaTrail } from '../../src/savanna'
 import { expect, test } from 'vitest'
 import { nearbyIndex, trailHeight, walkStep } from '../../src/trail'
 
@@ -42,4 +43,14 @@ test('the steep climb past Sky uses the same stride both ways, even across a ben
   const end = walkStep(1551, 1605, 50, false, false)
   expect(end.x).toBeGreaterThan(1555)
   expect(walkStep(end.x, 135, 50, true, false).x).toBeCloseTo(1551)
+})
+
+test('a savanna walk follows every bend and stops within greeting distance', () => {
+  let x = savannaTrail[0][0]
+  for (const [i, animal] of savannaAnimals.entries()) {
+    for (let n = 0; n < 100; n++) x = walkStep(x, animal.approach, 50, false, false, savannaTrail).x
+    expect(x).toBe(animal.approach)
+    expect(nearbyIndex(x, [...savannaAnimals], -1)).toBe(i)
+    expect(trailHeight(x, savannaTrail)).toBeGreaterThan(animal.y + 90)
+  }
 })
