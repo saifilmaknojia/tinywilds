@@ -128,3 +128,18 @@ test('a short screen can close the map and resume a pending download', async ({ 
   await expect(page.locator('#guide')).toBeHidden()
   await expect(page).toHaveTitle(/African Savanna/)
 })
+
+test('reduced motion shows the savanna discovery prompt without a greeting', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await travel(page, true)
+  await page.evaluate(() => {
+    window.greetings = []
+    window.river.residents[0].on('animationstart', a => window.greetings.push(a.key))
+  })
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(() => window.river.nearby === 0)
+  await page.keyboard.up('ArrowRight')
+  expect(await page.evaluate(() => window.greetings)).toEqual([])
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Zuri/)
+})

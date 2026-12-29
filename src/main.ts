@@ -388,6 +388,7 @@ class River extends Phaser.Scene {
   }
 
   private react(index: number) {
+    if (this.savanna && this.reducedMotion.matches) return
     const animal = this.animals[index]
     const sprite = this.residents[index]
     sprite.y = animal.y
