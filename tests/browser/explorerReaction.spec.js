@@ -59,3 +59,23 @@ test('the river explorer greets Fern from either side and reacts to a discovery'
   await expect.poll(() => page.evaluate(() => window.river.explorer.flipX)).toBe(true)
   expect(await page.pageErrors()).toEqual([])
 })
+
+test('walking to Mango preserves the arrival gesture and rewards a correct snack', async ({ page }) => {
+  await page.goto('/#bridges')
+  await page.locator('#zoo-map').click()
+  await page.getByRole('button', { name: /Walk to Mango/ }).click()
+  await page.waitForFunction(() => {
+    const { explorer, wildlife } = window.river.bridges
+    return wildlife.focus?.name === 'Mango' && explorer.texture.key === 'expressions'
+  }, null, { timeout: 15000 })
+  await page.locator('#discover').click()
+  const pose = frame => page.waitForFunction(expected => {
+    const p = window.river.bridges.explorer
+    return p.texture.key === 'expressions' && p.frame.name === expected
+  }, frame, { timeout: 5000 })
+  await pose(5)
+  await page.locator('#feed').click()
+  await page.getByRole('button', { name: /Berries/ }).click()
+  await pose(6)
+  await pose(7)
+})

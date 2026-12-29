@@ -80,7 +80,7 @@ The prompts above animals still take you directly to a fact. These are pretend i
 
 ### Trail encounters
 
-Stop beside an animal and the explorer turns toward it. She waves hello, looks surprised and laughs along with discoveries and tricks. Walking interrupts the gesture. With reduced motion she faces the animal without playing a gesture.
+Stop beside an animal and the explorer turns toward it. She waves and shades her eyes for a closer look, claps along with tricks and laughs at snack catches. A new fact makes her pause to think. Pick the right pretend snack for a thumbs-up and a cheer. Walking interrupts the gesture. With reduced motion she faces the animal without playing a gesture.
 
 Walk close to Fern, Pip or Sky and pause for a greeting. Select the “Boop me!” cloud to
 discover a fact or choose a pretend snack. Walk away or close the panel to keep exploring.

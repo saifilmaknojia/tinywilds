@@ -1,4 +1,4 @@
-import { ExplorerReaction } from './explorerReaction'
+import { ExplorerReaction, type EncounterMood } from './explorerReaction'
 import type Phaser from 'phaser'
 import { distance, type Point } from './bridgePath'
 import type { Encounter } from './encounter'
@@ -114,13 +114,14 @@ export class BridgeWildlife {
     this.effects.clear()
     this.encounter.resume()
   }
-  react() {
-    this.reaction.start(residents[this.nearby], 'discovery')
+  react(mood: EncounterMood) {
+    this.reaction.start(residents[this.nearby], mood)
     this.greeting = 900
   }
 
   faceResident(player: Phaser.GameObjects.Sprite, delta: number, reduced: boolean, moving: boolean) {
-    if (moving) this.reaction.interrupt()
+    // Arrival can start an activity on the last walking frame. Steering cancels it first.
+    if (moving && !this.action) this.reaction.interrupt()
     else this.reaction.face(player, residents[this.nearby], delta, reduced)
   }
   read() { showProfile(residents[this.nearby]) }

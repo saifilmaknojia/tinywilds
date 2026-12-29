@@ -61,10 +61,10 @@ class River extends Phaser.Scene {
   private nearby = -1
   private reaction = new ExplorerReaction()
   private encounter = new Encounter(
-    () => {
-      if (this.bridges.active) this.bridges.wildlife.react()
+    mood => {
+      if (this.bridges.active) this.bridges.wildlife.react(mood)
       else {
-        this.reaction.start(animals[this.nearby], 'discovery')
+        this.reaction.start(animals[this.nearby], mood)
         this.react(this.nearby)
       }
     },

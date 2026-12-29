@@ -1,3 +1,4 @@
+import type { EncounterMood } from './explorerReaction'
 import { profiles, portraitSheet } from './profiles'
 
 const snacks = {
@@ -25,7 +26,7 @@ export class Encounter {
   private dismissed = false
   private next = new Map<string, number>()
 
-  constructor(private react: () => void, openProfile: () => void) {
+  constructor(private react: (mood: EncounterMood) => void, openProfile: () => void) {
     this.cloud.onclick = () => this.open()
     this.more.onclick = () => this.discover()
     this.feed.onclick = () => this.chooseSnack()
@@ -74,7 +75,7 @@ export class Encounter {
     this.snacks.hidden = true
     this.message.textContent = facts[index]
     this.panel.scrollTop = 0
-    this.react()
+    this.react('discovery')
   }
 
   private chooseSnack() {
@@ -97,7 +98,7 @@ export class Encounter {
         this.panel.scrollTop = 0
         this.snacks.hidden = true
         this.more.focus({ preventScroll: true })
-        this.react()
+        this.react('correct')
       }
       this.snacks.append(button)
     }

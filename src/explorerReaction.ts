@@ -1,20 +1,23 @@
 import type Phaser from 'phaser'
 import type { Reaction } from './bridgeReactions'
 
-type Mood = Reaction | 'hello' | 'discovery'
+export type EncounterMood = 'discovery' | 'correct'
+type Mood = Reaction | 'hello' | EncounterMood
 
-// Frame order on expressions.webp: hand up, wave, surprise, laugh.
-// Keep this separate from the walk animation so a gesture never counts as travel.
+// Frame order on expressions.webp. Each step ends at the given elapsed time.
+const hand = 0, wave = 1, surprise = 2, laugh = 3, scout = 4, think = 5
+const thumbsUp = 6, cheer = 7, open = 8, clap = 9
+const gestures: Record<Mood, [until: number, frame: number][]> = {
+  hello: [[164, hand], [328, wave], [492, hand], [656, wave], [820, hand], [1530, scout]],
+  play: [[180, hand], [520, wave], [720, open], [920, clap], [1120, open], [1320, clap], [1690, laugh]],
+  snack: [[1100, surprise], [1640, laugh]],
+  sparkles: [[470, surprise], [1520, cheer]],
+  discovery: [[520, surprise], [1550, think]],
+  correct: [[980, thumbsUp], [1620, cheer]],
+}
+
 export function expression(mood: Mood, ms: number) {
-  if (mood === 'hello' || mood === 'play') {
-    if (ms < 820) return [0, 1, 0, 1, 0][Math.floor(ms / 164)]
-    if (mood === 'play' && ms < 1470) return 3
-  } else {
-    const catchTime = mood === 'snack' ? 1100 : 520
-    if (ms < catchTime) return 2
-    if (ms < catchTime + 540) return 3
-  }
-  return null
+  return gestures[mood].find(([until]) => ms < until)?.[1] ?? null
 }
 
 type Friend = { x: number, y: number }
