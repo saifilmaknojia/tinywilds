@@ -57,7 +57,7 @@ npm run dev
 
 Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, drag the joystick to walk and lift your finger to stop. Tap the path to walk there.
-Select an animal to visit a deck and read its profile after the greeting. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the entrance.
+Select an animal to visit its deck, then choose Animal Facts to read its profile. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the entrance.
 
 ### Twin Bridges
 
@@ -74,7 +74,11 @@ return you to your previous spot. The direct link `/#bridges` opens the loop.
 
 Use the map at bottom right to choose any of the eight residents. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
 
-Tap a Twin Bridges animal to walk closer. A short reaction leads to a choice of a snack animation, a playful trick, Discover, About me or Done. Tap the animal again for a different reaction. Discover opens the fact and pretend snack panel. About me opens the full profile. Move away or choose Done to return to exploration. Reduced motion skips the zoom and wait and shows a still pose.
+Tap any animal to walk closer and watch a 2.2-second surprise. Each resident has three reactions. Tap again to see a different one. Try spotting Pip’s pebble toss or Sky catching a fish. Reduced motion skips the wait and close-up and shows a still pose.
+
+- **Play & Learn** opens a discovery and a pretend snack challenge.
+- **Animal Facts** opens a profile with a range map, quiz and any available recording.
+- **Done** returns to exploration. Steering also cancels a visit.
 
 The prompts above animals still take you directly to a fact. These are pretend interactions. Keep your distance from wild animals.
 
@@ -82,7 +86,7 @@ The prompts above animals still take you directly to a fact. These are pretend i
 
 Stop beside an animal and the explorer turns toward it. She waves and shades her eyes for a closer look, claps along with tricks and laughs at snack catches. A new fact makes her pause to think. Pick the right pretend snack for a thumbs-up and a cheer. Walking interrupts the gesture. With reduced motion she faces the animal without playing a gesture.
 
-Walk close to Fern, Pip or Sky and pause for a greeting. Select the “Boop me!” cloud to
+Walk close to Fern, Pip or Sky and pause for a greeting. Select the speech cloud to
 discover a fact or choose a pretend snack. Walk away or close the panel to keep exploring.
 Select Profile for the full card. In the wild, give animals space and never feed or touch them.
 

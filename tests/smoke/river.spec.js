@@ -39,6 +39,7 @@ test('walk past three greetings and read all three profiles in the published gam
     await test.step('Open and close ' + name + '’s profile', async () => {
       await page.locator('#home').click()
       await page.getByRole('button', { name: 'Visit ' + name, exact: false }).click()
+      await page.locator('#about').click({ timeout: 25000 })
       const card = page.getByRole('dialog', { name })
       await expect(card).toBeVisible()
       await expect(card.locator('footer').getByRole('link')).toHaveCount(2)

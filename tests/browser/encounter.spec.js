@@ -49,6 +49,7 @@ test.describe('Touch encounters', () => {
       const cloud = page.locator('#boop')
       const marker = page.getByTitle(name)
       await marker.tap()
+      await page.locator('#about').click({ timeout: 25000 })
       await page.getByLabel('Close profile').tap()
       await expect(cloud).toBeInViewport({ ratio: 1 })
       const animal = await marker.boundingBox()

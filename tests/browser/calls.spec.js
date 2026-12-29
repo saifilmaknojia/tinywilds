@@ -4,6 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.getByTitle('Sky the Kingfisher').click()
+  await page.locator('#about').click({ timeout: 25000 })
   await expect(page.locator('#call')).toBeVisible()
 })
 
@@ -28,6 +29,7 @@ test('Sky’s real call plays on demand, stops, replays and closes with the prof
   for (const name of ['Pip the Otter', 'Fern the Turtle']) {
     await page.locator('#home').click()
     await page.getByTitle(name).click()
+    await page.locator('#about').click({ timeout: 25000 })
     await expect(page.locator('#profile')).toBeVisible()
     await expect(page.locator('#call')).toBeHidden()
     await page.getByLabel('Close profile').click()

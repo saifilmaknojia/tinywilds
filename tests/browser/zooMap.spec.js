@@ -9,8 +9,7 @@ test('all five pins lead to activities, native ranges and a return to the river'
     await page.locator('#zoo-map').tap()
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
     await expect(page.locator('#actions')).toHaveAccessibleName(name + ' activities')
-    await page.locator('#snack-show').tap()
-    await page.locator('#play-show').tap()
+    await expect(page.locator('#actions button')).toHaveText(['Play & Learn', 'Animal Facts', 'Done'])
     await page.locator('#discover').tap()
     await expect(page.locator('#friend')).toHaveText(name)
     await page.locator('#read').tap()
@@ -22,6 +21,7 @@ test('all five pins lead to activities, native ranges and a return to the river'
   }
   await page.locator('#zoo-map').tap()
   await page.getByRole('button', { name: /Walk to Pip/ }).tap()
+  await page.locator('#about').tap()
   await expect(page.locator('#profile')).toBeVisible()
   await expect(page.locator('#animal-name')).toHaveText('Pip')
   expect(await page.pageErrors()).toEqual([])
@@ -80,4 +80,33 @@ test('bottom-right map tracks the explorer across areas and pauses an active wal
   await expect(page.locator('#actions')).toBeVisible()
   expect(await open()).toBeGreaterThan(90)
   await expect(page.locator('#area')).toHaveText('Twin Bridges')
+})
+
+test('every resident offers the same choices and a different trick on the next tap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  for (const name of ['Moss', 'Pip', 'Sky', 'Bean', 'Sunny', 'Tiko', 'Mango', 'Fern']) {
+    await page.locator('#zoo-map').tap()
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    const menu = page.locator('#actions')
+    await expect(menu).toHaveAccessibleName(name + ' activities')
+    await expect(menu.locator('button')).toHaveText(['Play & Learn', 'Animal Facts', 'Done'])
+    await expect(page.locator('#profile')).toBeHidden()
+    const reaction = () => page.evaluate(() => {
+      const { bridges, activity } = window.river
+      return bridges.active ? bridges.wildlife.action : activity.current
+    })
+    const first = await reaction()
+    expect(first).toBeTruthy()
+    await page.getByRole('button', { name: new RegExp('^(Visit|Meet) ' + name) }).tap()
+    expect(await reaction()).not.toBe(first)
+    await menu.getByText('Play & Learn').tap()
+    await expect(page.locator('#friend')).toHaveText(name)
+    await page.locator('#leave').tap()
+  }
+  await page.getByTitle('Fern the Turtle').tap()
+  await page.locator('#done').tap()
+  await expect(page.locator('#actions')).toBeHidden()
+  await expect(page.getByTitle('Fern the Turtle')).toBeFocused()
+  expect(await page.pageErrors()).toEqual([])
 })

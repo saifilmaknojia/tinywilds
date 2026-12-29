@@ -101,6 +101,7 @@ test.describe('touch navigation', () => {
     await resize(568, 320)
     expect(await page.evaluate(() => window.river.explorer.x)).toBe(x)
     await page.getByTitle('Fern the Turtle').tap()
+    await page.locator('#about').click({ timeout: 25000 })
     await page.getByLabel('Close profile').tap()
     expect(await page.evaluate(() => window.river.explorer.x)).toBe(410)
   })
@@ -109,6 +110,7 @@ test.describe('touch navigation', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.waitForFunction(() => window.river.scale.width === 1280)
     await page.getByTitle('Pip the Otter').tap()
+    await page.locator('#about').click({ timeout: 25000 })
     await page.getByLabel('Close profile').tap()
     expect((await page.locator('#stick').boundingBox()).width).toBeGreaterThan(120)
     await expect.poll(() => page.evaluate(() => window.river.cameras.main.zoom)).toBeCloseTo(1.25)
@@ -117,6 +119,7 @@ test.describe('touch navigation', () => {
   test('a held tablet joystick keeps the same stride on the last climb', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByTitle('Sky the Kingfisher').tap()
+    await page.locator('#about').click({ timeout: 25000 })
     await page.getByLabel('Close profile').tap({ timeout: 15000 })
     await page.setViewportSize({ width: 1024, height: 768 })
     await page.waitForFunction(() => window.river.scale.width === 1024)
@@ -150,6 +153,7 @@ test.describe('touch navigation', () => {
     for (const [index, name] of names.entries()) {
       const marker = page.getByRole('button', { name: 'Visit ' + name })
       await marker.tap()
+      await page.locator('#about').click({ timeout: 25000 })
       await expect(page.locator('#home')).toHaveText(name)
       await page.waitForFunction(({ index, x }) => {
         const { explorer, residents } = window.river
@@ -244,6 +248,10 @@ test('Sky lands on the perch after a rapid return', async ({ page }) => {
 
 test('keyboard opens a profile and Escape keeps the explorer at the lookout', async ({ page }) => {
   await page.getByTitle('Fern the Turtle').press('Enter')
+  await expect(page.locator('#discover')).toBeFocused({ timeout: 15000 })
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#about')).toBeFocused()
+  await page.keyboard.press('Enter')
   const card = page.getByRole('dialog', { name: 'Fern' })
   await expect(card).toBeVisible({ timeout: 15000 })
   await expect(card).toContainText('Yellow-spotted river turtle')
@@ -254,19 +262,20 @@ test('keyboard opens a profile and Escape keeps the explorer at the lookout', as
   expect(await page.evaluate(() => window.river.destination)).toBe(410)
 })
 
-test('walking away cancels a pending profile', async ({ page }) => {
+test('walking away cancels a pending visit', async ({ page }) => {
   await page.getByTitle('Sky the Kingfisher').click()
   await page.waitForFunction(() => window.river.explorer.x > 195)
   await page.keyboard.down('ArrowLeft')
   await page.waitForFunction(() => window.river.explorer.x === 135)
   await page.keyboard.up('ArrowLeft')
-  expect(await page.evaluate(() => window.river.pendingProfile)).toBeNull()
+  expect(await page.evaluate(() => window.river.pendingVisit)).toBeNull()
   await expect(page.locator('#profile')).toBeHidden()
 })
 
 test('profile stays open while the camera and animal targets resize', async ({ page }) => {
   const fern = page.getByTitle('Fern the Turtle')
   await fern.click()
+  await page.locator('#about').click({ timeout: 25000 })
   const card = page.locator('#profile')
   await expect(card).toBeVisible({ timeout: 15000 })
   const oldWidth = await fern.evaluate(button => button.style.width)
@@ -284,6 +293,7 @@ test('profile waits for idle when returning within the same greeting radius', as
     river.nearby = 0 // Fern has already greeted the explorer on this visit.
   })
   await page.getByTitle('Fern the Turtle').click()
+  await page.locator('#about').click({ timeout: 25000 })
   await expect(page.locator('#profile')).toBeVisible({ timeout: 15000 })
   expect(await page.evaluate(() => window.greetings)).toEqual([])
   expect(await page.evaluate(() => window.river.explorer.anims.isPlaying)).toBe(false)
@@ -296,8 +306,9 @@ test('arrows in help leave a pending animal visit intact', async ({ page }) => {
   await page.waitForFunction(() => window.river.keys.LEFT.isDown && !window.river.explorer.anims.isPlaying)
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   await page.keyboard.up('ArrowLeft')
-  expect(await page.evaluate(() => window.river.pendingProfile)).toBe(1)
+  expect(await page.evaluate(() => window.river.pendingVisit)).toBe(1)
   await page.getByText('Got it').click()
+  await page.locator('#about').click({ timeout: 25000 })
   await expect(page.getByRole('dialog', { name: 'Pip' })).toBeVisible({ timeout: 15000 })
 })
 
@@ -313,6 +324,7 @@ test.describe('Animal discoveries', () => {
       const card = page.locator('#profile')
       const marker = page.getByTitle(animal)
       await marker.tap()
+      await page.locator('#about').click({ timeout: 25000 })
       await expect(card).toBeVisible({ timeout: 12000 })
       await page.setViewportSize({ width: 390, height: 844 })
       const fact = card.locator('#fact')
@@ -345,6 +357,7 @@ test.describe('Animal discoveries', () => {
       expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
       await card.getByLabel('Close profile').tap()
       await marker.tap()
+      await page.locator('#about').click({ timeout: 25000 })
       await expect(card).toBeVisible()
       await expect(card.locator('#counter')).toHaveText('5 of 5')
       await expect(fact).toHaveText([...seen][4])
@@ -356,6 +369,7 @@ test.describe('Animal discoveries', () => {
 
 test('answers use distinct feedback and celebrate a correct choice', async ({ page }) => {
   await page.getByTitle('Fern the Turtle').click()
+  await page.locator('#about').click({ timeout: 25000 })
   const card = page.locator('#profile')
   await expect(card).toBeVisible()
   await page.keyboard.press('ArrowLeft')
@@ -373,6 +387,7 @@ test('answers use distinct feedback and celebrate a correct choice', async ({ pa
 test('Pip’s quiz celebration stays inside a compact phone profile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByTitle('Pip the Otter').click()
+  await page.locator('#about').click({ timeout: 25000 })
   const card = page.locator('#profile')
   await expect(card).toBeVisible({ timeout: 15000 })
   await page.setViewportSize({ width: 320, height: 568 })

@@ -1,3 +1,4 @@
+import { Activity } from './activity'
 import { ExplorerReaction, type EncounterMood } from './explorerReaction'
 import type Phaser from 'phaser'
 import { distance, type Point } from './bridgePath'
@@ -5,23 +6,22 @@ import type { Encounter } from './encounter'
 import { showProfile } from './profiles'
 
 import { lilyPad } from './lilyPad'
-import { perform, surprise, type Reaction } from './bridgeReactions'
+import { perform } from './bridgeReactions'
 
 export const residents = [
-  { id: 'toucan', name: 'Mango', species: 'Toucan', prompt: 'Bill boop!', frame: 0, snack: 'Berry toss', play: 'Wave!', x: 602, y: 761, size: 94, approach: { x: 536, y: 872 } },
-  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, snack: 'Catch a fly', play: 'Hop!', x: 553, y: 80, size: 85, approach: { x: 470, y: 191.45 } },
-  { id: 'sloth', name: 'Moss', species: 'Sloth', prompt: 'Hang out!', frame: 0, snack: 'Leaf time', play: 'Slow wave', x: 162, y: 432, size: 140, approach: { x: 294, y: 471 } },
-  { id: 'monkey', name: 'Tiko', species: 'Capuchin', prompt: 'Clap along!', frame: 3, snack: 'Fruit toss', play: 'Clap!', x: 963, y: 478, size: 125, approach: { x: 1192, y: 550 } },
-  { id: 'crocodile', name: 'Sunny', species: 'Crocodile', prompt: 'Big yawn!', frame: 6, snack: 'Fish time', play: 'Yawn!', x: 363, y: 717, size: 141, approach: { x: 220, y: 689 } },
+  { id: 'toucan', name: 'Mango', species: 'Toucan', prompt: 'Bill boop!', frame: 0, x: 602, y: 761, size: 94, approach: { x: 536, y: 872 } },
+  { id: 'frog', name: 'Bean', species: 'Tree Frog', prompt: 'High five!', frame: 3, x: 553, y: 80, size: 85, approach: { x: 470, y: 191.45 } },
+  { id: 'sloth', name: 'Moss', species: 'Sloth', prompt: 'Hang out!', frame: 0, x: 162, y: 432, size: 140, approach: { x: 294, y: 471 } },
+  { id: 'monkey', name: 'Tiko', species: 'Capuchin', prompt: 'Clap along!', frame: 3, x: 963, y: 478, size: 125, approach: { x: 1192, y: 550 } },
+  { id: 'crocodile', name: 'Sunny', species: 'Crocodile', prompt: 'Big yawn!', frame: 6, x: 363, y: 717, size: 141, approach: { x: 220, y: 689 } },
 ] as const
 
 export class BridgeWildlife {
   private reaction = new ExplorerReaction()
-  private menu = document.getElementById('actions')!
+  private activity = new Activity()
+  get action() { return this.activity.current }
   private effects: Phaser.GameObjects.Graphics
-  private last = new Map<number, Reaction>()
-  private action?: Reaction
-  private elapsed = 0
+  private idleTime = 0
   private nearby = -1
   private pending = -1
   private greeting = 0
@@ -72,28 +72,18 @@ export class BridgeWildlife {
     })
     this.effects = scene.add.graphics()
     layer.add(this.effects)
-    document.getElementById('snack-show')!.onclick = () => this.play('snack')
-    document.getElementById('play-show')!.onclick = () => this.play('play')
-    document.getElementById('discover')!.onclick = () => {
-      this.cancelVisit()
-      this.encounter.open()
-    }
-    document.getElementById('about')!.onclick = () => {
-      this.cancelVisit()
-      this.read()
-    }
-    document.getElementById('done')!.onclick = () => this.cancelVisit()
   }
 
   visit(i: number) { this.markers[i].click() }
 
   get focus() { return this.action ? residents[this.nearby] : undefined }
 
-  private play(action = surprise(this.last.get(this.nearby))) {
-    this.reaction.start(residents[this.nearby], action)
-    this.action = action
-    this.last.set(this.nearby, action)
-    this.elapsed = this.greeting = 0
+  private play() {
+    const animal = residents[this.nearby]
+    const action = this.activity.start(animal.name, this.markers[this.nearby], this.encounter,
+      () => this.read(), () => this.cancelVisit())
+    this.reaction.start(animal, action)
+    this.greeting = 0
   }
 
   reset() {
@@ -107,9 +97,7 @@ export class BridgeWildlife {
   cancelVisit() {
     this.pending = -1
     if (!this.action) return
-    if (this.menu.contains(document.activeElement)) this.markers[this.nearby].focus({ preventScroll: true })
-    this.menu.hidden = true
-    this.action = undefined
+    this.activity.stop()
     this.reaction.interrupt()
     this.effects.clear()
     this.encounter.resume()
@@ -141,24 +129,15 @@ export class BridgeWildlife {
     }
     this.effects.clear()
     this.greeting = reduced ? 0 : Math.max(0, this.greeting - Math.min(50, delta))
+    this.idleTime += Math.min(delta, 80)
     residents.forEach((animal, i) => {
       const { x, y, size, frame } = animal
       const greeting = i === near && this.greeting > 0
-      const wave = greeting && this.greeting % 450 > 120
+      const idle = !reduced && !greeting && !this.action && (this.idleTime + i * 1630) % (7400 + i * 370) < 720
+      const wave = idle || (greeting && this.greeting % 450 > 120)
       const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + Number(wave))
       if (i === near && this.action) {
-        this.elapsed += Math.min(delta, 80)
-        if (!reduced && this.elapsed < 1800) {
-          perform(this.effects, sprite, animal, this.action, this.elapsed / 1800)
-        } else if (this.menu.hidden) {
-          const snack = document.getElementById('snack-show')!
-          snack.textContent = animal.snack
-          document.getElementById('play-show')!.textContent = animal.play
-          this.menu.ariaLabel = animal.name + ' activities'
-          this.menu.hidden = false
-          snack.focus({ preventScroll: true })
-        }
-        if (reduced) perform(this.effects, sprite, animal, this.action, 0.48)
+        this.activity.update(delta, reduced, (action, t) => perform(this.effects, sprite, animal, action, t))
       }
       const px = width / 2 + (x - center.x) * zoom
       const py = height / 2 + (sprite.y - center.y) * zoom

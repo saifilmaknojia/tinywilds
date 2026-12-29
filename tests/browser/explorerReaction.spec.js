@@ -25,7 +25,17 @@ test('reaction poses stay planted, face the animal and give way to walking', asy
   await page.getByRole('button', { name: /Walk to Moss/ }).click()
   await expect(page.locator('#actions')).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.locator('#snack-show').click()
+  // Always select the first eligible trick. If the visit already picked a
+  // snack, tap through play first so the next eligible trick is a snack.
+  const replay = () => page.evaluate(() => {
+    const original = Math.random
+    try {
+      Math.random = () => 0
+      document.querySelector('[aria-label="Meet Moss the Sloth"]').click()
+    } finally { Math.random = original }
+  })
+  if (await page.evaluate(() => window.river.bridges.wildlife.action === 'snack')) await replay()
+  await replay()
   // Sample at render cadence so the brief laugh cannot fall between polls.
   const pose = async frame => (await page.waitForFunction(expected => {
     const p = window.river.bridges.explorer
@@ -33,7 +43,7 @@ test('reaction poses stay planted, face the animal and give way to walking', asy
   }, frame, { timeout: 5000 })).jsonValue()
   expect(await pose(2)).toEqual([294, 471, true])
   expect(await pose(3)).toEqual([294, 471, true])
-  await page.locator('#play-show').click()
+  await replay()
   await page.waitForFunction(() => window.river.bridges.explorer.frame.name === 1)
   await page.keyboard.down('ArrowUp')
   await page.waitForFunction(() => window.river.bridges.explorer.y < 460)

@@ -468,3 +468,11 @@ body:not(.bridges) #wildlife { display: none; }
   #park button { --face-size: 25px; font-size: 12px; min-width: 44px; padding: 1px 3px; }
   .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
 }
+
+#actions:not([hidden]) ~ :is(nav, #cross) { display: none; }
+#actions button { gap: 6px; }
+#actions svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  #actions svg { display: none; }
+  #actions button { padding-inline: 8px; font-size: 15px; }
+}
