@@ -263,9 +263,9 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   background: var(--sheet) 0 var(--row) / 132px no-repeat;
 }
 #discovery { margin: 6px 0 10px; }
-.trail-actions, #snacks:not([hidden]) { display: flex; gap: 6px; clear: both; margin: 8px 0; }
-.trail-actions button, #snacks button { flex: 1; width: auto; border-radius: 14px; background: #bcebd4; }
-#feed, #snacks button { background: var(--gold); }
+.trail-actions { display: flex; gap: 6px; clear: both; margin: 8px 0; }
+.trail-actions button { flex: 1; width: auto; border-radius: 14px; background: #bcebd4; }
+#another { background: var(--gold); }
 #encounter small { display: block; font-size: 12px; }
 #encounter #leave { position: sticky; top: 0; }
 #encounter button:hover { scale: 1; }
@@ -275,7 +275,6 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 @media (max-height: 480px) {
   #encounter { top: 66px; max-height: calc(100% - 144px); padding-block: 6px; }
   #discovery { margin: 2px 0 6px; }
-  #snacks:not([hidden]) + .trail-actions { display: none; }
 }
 
 #call {
@@ -467,4 +466,12 @@ body:not(.bridges) #wildlife { display: none; }
   #park { min-width: 458px; }
   #park button { --face-size: 25px; font-size: 12px; min-width: 44px; padding: 1px 3px; }
   .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
+}
+
+#actions:not([hidden]) ~ :is(nav, #cross) { display: none; }
+#actions button { gap: 6px; }
+#actions svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  #actions svg { display: none; }
+  #actions button { padding-inline: 8px; font-size: 15px; }
 }

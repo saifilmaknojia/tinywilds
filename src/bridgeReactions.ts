@@ -21,7 +21,13 @@ export function perform(g: Phaser.GameObjects.Graphics, sprite: Phaser.GameObjec
     : snack && frog ? 30 * Math.max(0, 1 - ((t - 0.49) / 0.28) ** 2) : 0
   sprite.y -= hop
   sprite.rotation = fixed ? 0 : play ? 0.1 * Math.sin(6 * Math.PI * t) : snack && !frog ? 0.18 * Math.sin(Math.PI * t) : 0
-  const open = fixed ? t > 0.2 && t < 0.84 : play ? t % (1 / 3) < 0.22 : t > 0.2 && t < 0.72
+  // Keep the branch and riverbank anchored while the animal moves.
+  let open = t > 0.2 && t < 0.72
+  if (play) {
+    if (id === 'sloth') open = t % 0.5 < 0.32
+    else if (id === 'crocodile') open = t > 0.12 && t < 0.88
+    else open = t % (1 / 3) < 0.22
+  }
   sprite.setFrame(frame + Number(open))
   g.setPosition(sprite.x, sprite.y + hop)
 

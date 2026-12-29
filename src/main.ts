@@ -1,3 +1,4 @@
+import { Activity } from './activity'
 import { ExplorerReaction } from './explorerReaction'
 import { guide, addPin, openGuide } from './zooMap'
 import { Joystick } from './joystick'
@@ -36,15 +37,15 @@ document.onfullscreenchange = () => {
 
 const animals = [
   {
-    id: 'turtle', name: 'Fern', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410,
+    id: 'turtle', name: 'Fern', prompt: 'Shell hello!', species: 'Turtle', x: 324, y: 664, size: 136, frame: 0, feet: 0.83, approach: 410,
     greeting: [1, 2, 2, 2, 2, 1, 0], fps: 6,
   },
   {
-    id: 'otter', name: 'Pip', species: 'Otter', x: 853, y: 610, size: 106, frame: 3, feet: 0.91, approach: 950,
+    id: 'otter', name: 'Pip', prompt: 'Boop me!', species: 'Otter', x: 853, y: 610, size: 106, frame: 3, feet: 0.91, approach: 950,
     greeting: [4, 5, 4, 5, 4, 5, 4, 3], fps: 7,
   },
   {
-    id: 'kingfisher', name: 'Sky', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310,
+    id: 'kingfisher', name: 'Sky', prompt: 'Wing five!', species: 'Kingfisher', x: 1390, y: 481, size: 110, frame: 6, feet: 0.87, approach: 1310,
     greeting: [7, 8, 7, 8, 7, 8, 7, 8, 7, 6], fps: 10,
   },
 ] as const
@@ -68,9 +69,11 @@ class River extends Phaser.Scene {
         this.react(this.nearby)
       }
     },
-    () => this.bridges.active ? this.bridges.wildlife.read() : this.markers[this.nearby].click(),
+    () => this.bridges.active ? this.bridges.wildlife.read() : showProfile(animals[this.nearby]),
   )
-  private pendingProfile: number | null = null
+  private activity = new Activity()
+  private closeUp = 0
+  private pendingVisit: number | null = null
   private selected = 0
   private explorer!: Phaser.GameObjects.Sprite
   private shadow!: Phaser.GameObjects.Ellipse
@@ -128,8 +131,10 @@ class River extends Phaser.Scene {
       button.title = name + ' the ' + species
       button.ariaLabel = 'Visit ' + button.title
       button.onclick = () => {
+        if (this.activity.current && this.nearby === index) return this.play(index)
+        this.encounter.reset()
         this.visit(index + 1)
-        this.pendingProfile = index
+        this.pendingVisit = index
       }
       document.getElementById('markers')!.append(button)
       return button
@@ -151,7 +156,10 @@ class River extends Phaser.Scene {
         if (event.key === 'Escape') this.bridges.close()
         return
       }
-      if (event.key === 'Escape' && !this.encounter.dismiss()) this.visit(0)
+      if (event.key === 'Escape') {
+        if (this.activity.current) this.cancelVisit()
+        else if (!this.encounter.dismiss()) this.visit(0)
+      }
     })
     this.scale.on('resize', () => this.visit(this.selected, false))
     // Rotation can finish laying out the container after the window resize event.
@@ -202,7 +210,8 @@ class River extends Phaser.Scene {
 
   private openBridges() {
     this.exitHold = 0
-    this.pendingProfile = null
+    this.cancelVisit()
+    this.closeUp = 0
     this.nearby = -1
     this.reaction.clear()
     this.encounter.reset()
@@ -214,8 +223,27 @@ class River extends Phaser.Scene {
     this.visit(Phaser.Math.Wrap(this.selected + delta, 0, stops.length))
   }
 
+  private cancelVisit() {
+    this.pendingVisit = null
+    if (!this.activity.current) return
+    this.activity.stop()
+    this.reaction.interrupt()
+    this.encounter.resume()
+  }
+
+  private play(index: number) {
+    const animal = animals[index]
+    const sprite = this.residents[index]
+    sprite.stop()
+    this.tweens.killTweensOf(sprite)
+    sprite.y = animal.y
+    const action = this.activity.start(animal.name, this.markers[index], this.encounter,
+      () => showProfile(animal), () => this.cancelVisit())
+    this.reaction.start(animal, action)
+  }
+
   private moveTo(x: number) {
-    this.pendingProfile = null
+    this.cancelVisit()
     this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
     if (this.reducedMotion.matches) {
       this.explorer.stop().setTexture('explorer', 0).setPosition(this.destination, trailHeight(this.destination))
@@ -233,7 +261,7 @@ class River extends Phaser.Scene {
     const step = walkStep(player.x, this.destination, delta,
       left, right)
     if (!help.open) {
-      if (left || right) this.pendingProfile = null
+      if (left || right) this.cancelVisit()
       this.destination = step.destination
     }
     if (help.open || step.x === player.x) {
@@ -257,10 +285,10 @@ class River extends Phaser.Scene {
   private react(index: number) {
     const animal = animals[index]
     const sprite = this.residents[index]
+    sprite.y = animal.y
     sprite.play(animal.id)
     if (animal.id !== 'kingfisher') return
     this.tweens.killTweensOf(sprite)
-    sprite.y = animal.y
     if (!this.reducedMotion.matches) {
       this.tweens.add({
         targets: sprite, y: animal.y - 50,
@@ -307,12 +335,12 @@ class River extends Phaser.Scene {
       this.reaction.face(this.explorer, animals[this.nearby], help.open ? 0 : delta, this.reducedMotion.matches)
     } else if (this.nearby < 0) this.reaction.clear()
     else this.reaction.interrupt()
-    const index = this.pendingProfile
+    const index = this.pendingVisit
     if (index !== null && !help.open && !this.explorer.anims.isPlaying &&
         this.explorer.x === animals[index].approach &&
-        !this.residents[index].anims.isPlaying && !this.tweens.isTweening(this.view)) {
-      this.pendingProfile = null
-      showProfile(animals[index])
+        !this.tweens.isTweening(this.view)) {
+      this.pendingVisit = null
+      this.play(index)
     }
   }
 
@@ -333,15 +361,28 @@ class River extends Phaser.Scene {
     this.idles.forEach((idle, i) => idle.update(seconds, this.nearby === i, this.reducedMotion.matches))
 
     const { width, height } = this.scale
-    const { x, y, zoom } = this.view
+    const reduced = this.reducedMotion.matches
+    const index = this.nearby
+    this.activity.update(seconds * 1000, reduced, (action, t) => this.idles[index].perform(action, t))
+    const target = this.activity.current ? 1 : 0
+    if (reduced || profile.open) this.closeUp = 0
+    else this.closeUp += (target - this.closeUp) * (1 - Math.exp(-seconds / 0.26))
+    const zoom = this.view.zoom + this.closeUp * Math.max(0,
+      Math.min(this.view.zoom * 0.6, height / 390 - this.view.zoom, width / 310 - this.view.zoom))
+    const x = this.view.x + (this.explorer.x - this.view.x) * this.closeUp * 0.45
+    const y = this.view.y + this.closeUp * 72
     // Keep the explorer in frame while walking away from a zoomed lookout.
     const margin = Math.min(width / 3, 120 * zoom)
     const cameraX = Phaser.Math.Clamp(x * zoom - width / 2,
       this.explorer.x * zoom - width + margin, this.explorer.x * zoom - margin)
+    // On portrait screens the activity bar sits above the joystick.
+    const portraitMenu = this.activity.current && width <= 680 && height > width
+    const clearance = portraitMenu ? Math.max(198, this.clearance + 85) : Math.max(95, this.clearance)
     const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
-      this.explorer.y * zoom - height + Math.max(95, this.clearance), (this.explorer.y - 150) * zoom)
+      this.explorer.y * zoom - height + clearance, (this.explorer.y - 150) * zoom)
     const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)
-    const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance)
+    const bank = Math.max(941 * zoom, trail[0][1] * zoom + this.clearance,
+      portraitMenu ? this.explorer.y * zoom + clearance : 0)
     const top = Phaser.Math.Clamp(cameraY, 0, bank - height)
     const extra = Math.max(0, (top + height) / zoom - 941)
     this.bank.visible = extra > 0
@@ -350,7 +391,7 @@ class River extends Phaser.Scene {
     this.markers.forEach((button, index) => {
       const { x: worldX, y: worldY, size } = animals[index]
       const px = worldX * zoom - left
-      const py = worldY * zoom - top
+      const py = (this.activity.current && index === this.nearby ? this.residents[index].y : worldY) * zoom - top
       const targetSize = animals[index].id === 'otter' ? 128 : size
       const hitWidth = Math.max(44, targetSize * zoom)
       const hitHeight = Math.max(44, targetSize * zoom * 0.85)
@@ -363,8 +404,8 @@ class River extends Phaser.Scene {
       button.style.top = py + 'px'
       if (index === this.nearby) {
         this.encounter.update(animals[index], button, px, py - hitHeight, hitWidth, width,
-          button.hidden || help.open || profile.open || this.pendingProfile !== null,
-          this.residents[index].anims.isPlaying)
+          button.hidden || (help.open && !this.activity.current) || profile.open || this.pendingVisit !== null,
+          this.residents[index].anims.isPlaying, Boolean(this.activity.current))
       }
     })
   }

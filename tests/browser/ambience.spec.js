@@ -19,6 +19,7 @@ test('river sound waits for consent, ducks for Sky and reuses one loop', async (
   await button.click()
   await expect.poll(volume).toBeGreaterThan(0.15)
   await page.getByTitle('Sky the Kingfisher').click()
+  await page.locator('#about').click({ timeout: 25000 })
   await page.getByRole('button', { name: 'Play call' }).click()
   await expect.poll(volume).toBeLessThan(0.06)
   await page.keyboard.press('Escape')

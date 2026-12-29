@@ -25,7 +25,17 @@ test('reaction poses stay planted, face the animal and give way to walking', asy
   await page.getByRole('button', { name: /Walk to Moss/ }).click()
   await expect(page.locator('#actions')).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.locator('#snack-show').click()
+  // Always select the first eligible trick. If the visit already picked a
+  // snack, tap through play first so the next eligible trick is a snack.
+  const replay = () => page.evaluate(() => {
+    const original = Math.random
+    try {
+      Math.random = () => 0
+      document.querySelector('[aria-label="Meet Moss the Sloth"]').click()
+    } finally { Math.random = original }
+  })
+  if (await page.evaluate(() => window.river.bridges.wildlife.action === 'snack')) await replay()
+  await replay()
   // Sample at render cadence so the brief laugh cannot fall between polls.
   const pose = async frame => (await page.waitForFunction(expected => {
     const p = window.river.bridges.explorer
@@ -33,7 +43,7 @@ test('reaction poses stay planted, face the animal and give way to walking', asy
   }, frame, { timeout: 5000 })).jsonValue()
   expect(await pose(2)).toEqual([294, 471, true])
   expect(await pose(3)).toEqual([294, 471, true])
-  await page.locator('#play-show').click()
+  await replay()
   await page.waitForFunction(() => window.river.bridges.explorer.frame.name === 1)
   await page.keyboard.down('ArrowUp')
   await page.waitForFunction(() => window.river.bridges.explorer.y < 460)
@@ -60,7 +70,7 @@ test('the river explorer greets Fern from either side and reacts to a discovery'
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('walking to Mango preserves the arrival gesture and rewards a correct snack', async ({ page }) => {
+test('walking to Mango preserves the arrival gesture and celebrates a second fact', async ({ page }) => {
   await page.goto('/#bridges')
   await page.locator('#zoo-map').click()
   await page.getByRole('button', { name: /Walk to Mango/ }).click()
@@ -74,8 +84,7 @@ test('walking to Mango preserves the arrival gesture and rewards a correct snack
     return p.texture.key === 'expressions' && p.frame.name === expected
   }, frame, { timeout: 5000 })
   await pose(5)
-  await page.locator('#feed').click()
-  await page.getByRole('button', { name: /Berries/ }).click()
+  await page.locator('#another').click()
   await pose(6)
   await pose(7)
 })
