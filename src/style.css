@@ -491,5 +491,5 @@ body:not(.bridges) #wildlife { display: none; }
 }
 
 @media (max-height: 340px) and (orientation: landscape) {
-  .savanna header h1 { visibility: hidden; }
+  .savanna header h1 { opacity: 0; }
 }

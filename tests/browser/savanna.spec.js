@@ -134,6 +134,7 @@ test('a short screen can close the map and resume a pending download', async ({ 
   release()
   await expect(page.locator('#guide')).toBeHidden()
   await expect(page).toHaveTitle(/African Savanna/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Tiny Wilds' })).toHaveCount(1)
   const zuri = page.getByTitle('Zuri the Giraffe')
   await zuri.tap()
   await expect(page.locator('#actions')).toBeVisible({ timeout: 12000 })
