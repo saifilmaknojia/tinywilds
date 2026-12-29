@@ -483,7 +483,13 @@ class River extends Phaser.Scene {
       this.explorer.x * zoom - width + margin, this.explorer.x * zoom - margin)
     // On portrait screens the activity bar sits above the joystick.
     const portraitMenu = this.activity.current && width <= 680 && height > width
-    const clearance = portraitMenu ? Math.max(198, this.clearance + 85) : Math.max(95, this.clearance)
+    let clearance = portraitMenu ? Math.max(198, this.clearance + 85) : Math.max(95, this.clearance)
+    // Beside the joystick, the explorer can stand lower to keep Zuri’s head in view.
+    if (this.savanna && width > height) {
+      const screenX = this.explorer.x * zoom - Math.max(0, cameraX)
+      const besideStick = Phaser.Math.Clamp((screenX - this.clearance - 12) / 36, 0, 1)
+      clearance -= besideStick * Math.max(0, clearance - height * 0.32)
+    }
     const cameraY = Phaser.Math.Clamp(y * zoom - height / 2,
       this.explorer.y * zoom - height + clearance, (this.explorer.y - 150) * zoom)
     const left = Phaser.Math.Clamp(cameraX, 0, 1672 * zoom - width)

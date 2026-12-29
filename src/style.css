@@ -489,3 +489,7 @@ body:not(.bridges) #wildlife { display: none; }
   #guide .guide-heading { padding-right: 225px; }
   #guide #travel { position: absolute; top: 4px; right: 12px; width: 215px; font-size: 16px; }
 }
+
+@media (max-height: 340px) and (orientation: landscape) {
+  .savanna header h1 { visibility: hidden; }
+}

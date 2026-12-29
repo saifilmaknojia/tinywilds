@@ -35,6 +35,13 @@ test('habitats load on demand and remember both trails and the bridge loop', asy
   await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
   await page.locator('#back').tap()
   expect(await x()).toBe(950)
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(() => window.river.explorer.x < 880)
+  await page.keyboard.up('ArrowLeft')
+  const betweenStops = await x()
+  await travel(page, true)
+  await travel(page, false)
+  expect(await x()).toBe(betweenStops)
   expect(await page.pageErrors()).toEqual([])
 })
 
@@ -127,6 +134,10 @@ test('a short screen can close the map and resume a pending download', async ({ 
   release()
   await expect(page.locator('#guide')).toBeHidden()
   await expect(page).toHaveTitle(/African Savanna/)
+  const zuri = page.getByTitle('Zuri the Giraffe')
+  await zuri.tap()
+  await expect(page.locator('#actions')).toBeVisible({ timeout: 12000 })
+  expect((await zuri.boundingBox()).y).toBeGreaterThanOrEqual(0)
 })
 
 test('reduced motion shows the savanna discovery prompt without a greeting', async ({ page }) => {
