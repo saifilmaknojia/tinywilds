@@ -92,9 +92,39 @@ test('failed habitat downloads keep the river playable and allow retry', async (
   await page.route('**/plains.webp', route => route.abort())
   await page.goto('/')
   await page.locator('#zoo-map').click()
-  await page.locator('#travel').click()
+  await page.locator('#travel').press('Enter')
   await expect(page.locator('#travel-status')).toContainText('retry')
   await page.unroute('**/plains.webp')
-  await page.locator('#travel').click()
+  await expect(page.locator('#travel')).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByTitle('Zuri the Giraffe')).toBeVisible()
+})
+
+test('a short screen can close the map and resume a pending download', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 250 })
+  let downloads = 0
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route('**/plains.webp', async route => {
+    downloads++
+    await pending
+    await route.continue()
+  }, { times: 1 })
+  await page.goto('/')
+  const map = page.locator('#zoo-map')
+  const trip = page.locator('#travel')
+  const close = page.getByRole('button', { name: 'Close map' })
+  await map.tap()
+  const box = await close.boundingBox()
+  expect(box.y + box.height).toBeLessThanOrEqual((await trip.boundingBox()).y)
+  await trip.tap()
+  await expect.poll(() => downloads).toBe(1)
+  await close.tap()
+  await map.tap()
+  await expect(trip).toBeEnabled()
+  await trip.tap()
+  await expect(trip).toBeDisabled()
+  release()
+  await expect(page.locator('#guide')).toBeHidden()
+  await expect(page).toHaveTitle(/African Savanna/)
 })

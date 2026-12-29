@@ -216,6 +216,13 @@ class River extends Phaser.Scene {
     const travel = document.getElementById('travel') as HTMLButtonElement
     const status = document.getElementById('travel-status')!
     let loading = false
+    let requested = false
+    const resetTravel = () => {
+      requested = false
+      travel.removeAttribute('aria-disabled')
+      status.textContent = ''
+    }
+    guide.addEventListener('close', resetTravel)
     const arrive = () => {
       guide.close()
       this.switchHabitat()
@@ -223,23 +230,21 @@ class River extends Phaser.Scene {
       document.getElementById('zoo-map')!.focus({ preventScroll: true })
     }
     travel.onclick = () => {
-      if (loading) return
+      if (requested) return
       const missing = (key: string) => !this.textures.exists(key)
       if (!missing('savanna') && !missing('plains')) return arrive()
-      loading = true
+      requested = true
+      travel.setAttribute('aria-disabled', 'true')
       status.textContent = 'Opening the savanna…'
-      const cancel = () => { loading = false }
-      guide.addEventListener('close', cancel, { once: true })
-      travel.disabled = true
+      // Closing the map cancels the trip, but we can reuse the download.
+      if (loading) return
+      loading = true
       if (missing('savanna')) this.load.image('savanna', '/savanna.webp')
       if (missing('plains')) this.load.spritesheet('plains', '/plains.webp', { frameWidth: 240, frameHeight: 240 })
       this.load.once('complete', () => {
-        guide.removeEventListener('close', cancel)
-        travel.disabled = false
-        status.textContent = ''
-        const requested = loading
         loading = false
         if (!requested || !guide.open) return
+        resetTravel()
         if (missing('savanna') || missing('plains')) {
           status.textContent = 'Could not load the savanna. Tap again to retry.'
           return
