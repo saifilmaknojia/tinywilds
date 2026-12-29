@@ -4,6 +4,121 @@ import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 // Regional sketches in longitude/latitude, clipped to land. SVG view boxes
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
+  sloth: {
+    viewBox: '-108 -26 85 67',
+    region: 'M-86 15 L-83 14 -82 10 -77 9 -72 11 -61 7 -51 3 -44 -2 -37 -6 -40 -17 -48 -27 -51 -20 -47 -10 -57 -14 -67 -16 -76 -10 -81 0 -78 7 -84 9 Z',
+    common: 'Brown-throated three-toed sloth', scientific: 'Bradypus variegatus',
+    status: 'Least Concern', diet: 'Mostly leaves, with tender shoots and buds.',
+    behavior: 'Long, curved claws hook over branches.',
+    habitat: 'Tropical forests, high in the canopy.',
+    range: 'From Honduras through parts of Central and South America.',
+    hello: 'Welcome to my upside-down dining room. Can you spot the hooks that hold me up?',
+    facts: [
+      'I have three long, curved claws on each front foot. They hook over branches.',
+      'Tiny algae can grow in my fur. They give it a green tint among the leaves.',
+      'Leaves give me very little energy. Moving slowly helps me save it.',
+      'I may be slow on land, but I can swim across a river!',
+      'Rain runs down my fur when I hang upside down. My hair grows away from my belly.',
+    ],
+    question: 'What keeps me hanging from a branch?',
+    answers: ['Curved claws', 'Sticky toes', 'My tail'], correct: 0,
+    explanation: 'My claws curve like hooks around the branch.',
+    hint: 'Look at the tips of my front feet.',
+    care: 'Help protect connected treetops. Sloths use branches to travel between trees.',
+    account: 'Bradypus_variegatus',
+  },
+  monkey: {
+    viewBox: '-91 -17 21 20',
+    region: 'M-81 9 L-79 9.5 -77 9 -75 10 -74 8 -75 5 -77 2 -78 3 -77 7 -80 8 Z',
+    common: 'Colombian white-faced capuchin', scientific: 'Cebus capucinus',
+    status: 'Vulnerable', diet: 'Fruit, insects and other small animals.',
+    behavior: 'Travels in groups and searches for food during the day.',
+    habitat: 'Forests, including woodland beside rivers.',
+    range: 'Eastern Panama and northwestern Colombia in Central and South America.',
+    hello: 'Watch my curling tail. When both hands are busy hunting for a snack, it helps me hold on!',
+    facts: [
+      'My tail can grip a branch while my hands search for food.',
+      'I use my fingers to look for insects under loose bark.',
+      'I travel with a group. We clean each other’s fur by grooming.',
+      'A baby capuchin rides on its mother’s back as she moves through the trees.',
+      'When I eat fruit, I can carry seeds away from the parent tree and help new trees grow.',
+    ],
+    question: 'What can help me hold on while I use both hands?',
+    answers: ['My ears', 'My tail', 'My nose'], correct: 1,
+    explanation: 'A gripping tail gives me extra support in the trees.',
+    hint: 'Look for the part that curls behind me.',
+    care: 'Keep your snacks packed away near wild monkeys so they keep finding their own food.',
+    account: 'Cebus_capucinus',
+  },
+  crocodile: {
+    viewBox: '-125 -33 72 51',
+    region: 'M-106 23 L-102 17 -91 14 -84 9 -80 8 -77 6 -81 -4 -80 -6 -76 4 -74 10 -64 11 -65 9 -78 9 -85 16 -87 21 -90 20 -88 15 -96 17 -105 25 Z M-82 25 L-80 26 -80 25 Z M-85 22 L-78 22 -74 20 -78 20 -84 21 Z M-74 19 L-69 19 -70 18 -74 18 Z M-79 18 L-76 18 -77 17 Z',
+    common: 'American crocodile', scientific: 'Crocodylus acutus',
+    status: 'Vulnerable', diet: 'Fish, crabs, birds and other animals.',
+    behavior: 'Basks in the sun and slips into water to cool off.',
+    habitat: 'Coastal lagoons, mangroves, rivers and lakes.',
+    range: 'Southern Florida, parts of the Caribbean, Mexico, Central America and northern South America, reaching Peru.',
+    hello: 'Only my eyes and nostrils are above the water. Can you guess how much of me is hiding underneath?',
+    facts: [
+      'My eyes and nostrils sit high on my head. I can see and breathe while most of me stays underwater.',
+      'I warm up by basking in the sun. I can cool off by sliding into the water.',
+      'I sweep my muscular tail from side to side to push through the water.',
+      'I can live where river water mixes with salty seawater. That mix is called brackish water.',
+      'Baby crocodiles can call to their mother from inside their eggs!',
+    ],
+    question: 'What pushes me through the water?',
+    answers: ['My teeth', 'My nostrils', 'My tail'], correct: 2,
+    explanation: 'My powerful tail sweeps from side to side.',
+    hint: 'Look behind my back legs.',
+    care: 'Stay well back from the water’s edge in crocodile country and follow local safety signs.',
+    account: 'Crocodylus_acutus',
+  },
+  toucan: {
+    viewBox: '-88 -13 65 56',
+    region: 'M-58 4 L-50 1 -43 -3 -36 -8 -41 -18 -48 -24 -56 -28 -64 -24 -66 -15 -60 -8 Z',
+    common: 'Toco toucan', scientific: 'Ramphastos toco',
+    status: 'Least Concern', diet: 'Mostly fruit, plus insects and eggs.',
+    behavior: 'Pairs nest in tree cavities.',
+    habitat: 'Open woodlands, savannas and forest edges.',
+    range: 'South America, including Brazil, Bolivia, Paraguay and northern Argentina.',
+    hello: 'My bill looks heavy. How can I fly with it? Peek inside and you’d see lots of tiny air spaces!',
+    facts: [
+      'My bill helps me cool down. More blood flows through it when I need to lose heat.',
+      'I can reach fruit on twigs too thin to hold my weight.',
+      'Watch me toss a berry into the air and catch it at the back of my bill!',
+      'Two toes point forward and two point backward. That helps me grip branches.',
+      'My beak has a lightweight framework inside, a bit like a sponge.',
+    ],
+    question: 'Which part helps me let out extra heat?',
+    answers: ['My tail', 'My bill', 'My claws'], correct: 1,
+    explanation: 'Warm blood carries heat to my big bill, where it can escape into the air.',
+    hint: 'Look for the biggest splash of orange.',
+    care: 'Help birds find food by planting native fruiting trees with a grown-up.',
+    account: 'Ramphastos_toco',
+  },
+  frog: {
+    viewBox: '-107 -27 41 26',
+    region: 'M-96 19 L-90 18 -87 17 -83 16 -82 11 -77 10 -77 7 -83 8 -86 11 -88 14 -94 16 Z',
+    common: 'Red-eyed tree frog', scientific: 'Agalychnis callidryas',
+    status: 'Least Concern', diet: 'Insects such as crickets and moths.',
+    behavior: 'It rests on leaves by day and hunts at night.',
+    habitat: 'Humid tropical forests near ponds.',
+    range: 'From southern Mexico through Central America.',
+    hello: 'Could you spot me sleeping on a green leaf? I tuck my bright feet under me and close my ruby eyes.',
+    facts: [
+      'The sticky pads on my toes help me climb smooth, wet leaves.',
+      'My eggs start out on a leaf hanging over water. The tadpoles drop into the pond below!',
+      'When I open my eyes suddenly, the flash of red can surprise a hungry predator.',
+      'I hunt after dark. A cricket on a leaf makes a tasty meal.',
+      'I hide the bright stripes on my sides by folding my legs against my body.',
+    ],
+    question: 'What helps me cling to a leaf?',
+    answers: ['Sharp claws', 'A long tail', 'Sticky toe pads'], correct: 2,
+    explanation: 'The little pads at the ends of my toes grip slippery leaves.',
+    hint: 'Look at the round orange tips on my feet.',
+    care: 'Leave pond plants in place. A leaf might be a nursery for tiny frog eggs.',
+    account: 'Agalychnis_callidryas',
+  },
   turtle: {
     viewBox: '-119 -29 119 70',
     region: 'M-75 4 L-69 9 -62 9 -61 6 -66 3 -59 1 -50 0 -49 -6 -54 -12 -62 -15 -69 -12 -75 -9 -79 -3 Z',
@@ -84,6 +199,11 @@ const lastFact = new Map<keyof typeof profiles, number>()
 const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
+export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'sloth' || id === 'monkey' || id === 'crocodile') return 'url(/neighbors.webp)'
+  return id === 'toucan' || id === 'frog' ? 'url(/crossings.webp)' : 'url(/animals.webp)'
+}
+
 export function showProfile(animal: { id: keyof typeof profiles, name: string, frame: number }) {
   const info = profiles[animal.id]
   field('animal-name').textContent = animal.name
@@ -93,6 +213,7 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
   field('care-tip').textContent = info.care
   field('conservation').textContent = 'IUCN · ' + info.status
   const portrait = profile.querySelector<HTMLElement>('.portrait')!
+  portrait.style.backgroundImage = portraitSheet(animal.id)
   portrait.style.backgroundPositionY = Math.floor(animal.frame / 3) * -96 + 'px'
 
   const [previous, next] = profile.querySelectorAll<HTMLButtonElement>('.browse button')

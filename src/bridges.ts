@@ -1,7 +1,10 @@
 import Phaser from 'phaser'
-import { distance, route, start, steer, type Point } from './bridgePath'
+import { bridgePosition, distance, route, start, steer, type Point } from './bridgePath'
+import { BridgeWildlife } from './bridgeWildlife'
+import type { Encounter } from './encounter'
 
 export class Bridges {
+  readonly wildlife: BridgeWildlife
   private layer: Phaser.GameObjects.Container
   private explorer: Phaser.GameObjects.Sprite
   private shadow: Phaser.GameObjects.Ellipse
@@ -11,10 +14,11 @@ export class Bridges {
   private status = document.querySelector('#crossings [role=status]')!
   private facing = 'walk'
   private center = { ...start }
+  private closeUp = 0
   private elapsed = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-  constructor(private scene: Phaser.Scene, private leave: (walked: boolean) => void) {
+  constructor(private scene: Phaser.Scene, encounter: Encounter, private leave: (walked: boolean) => void) {
     document.getElementById('lower')!.onclick = () => this.go({ x: 536, y: 872 }, 'Lower bridge')
     document.getElementById('upper')!.onclick = () => this.go({ x: 531, y: 185 }, 'Upper bridge')
     const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
@@ -37,14 +41,20 @@ export class Bridges {
     // Paint the near posts and rope in front of the walker's shoes.
     const upper = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(371, 201, 339, 55)
     const lower = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(348, 892, 393, 69)
-    this.layer = scene.add.container(0, 0, [background, canopy, this.water, this.shadow, this.explorer, upper, lower])
+    this.layer = scene.add.container(0, 0, [background, canopy, this.water])
       .setVisible(false)
+    // The animals perch on the far rail. The explorer passes between the rails.
+    this.wildlife = new BridgeWildlife(scene, this.layer, encounter, point => this.go(point))
+    this.layer.add([this.shadow, this.explorer, upper, lower])
   }
+
+  get mapPosition() { return bridgePosition(this.explorer) }
 
   get active() { return this.layer.visible }
 
   open() {
     this.status.textContent = this.destination = ''
+    this.closeUp = 0
     this.layer.visible = true
     document.body.classList.add('bridges')
     this.target = []
@@ -54,10 +64,13 @@ export class Bridges {
   }
 
   close(walked = false) {
+    const restoreFocus = document.activeElement?.closest('#actions, #boop, #encounter, #wildlife, #crossings, #back')
+    this.wildlife.reset()
     this.pause()
     this.layer.visible = false
     document.body.classList.remove('bridges')
     this.leave(walked)
+    if (restoreFocus) document.getElementById('cross')!.focus({ preventScroll: true })
   }
 
   pause() { this.explorer.stop() }
@@ -65,6 +78,7 @@ export class Bridges {
   go(point: Point, label = '') {
     const path = route(this.explorer, point)
     if (!path.length) return
+    this.wildlife.cancelVisit()
     this.target = path
     this.destination = label
     this.status.textContent = label ? `Walking to ${label}` : ''
@@ -75,6 +89,7 @@ export class Bridges {
     const { x, y } = player
     const stride = 220 * Math.min(delta, 50) / 1000
     if (dx || dy) {
+      this.wildlife.cancelVisit()
       if (this.status.textContent) this.status.textContent = this.destination = ''
       this.target = []
       const next = steer(player, dx, dy, stride)
@@ -98,7 +113,8 @@ export class Bridges {
       this.destination = ''
     }
     if (player.x <= 28) return this.close(true)
-    if (distance(player, { x, y }) > 0.05 && !this.reduced.matches) {
+    const moving = distance(player, { x, y }) > 0.05 && !this.reduced.matches
+    if (moving) {
       this.facing = Math.abs(player.x - x) > Math.abs(player.y - y) ? 'walk' : player.y > y ? 'south' : 'north'
       player.play(this.facing, true)
       player.setFlipX(this.facing === 'walk' ? player.x < x : player.anims.currentFrame!.index >= 4)
@@ -106,16 +122,28 @@ export class Bridges {
     else player.stop().setFlipX(false).setTexture('vertical', this.facing + '0')
 
     const { width, height } = this.scene.scale
-    const zoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const focus = this.wildlife.focus
+    const amount = this.reduced.matches ? 1 : 1 - Math.exp(-delta / 260)
+    this.closeUp += ((focus && !this.reduced.matches ? 1 : 0) - this.closeUp) * amount
+    const baseZoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const zoom = baseZoom + this.closeUp * Math.max(0, Math.min(baseZoom * 0.6, height / 355 - baseZoom, width / 285 - baseZoom))
     const scale = Math.min(width, height) <= 640 ? 0.31 : 0.36
-    player.setScale(scale * (this.facing === 'walk' ? 1 : 1.06))
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.36)
     const follow = this.reduced.matches || !delta ? 1 : 1 - Math.exp(-delta / 90)
-    this.center.x += (player.x - this.center.x) * follow
-    this.center.y += (player.y - 48 - this.center.y) * follow
+    const look = focus && !this.reduced.matches ? this.closeUp : 0
+    const aimX = player.x + ((focus?.x ?? player.x) - player.x) * look * 0.58
+    const aimY = player.y - 48 + ((focus?.y ?? player.y) - player.y + 32) * look
+    this.center.x += (aimX - this.center.x) * follow
+    this.center.y += (aimY - this.center.y) * follow
     const w = width / zoom / 2, h = height / zoom / 2
-    this.scene.cameras.main.setZoom(zoom).centerOn(
-      Phaser.Math.Clamp(this.center.x, w, 1254 - w), Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h))
+    const center = {
+      x: Phaser.Math.Clamp(this.center.x, w, 1254 - w),
+      y: Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h),
+    }
+    this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
+    this.wildlife.update(player, center, width, height, zoom, delta, this.reduced.matches)
+    this.wildlife.faceResident(player, delta, this.reduced.matches, moving)
+    player.setScale(scale * (player.texture.key === 'vertical' ? 1.06 : 1))
     this.animateWater(delta)
   }
 

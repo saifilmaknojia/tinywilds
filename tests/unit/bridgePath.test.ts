@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { distance, route, start, steer } from '../../src/bridgePath'
+import { bridgePosition, distance, route, start, steer } from '../../src/bridgePath'
 
 test('take the near bank to each bridge and ignore the water and treehouse', () => {
   const lower = route(start, { x: 545, y: 868 })
@@ -28,4 +28,10 @@ test('a diagonal step at the bamboo fork cannot snap to the approach', () => {
   const next = steer(from, -1, 1, 11)
   expect(distance(from, next)).toBeGreaterThan(0)
   expect(distance(from, next)).toBeLessThanOrEqual(11.001)
+})
+
+test('the guide follows both bridges and the return path through the fork', () => {
+  expect(bridgePosition({ x: 536, y: 872 })).toEqual({ x: 76, y: 70 })
+  expect(bridgePosition({ x: 531, y: 185 })).toEqual({ x: 76, y: 18 })
+  expect(bridgePosition({ x: 266.5, y: 851.5 })).toEqual({ x: 59, y: 65.5 })
 })

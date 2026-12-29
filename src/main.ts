@@ -1,4 +1,7 @@
+import { ExplorerReaction } from './explorerReaction'
+import { guide, addPin, openGuide } from './zooMap'
 import { Joystick } from './joystick'
+import { residents as bridgeResidents } from './bridgeWildlife'
 import { Bridges } from './bridges'
 import { setupAmbience } from './ambience'
 import { Idle } from './idle'
@@ -8,13 +11,13 @@ import { Encounter } from './encounter'
 import Phaser from 'phaser'
 import { trail, trailHeight, walkStep, nearbyIndex } from './trail'
 import {
-  ChevronLeft, ChevronRight, CircleQuestionMark, Map,
+  ChevronLeft, ChevronRight, CircleQuestionMark, Map, House,
   Maximize, Minimize, Lightbulb, X, BookOpen, createIcons, createElement,
 } from 'lucide'
 import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
 
-createIcons({ icons: { Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
+createIcons({ icons: { House, Lightbulb, X, BookOpen, ChevronLeft, ChevronRight, CircleHelp: CircleQuestionMark, Map, Maximize } })
 
 setupAmbience()
 
@@ -56,9 +59,16 @@ class River extends Phaser.Scene {
   private reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   private residents: Phaser.GameObjects.Sprite[] = []
   private nearby = -1
+  private reaction = new ExplorerReaction()
   private encounter = new Encounter(
-    () => this.react(this.nearby),
-    () => this.markers[this.nearby].click(),
+    mood => {
+      if (this.bridges.active) this.bridges.wildlife.react(mood)
+      else {
+        this.reaction.start(animals[this.nearby], mood)
+        this.react(this.nearby)
+      }
+    },
+    () => this.bridges.active ? this.bridges.wildlife.read() : this.markers[this.nearby].click(),
   )
   private pendingProfile: number | null = null
   private selected = 0
@@ -75,8 +85,11 @@ class River extends Phaser.Scene {
   private markers: HTMLButtonElement[] = []
 
   preload() {
+    this.load.spritesheet('neighbors', '/neighbors.webp', { frameWidth: 240, frameHeight: 240 })
+    this.load.spritesheet('crossings', '/crossings.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('bridges', '/bridges.webp')
     this.load.image('vertical', '/vertical.webp')
+    this.load.spritesheet('expressions', '/expressions.webp', { frameWidth: 216, frameHeight: 288 })
     this.load.spritesheet('explorer', '/explorer.webp', { frameWidth: 216, frameHeight: 288 })
     this.load.spritesheet('animals', '/animals.webp', { frameWidth: 240, frameHeight: 240 })
     this.load.image('river', '/river.webp')
@@ -133,7 +146,7 @@ class River extends Phaser.Scene {
     document.getElementById('next')!.onclick = () => this.step(1)
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
-      if (help.open || profile.open || event.repeat) return
+      if (guide.open || help.open || profile.open || event.repeat) return
       if (this.bridges.active) {
         if (event.key === 'Escape') this.bridges.close()
         return
@@ -150,13 +163,14 @@ class River extends Phaser.Scene {
     })
     observer.observe(document.getElementById('scene')!)
     this.events.once('shutdown', () => observer.disconnect())
-    this.bridges = new Bridges(this, walked => {
+    this.bridges = new Bridges(this, this.encounter, walked => {
       const [x, y] = trail[trail.length - 1]
-      this.explorer.stop().setFrame(0)
+      this.explorer.stop().setTexture('explorer', 0)
       if (walked) this.explorer.setFlipX(true).setPosition(x, y)
       this.destination = this.explorer.x
       this.visit(walked ? 0 : this.selected, false)
     })
+    this.setupMap()
     document.getElementById('cross')!.onclick = () => this.openBridges()
     document.getElementById('back')!.onclick = () => this.bridges.close()
     help.addEventListener('focusin', () => {
@@ -169,10 +183,28 @@ class River extends Phaser.Scene {
     if (location.hash === '#bridges') this.openBridges()
   }
 
+  private setupMap() {
+    document.getElementById('zoo-map')!.onclick = () => {
+      this.stick.release()
+      if (this.bridges.active) this.bridges.pause()
+      else this.explorer.stop()
+      openGuide(this.explorer.x, this.bridges.active ? this.bridges.mapPosition : undefined)
+    }
+    animals.forEach((animal, i) => addPin(animal, () => {
+      if (this.bridges.active) this.bridges.close()
+      this.markers[i].click()
+    }))
+    bridgeResidents.forEach((animal, i) => addPin(animal, () => {
+      if (!this.bridges.active) this.openBridges()
+      this.bridges.wildlife.visit(i)
+    }))
+  }
+
   private openBridges() {
     this.exitHold = 0
     this.pendingProfile = null
     this.nearby = -1
+    this.reaction.clear()
     this.encounter.reset()
     this.explorer.stop()
     this.bridges.open()
@@ -186,7 +218,7 @@ class River extends Phaser.Scene {
     this.pendingProfile = null
     this.destination = Phaser.Math.Clamp(x, trail[0][0], trail[trail.length - 1][0])
     if (this.reducedMotion.matches) {
-      this.explorer.stop().setFrame(0).setPosition(this.destination, trailHeight(this.destination))
+      this.explorer.stop().setTexture('explorer', 0).setPosition(this.destination, trailHeight(this.destination))
     }
   }
 
@@ -205,9 +237,7 @@ class River extends Phaser.Scene {
       this.destination = step.destination
     }
     if (help.open || step.x === player.x) {
-      player.stop().setFrame(0)
-      const nearby = animals.find(animal => Math.abs(animal.approach - player.x) < 40)
-      if (nearby) player.setFlipX(nearby.x < player.x)
+      player.stop().setTexture('explorer', 0)
     } else {
       player.setFlipX(step.x < player.x).play('walk', true)
       player.x = step.x
@@ -273,6 +303,10 @@ class River extends Phaser.Scene {
     this.walk(Math.min(delta, 50))
     if (this.bridges.active) return
     this.greetOnApproach()
+    if (!this.explorer.anims.isPlaying) {
+      this.reaction.face(this.explorer, animals[this.nearby], help.open ? 0 : delta, this.reducedMotion.matches)
+    } else if (this.nearby < 0) this.reaction.clear()
+    else this.reaction.interrupt()
     const index = this.pendingProfile
     if (index !== null && !help.open && !this.explorer.anims.isPlaying &&
         this.explorer.x === animals[index].approach &&
@@ -283,10 +317,11 @@ class River extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    if (guide.open) return
     if (this.bridges.active) {
       const k = this.keys
       const { x, y } = this.stick.direction
-      if (!help.open) this.bridges.update(delta,
+      if (!help.open && !profile.open) this.bridges.update(delta,
         Number(k.RIGHT.isDown || k.D.isDown) - Number(k.LEFT.isDown || k.A.isDown) || x,
         Number(k.DOWN.isDown || k.S.isDown) - Number(k.UP.isDown || k.W.isDown) || y)
       if (this.bridges.active) return

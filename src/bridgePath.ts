@@ -89,3 +89,22 @@ export function route(from: Point, tap: Point): Point[] {
   }
   return path
 }
+
+// Percentage coordinates on zoo-map.webp, one for each vertex of the loop.
+const guideNodes = [
+  [55, 68], [59, 67], [65, 70], [76, 70], [82, 70], [87, 70],
+  [91, 68], [94, 64], [95, 59], [94, 53], [94, 47],
+  [96, 40], [96, 32], [95, 26], [93, 21], [90, 18],
+  [87, 17], [84, 17], [82, 18], [80, 18], [78, 18],
+  [76, 18], [71, 18], [67, 18], [64, 19], [61, 23],
+  [60, 29], [59, 34], [59, 39], [59, 45], [60, 51],
+  [60, 56], [59, 60], [59, 64],
+]
+
+export function bridgePosition(player: Point) {
+  const { edge, point } = closest(player)
+  const t = distance(edge.a, point) / distance(edge.a, edge.b)
+  const [x1, y1] = guideNodes[nodes.indexOf(edge.a)]
+  const [x2, y2] = guideNodes[nodes.indexOf(edge.b)]
+  return { x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t }
+}

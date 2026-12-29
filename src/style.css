@@ -58,18 +58,18 @@ nav {
 nav button { box-shadow: none; background: var(--gold); width: 44px; height: 44px; }
 #home { background: transparent; width: 205px; gap: 9px; font-size: 23px; }
 #home svg { color: #298455; }
-#markers button {
+:is(#markers, #wildlife) button {
   position: absolute;
   translate: -50% -100%;
   background: transparent;
   box-shadow: none;
 }
-#markers button { -webkit-tap-highlight-color: transparent; }
-#markers button:active, #markers button:focus-visible {
+:is(#markers, #wildlife) button { -webkit-tap-highlight-color: transparent; }
+:is(#markers, #wildlife) button:active, :is(#markers, #wildlife) button:focus-visible {
   background: radial-gradient(ellipse at 50% 80%, #fff39288, transparent 65%);
 }
 @media (hover: hover) {
-  #markers button:hover { background: radial-gradient(ellipse at 50% 80%, #fff39266, transparent 65%); }
+  :is(#markers, #wildlife) button:hover { background: radial-gradient(ellipse at 50% 80%, #fff39266, transparent 65%); }
 }
 #home { white-space: nowrap; font-size: clamp(16px, 2vw, 20px); }
 dialog { border: none; border-radius: 26px; padding: 28px; background: var(--cream); color: inherit; max-width: min(320px, 72vw); }
@@ -260,7 +260,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   content: '';
   width: 44px;
   height: 44px;
-  background: url('/animals.webp') 0 var(--row) / 132px no-repeat;
+  background: var(--sheet) 0 var(--row) / 132px no-repeat;
 }
 #discovery { margin: 6px 0 10px; }
 .trail-actions, #snacks:not([hidden]) { display: flex; gap: 6px; clear: both; margin: 8px 0; }
@@ -344,3 +344,127 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #crossings button { width: auto; padding: 0 12px; font-size: 16px; }
 #crossings:not(:focus-within), #crossings [role=status] { clip-path: inset(100%); }
 #crossings [role=status] { position: absolute; }
+
+body:not(.bridges) #wildlife { display: none; }
+
+#actions:not([hidden]) {
+  position: absolute;
+  display: flex;
+  gap: 7px;
+  left: 50%;
+  translate: -50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  background: #104637df;
+  border-radius: 32px;
+  padding: 8px 9px 12px;
+}
+#actions button { width: auto; min-width: 48px; height: 44px; padding-inline: 16px; font-size: 19px; white-space: nowrap; }
+#actions button:first-child { background: var(--gold); }
+#actions #done { background: #c4ed9b; }
+#actions:not([hidden]) ~ #back { display: none; }
+@media (max-width: 900px) {
+  #actions button { font-size: 16px; padding-inline: 10px; }
+  #actions:not([hidden]) { left: auto; right: 10px; translate: none; }
+}
+@media (max-width: 680px) {
+  #actions:not([hidden]) { bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(86px, 22vmin, 126px) + 12px); left: 8px; right: 8px; justify-content: center; flex-wrap: wrap; }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #actions:not([hidden]) { max-width: 320px; margin-inline: auto; }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  #actions:not([hidden]) { bottom: 8px; left: 108px; right: 4px; gap: 4px; }
+  #actions button { font-size: 14px; padding-inline: 6px; }
+}
+
+/* Leave the folded map in the same corner across habitats. */
+:root { --edge: max(14px, env(safe-area-inset-right)); }
+#zoo-map {
+  position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); right: var(--edge);
+  width: 54px; height: 54px; background: var(--cream); color: #157752; border: 3px solid #fff;
+}
+#zoo-map svg { width: 30px; height: 30px; }
+#cross, .bridges #back { right: calc(var(--edge) + 67px); }
+@media (pointer: coarse), (max-width: 740px) {
+  #zoo-map { bottom: max(12px, env(safe-area-inset-bottom)); }
+  #cross { right: var(--edge); }
+  .bridges #back { bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) {
+  nav { right: calc(var(--edge) + 66px); }
+  #home { width: clamp(44px, 100vw - 216px, 185px); }
+}
+@media (max-width: 390px) {
+  .bridges #back { font-size: 14px; padding-inline: 6px; }
+  #home { font-size: 13px; gap: 4px; }
+  #home span { white-space: normal; }
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  #actions:not([hidden]) { right: calc(var(--edge) + 64px); }
+}
+@media (orientation: landscape) and (max-width: 680px) {
+  #actions:not([hidden]) { right: calc(var(--edge) + 59px); }
+}
+#guide {
+  padding: 0 12px; width: min(96vw, 1100px, max(600px, 200dvh - 232px));
+  max-width: none; max-height: 96dvh; box-sizing: border-box;
+  background: var(--cream); box-shadow: 0 9px 0 #103527aa;
+}
+.guide-heading { display: flex; align-items: center; padding: 9px 0 12px; gap: 14px; }
+#guide h2 { font-size: clamp(21px, 4vw, 36px); margin-left: 6px; }
+#guide form { margin-left: auto; }
+#guide form button { width: 44px; height: 44px; }
+#guide p { text-align: center; margin: 9px 0; font-size: 15px; }
+#guide p span { display: none; }
+.map-window { overflow-x: auto; border-radius: 18px; overscroll-behavior: contain; }
+#park {
+  position: relative; width: 100%; min-width: 576px; aspect-ratio: 2;
+  background: center / cover url('/zoo-map.webp');
+}
+#park button {
+  --face-size: clamp(36px, 7dvh, 60px);
+  position: absolute; translate: -50% -50%; flex-direction: column; gap: 1px;
+  width: auto; height: auto; min-width: 54px; padding: 3px 6px;
+  background: var(--cream); border: 2px solid var(--gold); font-size: clamp(14px, 2.5dvh, 20px);
+  border-radius: 40px 40px 18px 18px;
+}
+#park button::before {
+  content: ''; width: var(--face-size); height: var(--face-size);
+  background: var(--face) 0 calc(-1 * var(--row) * var(--face-size)) / 300% no-repeat;
+}
+#park button:hover, #park button:focus-visible { background: var(--gold); }
+#here, .guide-heading span::before {
+  display: inline-block; border: 3px solid white; border-radius: 100%;
+  background: #f12653; width: 14px; height: 14px; box-shadow: 0 1px 4px #331c2f99;
+}
+#here { position: absolute; translate: -50% -50%; pointer-events: none; z-index: 1; }
+.guide-heading span::before { content: ''; vertical-align: middle; margin-right: 6px; }
+.river-label, .loop-label {
+  position: absolute; translate: -50% -50%; padding: 4px 12px;
+  border-radius: 18px; background: #114331e8; color: var(--cream);
+  font-size: clamp(15px, 2.6dvh, 22px); white-space: nowrap;
+}
+.river-label { left: 32%; top: 25%; }
+.loop-label { left: 90%; top: 89%; }
+@media (max-width: 625px) {
+  #guide p span { display: inline; }
+  #guide p { font-size: 13px; }
+  .guide-heading { font-size: 13px; gap: 6px; }
+  #park button { --face-size: 38px; font-size: 14px; }
+}
+@media (max-height: 400px) {
+  #guide p { display: none; }
+  .guide-heading { padding-block: 4px 7px; }
+  #guide { padding-bottom: 8px; }
+}
+@media (max-width: 375px) {
+  .guide-heading h2 { white-space: nowrap; }
+  .guide-heading span { text-align: center; }
+  #area { display: block; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  #guide { width: min(96vw, 200dvh - 144px); }
+  #park { min-width: 458px; }
+  #park button { --face-size: 25px; font-size: 12px; min-width: 44px; padding: 1px 3px; }
+  .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
+}
