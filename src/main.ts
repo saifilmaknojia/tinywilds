@@ -239,8 +239,13 @@ class River extends Phaser.Scene {
       // Closing the map cancels the trip, but we can reuse the download.
       if (loading) return
       loading = true
-      if (missing('savanna')) this.load.image('savanna', '/savanna.webp')
-      if (missing('plains')) this.load.spritesheet('plains', '/plains.webp', { frameWidth: 240, frameHeight: 240 })
+      // Offer manual retry after one timeout instead of repeating the wait.
+      const retries = this.load.maxRetries
+      this.load.maxRetries = 0
+      const download = { responseType: 'blob', timeout: 20_000 } as const
+      if (missing('savanna')) this.load.image('savanna', '/savanna.webp', download)
+      if (missing('plains')) this.load.spritesheet('plains', '/plains.webp', { frameWidth: 240, frameHeight: 240 }, download)
+      this.load.maxRetries = retries
       this.load.once('complete', () => {
         loading = false
         if (!requested || !guide.open) return

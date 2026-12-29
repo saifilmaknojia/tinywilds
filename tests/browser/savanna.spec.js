@@ -155,3 +155,22 @@ test('reduced motion shows the savanna discovery prompt without a greeting', asy
   expect(await page.evaluate(() => window.greetings)).toEqual([])
   await expect(page.locator('#boop')).toHaveAccessibleName(/Zuri/)
 })
+
+test('a stalled savanna download times out and allows another trip', async ({ page }) => {
+  let release
+  const stalled = new Promise(resolve => { release = resolve })
+  await page.route('**/savanna.webp', async route => {
+    await stalled
+    await route.abort()
+  }, { times: 1 })
+  await page.goto('/')
+  await page.locator('#zoo-map').tap()
+  await page.locator('#travel').tap()
+  try {
+    await expect(page.locator('#travel-status')).toContainText('retry', { timeout: 30000 })
+  } finally {
+    release()
+  }
+  await page.locator('#travel').tap()
+  await expect(page).toHaveTitle(/African Savanna/)
+})
