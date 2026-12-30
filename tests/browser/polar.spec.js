@@ -11,13 +11,14 @@ async function travel(page, label) {
 test('all eight coastal stops have discoveries, profiles, maps and quizzes', async ({ page }) => {
   await page.goto('/')
   await travel(page, 'Visit Polar Coast')
+  let previousX = 0
   for (const [name, species, answer] of [
     ['Pogo', 'Emperor penguin', 'On his feet'],
-    ['Echo', 'Orca', 'Dolphins'],
     ['Flurry', 'Snow petrel', 'Between rocks'],
-    ['Dot', 'Antarctic krill', 'With my legs'],
+    ['Echo', 'Orca', 'Dolphins'],
     ['Gale', 'Wandering albatross', 'Ocean winds'],
     ['Cove', 'Humpback whale', 'Baleen'],
+    ['Dot', 'Antarctic krill', 'With my legs'],
     ['Finn', 'Antarctic toothfish', 'Antifreeze proteins'],
     ['Pebble', 'Weddell seal', 'My teeth'],
   ]) {
@@ -25,6 +26,10 @@ test('all eight coastal stops have discoveries, profiles, maps and quizzes', asy
     await expect(page.locator('#area')).toHaveText('Polar Coast')
     await expect(page.locator('#park button:visible')).toHaveCount(8)
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    const x = await page.evaluate(() => window.river.polar.x)
+    expect(x).toBeGreaterThan(previousX)
+    previousX = x
     await page.locator('#discover').tap()
     await expect(page.locator('#friend')).toHaveText(name)
     await page.locator('#read').tap()
@@ -84,8 +89,18 @@ test('compact landscape keeps the map and prompt clear of nearby animals', async
   const prompt = page.locator('#boop')
   await expect(prompt).toHaveAccessibleName(/Pogo/)
   const bubble = await prompt.boundingBox()
-  const whale = await page.getByRole('button', { name: /Meet Echo/ }).boundingBox()
-  expect(bubble.x + bubble.width).toBeLessThan(whale.x)
+  const petrel = await page.getByRole('button', { name: /Meet Flurry/ }).boundingBox()
+  expect(bubble.x + bubble.width).toBeLessThan(petrel.x)
+  const flurry = page.getByRole('button', { name: /Meet Flurry/ })
+  await flurry.tap()
+  await page.locator('#done').tap()
+  await expect(prompt).toHaveAccessibleName(/Flurry/)
+  await expect.poll(async () => {
+    const bird = await flurry.boundingBox()
+    const cloud = await prompt.boundingBox()
+    return cloud.x >= bird.x + bird.width || cloud.x + cloud.width <= bird.x ||
+      cloud.y + cloud.height <= bird.y
+  }).toBe(true)
   await page.locator('#zoo-map').tap()
   await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })

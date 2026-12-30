@@ -11,8 +11,8 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
-  penguin: [10, 53], orca: [22, 27], petrel: [34, 53], krill: [45, 27],
-  albatross: [57, 53], humpback: [69, 27], toothfish: [81, 53], seal: [93, 27],
+  penguin: [11, 53], petrel: [21, 27], orca: [34, 53], albatross: [45, 27],
+  humpback: [56, 53], krill: [69, 27], toothfish: [81, 53], seal: [93, 27],
   fox: [13, 35], warthog: [14, 59], rhino: [50, 14],
   lion: [87, 35], secretary: [86, 59], hippo: [49, 40],
   giraffe: [19, 49], elephant: [51, 49], zebra: [83, 46],
