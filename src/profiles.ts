@@ -1,3 +1,4 @@
+import { polarProfiles } from './polarProfiles'
 import { waterholeProfiles } from './waterholeProfiles'
 import { prepareCall } from './calls'
 import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
@@ -6,6 +7,7 @@ import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
   ...waterholeProfiles,
+  ...polarProfiles,
   giraffe: {
     viewBox: '14 -19 46 42',
     region: 'M36 5 L39 6 42 5 43 2 41 -1 39 -1 36 1 Z',
@@ -274,6 +276,9 @@ const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
 export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'penguin' || id === 'seal' || id === 'petrel') return 'url(/ice.webp)'
+  if (id === 'orca' || id === 'humpback' || id === 'krill') return 'url(/ocean.webp)'
+  if (id === 'albatross' || id === 'toothfish') return 'url(/deep.webp)'
   if (id === 'lion' || id === 'hippo' || id === 'rhino') return 'url(/giants.webp)'
   if (id === 'warthog' || id === 'secretary' || id === 'fox') return 'url(/small.webp)'
   if (id === 'giraffe' || id === 'elephant' || id === 'zebra') return 'url(/plains.webp)'
@@ -282,6 +287,8 @@ export function portraitSheet(id: keyof typeof profiles) {
 }
 
 const places: Record<keyof typeof profiles, string> = {
+  penguin: 'Antarctica', seal: 'Antarctica', petrel: 'Antarctica', krill: 'Southern Ocean',
+  orca: 'Oceans worldwide', humpback: 'Oceans worldwide', toothfish: 'Southern Ocean', albatross: 'Southern oceans',
   giraffe: 'East Africa', elephant: 'Sub-Saharan Africa', zebra: 'East & Southern Africa',
   lion: 'Africa & India', hippo: 'Sub-Saharan Africa', rhino: 'Southern & East Africa',
   warthog: 'Sub-Saharan Africa', secretary: 'Sub-Saharan Africa', fox: 'East & Southern Africa',
@@ -295,9 +302,13 @@ function showRange(id: keyof typeof profiles) {
   const map = field('range-picture')
   const zoom = field('range-zoom')
   field('range-place').textContent = places[id]
+  const polar = id in polarProfiles
+  field('region').setAttribute('clip-path', polar ? 'none' : 'url(#coast)')
+  field('region').setAttribute('mask', polar ? 'url(#sea)' : 'none')
+  profile.querySelector('figcaption')!.textContent = polar ? 'Southern waters this animal visits' : 'Approximate native range'
   field('region').setAttribute('d', info.region)
   function render(close: boolean) {
-    map.setAttribute('viewBox', close ? info.viewBox : '-180 -86 360 156')
+    map.setAttribute('viewBox', close ? info.viewBox : polar ? '-180 -86 360 176' : '-180 -86 360 156')
     map.classList.toggle('regional', close)
     field('map-title').textContent = info.common + (close ? ' · Regional map · ' : ' · World map · ') + info.range
     zoom.textContent = close ? 'World map' : 'Zoom in'

@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ hasTouch: true, viewport: { width: 390, height: 720 }, reducedMotion: 'reduce' })
+
+async function travel(page, label) {
+  await page.locator('#zoo-map').tap()
+  await page.getByRole('button', { name: label }).tap()
+  await expect(page.locator('#guide')).toBeHidden()
+}
+
+test('all eight coastal stops have discoveries, profiles, maps and quizzes', async ({ page }) => {
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  for (const [name, species, answer] of [
+    ['Pogo', 'Emperor penguin', 'On his feet'],
+    ['Echo', 'Orca', 'Dolphins'],
+    ['Flurry', 'Snow petrel', 'Between rocks'],
+    ['Dot', 'Antarctic krill', 'With my legs'],
+    ['Gale', 'Wandering albatross', 'Ocean winds'],
+    ['Cove', 'Humpback whale', 'Baleen'],
+    ['Finn', 'Antarctic toothfish', 'Antifreeze proteins'],
+    ['Pebble', 'Weddell seal', 'My teeth'],
+  ]) {
+    await page.locator('#zoo-map').tap()
+    await expect(page.locator('#area')).toHaveText('Polar Coast')
+    await expect(page.locator('#park button:visible')).toHaveCount(8)
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await page.locator('#discover').tap()
+    await expect(page.locator('#friend')).toHaveText(name)
+    await page.locator('#read').tap()
+    await expect(page.locator('#common')).toHaveText(species)
+    await page.getByRole('button', { name: answer, exact: true }).tap()
+    await expect(page.locator('#feedback')).toContainText('You got it!')
+    await page.locator('summary').tap()
+    await expect(page.locator('#region')).toHaveAttribute('mask', 'url(#sea)')
+    await page.locator('#range-zoom').tap()
+    await expect(page.locator('#profile footer a').first()).toHaveAttribute('href', /^https:/)
+    await page.getByLabel('Close profile').tap()
+  }
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('walk the deck, return to both loops and remember the coast', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await page.locator('#cross').tap()
+  await page.locator('#upper').press('Enter')
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
+  await travel(page, 'Visit Polar Coast')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(() => window.river.polar.x > 420)
+  await page.keyboard.up('ArrowRight')
+  await page.getByRole('button', { name: /Meet Echo/ }).tap()
+  await page.locator('#done').tap()
+  await travel(page, 'Return to Tropical River')
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
+  await travel(page, 'Visit Polar Coast')
+  await expect(page.locator('#boop')).toHaveAccessibleName(/Echo/)
+  await travel(page, 'Visit African Savanna')
+  await expect(page.locator('#fork')).toBeVisible()
+  await travel(page, 'Visit Polar Coast')
+  await travel(page, 'Visit African Savanna')
+  await expect(page.locator('#fork')).toBeVisible()
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('coast artwork loads on demand and retries a failed sheet', async ({ page }) => {
+  let requests = 0
+  await page.route('**/ocean.webp', route => ++requests === 1 ? route.abort() : route.continue())
+  await page.goto('/')
+  await page.locator('#zoo-map').tap()
+  expect(requests).toBe(0)
+  await page.locator('#polar-travel').tap()
+  await expect(page.locator('#travel-status')).toContainText('retry')
+  await page.locator('#polar-travel').tap()
+  await expect(page).toHaveTitle(/Polar Coast/)
+  expect(requests).toBe(2)
+})
+
+test('compact landscape keeps the map and prompt clear of nearby animals', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 250 })
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  const prompt = page.locator('#boop')
+  await expect(prompt).toHaveAccessibleName(/Pogo/)
+  const bubble = await prompt.boundingBox()
+  const whale = await page.getByRole('button', { name: /Meet Echo/ }).boundingBox()
+  expect(bubble.x + bubble.width).toBeLessThan(whale.x)
+  await page.locator('#zoo-map').tap()
+  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
+})
+
+for (const [width, height] of [[320, 568], [2560, 300]]) {
+  test(`coastal activities keep the explorer above controls at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await travel(page, 'Visit Polar Coast')
+    await page.getByRole('button', { name: /Meet Pogo/ }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => {
+      const { cameras, polar } = window.river
+      const camera = cameras.main
+      const feet = (polar.player.y - camera.worldView.top) * camera.zoom
+      return feet > 0 && feet < document.querySelector('#actions').getBoundingClientRect().top
+    })).toBe(true)
+  })
+}

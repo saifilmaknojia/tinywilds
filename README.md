@@ -82,6 +82,12 @@ Meet six residents on the loop. Follow the shore to Bibi the hippo, look for Zol
 
 Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt a walk. Walk off the west edge to return near Doti, or choose **Grasslands** or Escape to return to your previous trail position. Switching habitats from the loop saves your spot, even when you also have a saved position on Twin Bridges.
 
+### Polar Coast
+
+Open **Zoo map** and choose **Visit Polar Coast**. Walk the boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. The two round windows show a magnified krill and a deep-water toothfish. Animal sizes are illustrative.
+
+![Explorer meeting Pogo on the Polar Coast boardwalk](docs/polar.jpg)
+
 ### Zoo map and activities
 
 Open **Zoo map** at bottom right and choose **Visit African Savanna**. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
@@ -179,6 +185,16 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 | Tamu | Common warthog, [Phacochoerus africanus](https://animaldiversity.org/accounts/Phacochoerus_africanus/) | Sub-Saharan Africa |
 | Zola | Secretarybird, [Sagittarius serpentarius](https://animaldiversity.org/accounts/Sagittarius_serpentarius/) | Sub-Saharan Africa |
 | Lumi | Bat-eared fox, [Otocyon megalotis](https://animaldiversity.org/accounts/Otocyon_megalotis/) | Eastern and southern Africa |
+| Pogo | Emperor penguin, [Aptenodytes forsteri](https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/) | Antarctic coast |
+| Echo | Orca, [Orcinus orca](https://www.fisheries.noaa.gov/species/killer-whale) | Worldwide |
+| Flurry | Snow petrel, [Pagodroma nivea](https://www.antarctica.gov.au/about-antarctica/animals/flying-birds/snow-petrel/) | Antarctic region |
+| Dot | Antarctic krill, [Euphausia superba](https://www.antarctica.gov.au/about-antarctica/animals/krill/antarctic-krill/) | Southern Ocean |
+| Gale | Wandering albatross, [Diomedea exulans](https://www.antarctica.gov.au/about-antarctica/animals/flying-birds/wandering-albatross/) | Southern oceans |
+| Cove | Humpback whale, [Megaptera novaeangliae](https://www.fisheries.noaa.gov/species/humpback-whale) | Worldwide |
+| Finn | Antarctic toothfish, [Dissostichus mawsoni](https://www.fishbase.se/summary/Dissostichus-mawsoni.html) | Southern Ocean |
+| Pebble | Weddell seal, [Leptonychotes weddellii](https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/) | Antarctic coast |
+
+Polar cards highlight the southern waters where visitors might encounter each species. The text describes wider ranges, including the whales’ migrations.
 
 Tiny Wilds drew the overlays in longitude and latitude. The public-domain
 [Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)

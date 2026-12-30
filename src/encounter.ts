@@ -85,9 +85,11 @@ export class Encounter {
       this.panel.classList.toggle('on-left', x >= width / 2)
       return
     }
-    const above = top > 148
+    // Side placement on the straight boardwalk can cover the next resident.
+    const coast = document.body.classList.contains('polar')
+    const above = coast || top > 148
     const center = above ? x : x + (x > width / 2 ? -1 : 1) * (size / 2 + 70)
     this.cloud.style.left = Math.max(66, Math.min(center, width - 66)) + 'px'
-    this.cloud.style.top = Math.max(80, top - 66) + 'px'
+    this.cloud.style.top = Math.max(coast ? 12 : 80, top - 66) + 'px'
   }
 }
