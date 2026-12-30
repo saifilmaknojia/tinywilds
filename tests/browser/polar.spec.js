@@ -121,3 +121,22 @@ for (const [width, height] of [[320, 568], [2560, 300]]) {
     })).toBe(true)
   })
 }
+
+test('Flurry stays visible and opens Play & Learn on a short landscape phone', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 240 })
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  const bird = page.getByRole('button', { name: /Meet Flurry/ })
+  await bird.tap()
+  await expect(page.locator('#actions')).toBeVisible()
+  await expect(bird).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => page.evaluate(() => {
+    const camera = window.river.cameras.main
+    const feet = (window.river.polar.player.y - camera.worldView.top) * camera.zoom
+    return feet < document.querySelector('#actions').getBoundingClientRect().top
+  })).toBe(true)
+  await page.locator('#discover').tap()
+  await expect(page.locator('#friend')).toHaveText('Flurry')
+  await expect(page.locator('#discovery')).toBeVisible()
+  expect(await page.pageErrors()).toEqual([])
+})

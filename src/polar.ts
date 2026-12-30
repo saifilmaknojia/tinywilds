@@ -19,7 +19,7 @@ export const coast = ([
 export class PolarCoast {
   private layer: Phaser.GameObjects.Container
   private player: Phaser.GameObjects.Sprite
-  private foreground: Phaser.GameObjects.Image
+  private foreground: Phaser.GameObjects.Container
   private menu = document.getElementById('actions')!
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
@@ -33,7 +33,8 @@ export class PolarCoast {
     // residents inside the original panorama and preserve their proportions.
     const wings = [-2172, 2172].map(x => scene.add.image(x, 0, 'polar').setOrigin(0).setFlipX(true))
     scene.textures.get('polar').add('snow', 0, 0, 646, 2172, 78)
-    this.foreground = scene.add.image(0, 646, 'polar', 'snow').setOrigin(0)
+    this.foreground = scene.add.container(0, 646, [shore, ...wings].map(image =>
+      scene.add.image(image.x, 0, 'polar', 'snow').setOrigin(0).setFlipX(image.flipX)))
     const windows = coast
       .filter(a => a.id === 'krill' || a.id === 'toothfish')
       .map(a => scene.add.circle(a.x, 408, 73, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
@@ -72,9 +73,21 @@ export class PolarCoast {
     this.target = step.destination
     this.shadow.x = step.x
     const { width, height } = this.scene.scale
-    const zoom = Math.max(height / 724, Math.min(height / 465, Math.max(0.76, width / 920)))
-    const half = Math.min(1086, width / (2 * zoom))
+    const normalZoom = Math.max(height / 724, Math.min(height / 465, Math.max(0.76, width / 920)))
     const clearance = this.menu.hidden ? 0 : height - this.menu.getBoundingClientRect().top + 10
+    // Reserve the full flight above the floe even when the menu takes up
+    // most of the lower third of a short landscape screen.
+    const focus = this.wildlife.focus
+    const flying = focus?.id === 'petrel' || focus?.id === 'albatross'
+    let zoom = normalZoom
+    if (flying && clearance) {
+      const flight = deck - focus.y + 46
+      const available = height - clearance - 8
+      // Fit the bird and the minimum 44px tap target, whichever is taller.
+      zoom = Math.min(zoom, Math.max(1, available) / (flight + focus.size),
+        Math.max(1, available - 44) / flight)
+    }
+    const half = Math.min(1086, width / (2 * zoom))
     const bottom = Math.max(Math.min(724, (height < 360 ? 396 : 435) + height / (2 * zoom)),
       deck + clearance / zoom)
     this.foreground.scaleY = Math.max(1, (bottom - 646) / 78)
