@@ -21,7 +21,7 @@ test('habitats load on demand and remember both trails and the bridge loop', asy
   expect(files).toHaveLength(0)
   await travel(page, true)
   expect(files.length).toBeGreaterThan(0)
-  await expect(page.locator('#cross')).toBeHidden()
+  await expect(page.locator('#cross')).toHaveText('Waterhole Trail')
   await page.getByTitle('Doti the Zebra').tap()
   await page.locator('#done').tap()
   await travel(page, false)
@@ -74,7 +74,7 @@ test('all three map visits offer discoveries, native ranges, sources and a quiz'
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('the savanna walk greets each animal and stops at the end', async ({ page }) => {
+test('the savanna walk greets each animal and continues onto the waterhole loop', async ({ page }) => {
   await page.goto('/')
   await travel(page, true)
   await page.evaluate(() => {
@@ -83,10 +83,10 @@ test('the savanna walk greets each animal and stops at the end', async ({ page }
   })
   await page.keyboard.down('ArrowRight')
   await page.waitForFunction(() => window.river.explorer.x === 1605)
-  await page.waitForTimeout(650)
+  await expect(page.locator('#back')).toBeVisible({ timeout: 6000 })
   await page.keyboard.up('ArrowRight')
   expect(await page.evaluate(() => window.greetings)).toEqual(['giraffe', 'elephant', 'zebra'])
-  await expect(page.locator('#back')).toBeHidden()
+  await page.locator('#back').tap()
   await page.getByTitle('Doti the Zebra').tap()
   await expect(page.locator('#actions')).toBeVisible({ timeout: 12000 })
   await page.keyboard.down('a')
@@ -173,4 +173,31 @@ test('a stalled savanna download times out and allows another trip', async ({ pa
   }
   await page.locator('#travel').tap()
   await expect(page).toHaveTitle(/African Savanna/)
+})
+
+test('Waterhole Trail and Twin Bridges remember independent walking positions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const map = page.locator('#zoo-map')
+  const position = () => page.evaluate(() => window.river.bridges.position)
+  await page.locator('#cross').tap()
+  await page.locator('#upper').press('Enter')
+  await expect.poll(position).toEqual({ x: 531, y: 185 })
+  await travel(page, true)
+  await map.tap()
+  await page.locator('#loop-link').tap()
+  await expect(page.locator('#wildlife')).toBeHidden()
+  for (const [name, x, y] of [['Baobab Bend', 351, 264], ['Lion’s Rock', 1220, 253], ['Watering Hole', 772, 678]]) {
+    await map.tap()
+    await expect(page.locator('#area')).toHaveText('Waterhole Trail')
+    await page.getByRole('button', { name, exact: true }).tap()
+    await expect.poll(position).toEqual({ x, y })
+  }
+  await travel(page, false)
+  await expect.poll(position).toEqual({ x: 531, y: 185 })
+  await travel(page, true)
+  await expect.poll(position).toEqual({ x: 772, y: 678 })
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#cross')).toHaveText('Waterhole Trail')
+  expect(await page.pageErrors()).toEqual([])
 })
