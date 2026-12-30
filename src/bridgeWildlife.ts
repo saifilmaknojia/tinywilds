@@ -1,3 +1,4 @@
+import type { coast } from './polar'
 import { herd, performAtWaterhole } from './waterhole'
 import { Activity } from './activity'
 import { ExplorerReaction, type EncounterMood } from './explorerReaction'
@@ -31,7 +32,7 @@ export class BridgeWildlife {
 
   constructor(scene: Phaser.Scene, layer: Phaser.GameObjects.Container,
     private encounter: Encounter, walk: (point: Point) => void,
-    private animals: typeof residents | typeof herd = residents) {
+    private animals: typeof residents | typeof herd | typeof coast = residents) {
     // Sample vertical timber from a bridge post so the raised perches match the rails.
     if (animals === residents) scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
     this.animals.forEach((animal, i) => {
@@ -50,7 +51,7 @@ export class BridgeWildlife {
         layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
       }
       if ('sheet' in animal) {
-        if (id !== 'hippo') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
+        if (id !== 'hippo' && animal.sheet !== 'ocean' && animal.sheet !== 'deep') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
       } else {
         if (id === 'frog') layer.add(lilyPad(scene, x, y))
         else if (id === 'toucan') layer.add([
@@ -159,7 +160,18 @@ export class BridgeWildlife {
       const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + pose)
       if (i === near && this.action) {
         this.activity.update(delta, reduced, (action, t) => {
-          if ('sheet' in animal) performAtWaterhole(this.effects, sprite, animal, action, t)
+          if ('sheet' in animal && (animal.sheet === 'ice' || animal.sheet === 'ocean' || animal.sheet === 'deep')) {
+            const beat = Math.sin(Math.PI * t)
+            const flap = Math.abs(Math.sin(Math.PI * 3 * t))
+            sprite.setFrame(frame + (beat < 0.2 ? 0 : action === 'play' && flap > 0.5 ? 1 : 2))
+            if (animal.id === 'petrel' || animal.id === 'albatross') sprite.y -= 46 * beat
+            if (animal.id === 'penguin') sprite.rotation = 0.12 * Math.sin(6 * Math.PI * t)
+            if (animal.id === 'krill') sprite.y -= 15 * flap
+            if (action === 'sparkles') {
+              for (let j = -2; j <= 2; j++) this.effects.fillStyle(0xffef86, beat)
+                .fillCircle(x + j * 27, y - size * 0.65 - (60 - j * j * 8) * beat, 5 * beat)
+            }
+          } else if ('sheet' in animal) performAtWaterhole(this.effects, sprite, animal, action, t)
           else perform(this.effects, sprite, animal, action, t)
         })
       }

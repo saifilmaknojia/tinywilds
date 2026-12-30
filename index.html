@@ -73,7 +73,10 @@
         <span>You are here · <b id="area"></b></span>
         <form method="dialog"><button aria-label="Close map"><i data-lucide="x"></i></button></form>
       </div>
-      <button id="travel">Visit African Savanna</button>
+      <div id="destinations">
+        <button id="travel">Visit African Savanna</button>
+        <button id="polar-travel">Visit Polar Coast</button>
+      </div>
       <div role="status" id="travel-status"></div>
       <button id="loop-link" hidden></button>
       <div class="map-window">
@@ -132,6 +135,10 @@
             <svg id="range-picture" role="img" aria-labelledby="map-title">
               <title id="map-title"></title>
               <g transform="scale(1 -1)">
+                <mask id="sea" maskUnits="userSpaceOnUse" x="-180" y="-90" width="360" height="180">
+                  <rect x="-180" y="-90" width="360" height="180" fill="white"/>
+                  <use href="/land.svg#land" fill="black"/>
+                </mask>
                 <clipPath id="coast"><use href="/land.svg#land"/></clipPath>
                 <use href="/land.svg#land" fill="#fbf4cf" stroke="#6baca1" stroke-width=".35"/>
                 <path id="region" clip-path="url(#coast)" fill="#ff9743" stroke="#9a451b" stroke-width=".65"/>
@@ -140,6 +147,7 @@
                 <text x="-111" y="-51">North</text><text x="-111" y="-40">America</text>
                 <text x="-75" y="27">South</text><text x="-75" y="38">America</text>
                 <text x="6" y="-54">Europe</text><text x="96" y="-43">Asia</text>
+                <text x="0" y="86">Antarctica</text>
                 <text x="5" y="-11">Africa</text><text x="136" y="31">Australia</text>
               </g>
             </svg>

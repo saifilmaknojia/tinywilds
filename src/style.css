@@ -344,7 +344,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #crossings:not(:focus-within), #crossings [role=status] { clip-path: inset(100%); }
 #crossings [role=status] { position: absolute; }
 
-body:not(.bridges) #wildlife { display: none; }
+.polar :is(#markers, #cross, #walk, nav), body:not(.bridges, .polar) #wildlife { display: none; }
 
 #actions:not([hidden]) {
   position: absolute;
@@ -476,18 +476,19 @@ body:not(.bridges) #wildlife { display: none; }
   #actions button { padding-inline: 8px; font-size: 15px; }
 }
 
-#travel {
+#destinations { display: flex; gap: 8px; }
+#destinations button {
   width: 100%; height: 44px; margin-bottom: 8px;
   color: #173d2e; background: var(--gold); font-size: 19px; gap: 10px;
 }
-#travel::after { content: '➜'; }
-#travel:hover { scale: 1; background: #ffdc78; }
+#destinations button::after { content: '➜'; }
+#destinations button:hover { scale: 1; background: #ffdc78; }
 #travel-status:not(:empty) { margin: 10px; }
 #park.plains { background-image: url('/savanna.webp'); }
 #park.plains :is(.loop-label, .river-label), #park button[hidden] { display: none; }
 @media (min-height: 366px) and (max-height: 420px) and (min-width: 640px) {
   #guide .guide-heading { padding-right: 225px; }
-  #guide #travel { position: absolute; top: 4px; right: 12px; width: 215px; font-size: 16px; }
+  #guide #destinations { position: absolute; top: 4px; right: 12px; width: 215px; }
 }
 
 @media (max-height: 340px) and (orientation: landscape) {
@@ -530,7 +531,7 @@ body:not(.bridges) #wildlife { display: none; }
   #guide:has(.waterhole) .map-window { grid-column: 2; grid-row: 1 / 5; }
   #guide:has(.waterhole) .guide-heading { flex-wrap: wrap; gap: 4px; }
   #guide:has(.waterhole) .guide-heading span { order: 1; width: 100%; }
-  #guide:has(.waterhole) #travel { font-size: 16px; }
+
   #park.waterhole { width: min(100%, 144dvh - 24px); }
   #park.waterhole button { font-size: 13px; white-space: nowrap; }
 }
@@ -576,3 +577,27 @@ body:not(.bridges) #wildlife { display: none; }
 #continents { font: 10px "Lilita One", sans-serif; text-anchor: middle; fill: #123f36; paint-order: stroke; stroke: #fff9df; stroke-width: 2px; }
 .regional #continents { display: none; }
 #range-picture:not(.regional) #region { stroke-width: 1.8; fill: #fa762a; }
+
+#park.coast { background: center / 100% 100% url('/polar.webp'); min-width: 650px; }
+#destinations button { flex: 1; }
+@media (max-width: 625px), (max-height: 420px) {
+  #destinations button { font-size: 15px; padding: 2px 6px; line-height: 1; }
+  #destinations button::after { display: none; }
+}
+@media (max-height: 420px) {
+  #guide:has(.coast) .guide-heading { padding-block: 4px 7px; }
+  #guide:has(.coast) p { display: none; }
+  #park.coast { aspect-ratio: 2.45; }
+  #park.coast button { --face-size: 33px; font-size: 13px; }
+}
+@media (max-height: 365px) and (min-width: 560px) {
+  #guide[open]:has(.coast) {
+    display: grid; width: min(96vw, 680px); padding: 6px 10px;
+    grid-template-columns: 175px 1fr; column-gap: 8px; align-items: center;
+  }
+  #guide:has(.coast) .map-window { grid-column: 2; grid-row: 1 / 4; }
+  #guide:has(.coast) .guide-heading { flex-wrap: wrap; gap: 4px; }
+  #guide:has(.coast) .guide-heading span { order: 1; width: 100%; }
+  #park.coast { min-width: 0; aspect-ratio: 2; }
+  #park.coast button { min-width: 40px; --face-size: 23px; font-size: 12px; }
+}
