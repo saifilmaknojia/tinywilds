@@ -25,12 +25,12 @@ There are no timers, scores, or competitive objectives — just exploration, cur
 
 ## Roadmap
 
-- [ ] Basic explorable environment
-- [ ] Character movement and controls
-- [ ] First animal habitat
-- [ ] Animal animations and interactions
-- [ ] Interactive animal information cards
-- [ ] Additional animals and habitats
+- [x] Basic explorable environment
+- [x] Character movement and controls
+- [x] First animal habitat
+- [x] Animal animations and interactions
+- [x] Interactive animal information cards
+- [x] Additional animals and habitats
 - [ ] Animal sounds and ambient music
 - [x] Geographic distribution maps
 - [ ] Character customization
@@ -72,7 +72,11 @@ return you to your previous spot. The direct link `/#bridges` opens the loop.
 
 ### Zoo map and activities
 
-Use the map at bottom right to choose any of the eight residents. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
+Open **Zoo map** at bottom right and choose **Visit African Savanna**. Walk past the waterhole to meet Zuri the giraffe, Tembo the elephant and Doti the zebra. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
+
+![African Savanna trail and its three residents](docs/savanna.jpg)
+
+Select any resident on the current habitat map to walk to them. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
 
 Tap any animal to walk closer and watch a 2.2-second surprise. Each resident has three reactions. Tap again to see a different one. Try spotting Pip’s pebble toss or Sky catching a fish. Reduced motion skips the wait and close-up and shows a still pose.
 
@@ -154,6 +158,9 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 | Moss | Brown-throated three-toed sloth, [Bradypus variegatus](https://animaldiversity.org/accounts/Bradypus_variegatus/) | Central and South America |
 | Tiko | Colombian white-faced capuchin, [Cebus capucinus](https://animaldiversity.org/accounts/Cebus_capucinus/) | Eastern Panama and northwestern Colombia |
 | Sunny | American crocodile, [Crocodylus acutus](https://animaldiversity.org/accounts/Crocodylus_acutus/) | Southern Florida, Caribbean, Mexico, Central and South America |
+| Zuri | Reticulated giraffe, [Giraffa reticulata](https://giraffeconservation.org/giraffe-species/reticulated-giraffe/) | East Africa |
+| Tembo | African savanna elephant, [Loxodonta africana](https://www.worldwildlife.org/species/african-savanna-elephant) | Sub-Saharan Africa |
+| Doti | Plains zebra, [Equus quagga](https://animals.sandiegozoo.org/animals/zebra) | Eastern and southern Africa |
 
 Tiny Wilds drew the overlays in longitude and latitude. The public-domain
 [Natural Earth land outline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)

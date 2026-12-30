@@ -21,6 +21,8 @@ export class Idle {
     this.props = sprite.scene.add.graphics({ x: sprite.x, y: sprite.y })
   }
 
+  destroy() { this.props.destroy() }
+
   update(seconds: number, nearby: boolean, reduced: boolean) {
     const { sprite, animal, props } = this
     const { start, period, duration } = rhythms[animal.id]

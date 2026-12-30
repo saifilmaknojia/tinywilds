@@ -4,6 +4,78 @@ import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 // Regional sketches in longitude/latitude, clipped to land. SVG view boxes
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
+  giraffe: {
+    viewBox: '14 -19 46 42',
+    region: 'M36 5 L39 6 42 5 43 2 41 -1 39 -1 36 1 Z',
+    common: 'Reticulated giraffe', scientific: 'Giraffa reticulata',
+    status: 'Endangered', diet: 'Leaves and shoots from trees and shrubs.',
+    behavior: 'Browses among thorny branches with a long tongue.',
+    habitat: 'Dry savannas and open woodlands.',
+    range: 'Northern Kenya and parts of Ethiopia and Somalia in East Africa.',
+    hello: 'Can you see the pale lines between my patches? They look like a net!',
+    facts: [
+      'I wrap my long tongue around leaves and pull them from the branch.',
+      'My neck has seven bones, just like yours. Mine are much longer!',
+      'I spread my front legs apart to reach the water when I drink.',
+      'Each giraffe has its own pattern of patches. Researchers use photos to tell us apart.',
+      'The little bumps on my head are bones covered in skin and hair. They’re called ossicones.',
+    ],
+    question: 'How do I pull leaves from a twig?',
+    answers: ['With my hooves', 'With my tongue', 'With my tail'], correct: 1,
+    explanation: 'My tongue curls around leaves so I can pull them off.',
+    hint: 'Think of the part of your mouth that helps you taste.',
+    care: 'Connected woodlands give giraffes room to travel between feeding spots.',
+    source: 'https://giraffeconservation.org/giraffe-species/reticulated-giraffe/',
+    credit: 'Giraffe Conservation Foundation',
+  },
+  elephant: {
+    viewBox: '-26 -25 87 66',
+    region: 'M-16 14 L-11 15 1 13 2 8 -4 8 -10 11 Z M13 11 L22 11 26 7 33 9 39 7 42 0 39 -8 36 -18 32 -26 25 -24 19 -19 13 -19 14 -12 23 -10 29 -4 30 3 22 6 14 6 Z',
+    common: 'African savanna elephant', scientific: 'Loxodonta africana',
+    status: 'Endangered', diet: 'Grasses, leaves, bark and fruit.',
+    behavior: 'Family herds often follow an older female.',
+    habitat: 'Grasslands, savannas and open woodland.',
+    range: 'Parts of Africa south of the Sahara, especially eastern and southern Africa.',
+    hello: 'My trunk is my nose and upper lip together. Watch what I can do with it!',
+    facts: [
+      'I draw water into my trunk and squirt it into my mouth to drink.',
+      'The two little tips at the end of my trunk can pinch a blade of grass.',
+      'I flap my big ears to help cool my body on hot days.',
+      'A coating of mud helps protect my skin from the sun.',
+      'Elephants make deep rumbles. Some are too low for people to hear.',
+    ],
+    question: 'What helps me cool down when I flap it?',
+    answers: ['My trunk', 'My feet', 'My ears'], correct: 2,
+    explanation: 'Blood flowing through my big ears loses heat to the air.',
+    hint: 'Look for the two big fans beside my head.',
+    care: 'Elephants need safe routes between feeding grounds and water holes.',
+    source: 'https://www.worldwildlife.org/species/african-savanna-elephant',
+    credit: 'World Wildlife Fund',
+  },
+  zebra: {
+    viewBox: '7 -18 54 57',
+    region: 'M33 8 L39 7 41 0 38 -9 35 -17 32 -25 29 -29 25 -25 19 -20 15 -18 17 -15 23 -17 28 -12 31 -4 Z',
+    common: 'Plains zebra', scientific: 'Equus quagga',
+    status: 'Near Threatened', diet: 'Mostly grass, with some leaves and stems.',
+    behavior: 'Grazes together in family groups.',
+    habitat: 'Grassy plains and open woodlands.',
+    range: 'Eastern and southern Africa, from Ethiopia to South Africa.',
+    hello: 'Look at the stripes on my face. Could you pick me out in a herd?',
+    facts: [
+      'My stripes form a pattern that is unique to me.',
+      'My front teeth clip grass and my back teeth grind it up.',
+      'My short mane stands up along my neck.',
+      'Zebras can stand head to tail and swish flies away from each other’s faces.',
+      'A baby zebra is called a foal. It can stand soon after birth.',
+    ],
+    question: 'What makes it easier to tell two zebras apart?',
+    answers: ['Stripe patterns', 'Number of legs', 'Number of ears'], correct: 0,
+    explanation: 'Each zebra has a different arrangement of stripes.',
+    hint: 'Look at the black and white lines on my face.',
+    care: 'Open grasslands let zebra herds move in search of fresh grass and water.',
+    source: 'https://animals.sandiegozoo.org/animals/zebra',
+    credit: 'San Diego Zoo Wildlife Alliance',
+  },
   sloth: {
     viewBox: '-108 -26 85 67',
     region: 'M-86 15 L-83 14 -82 10 -77 9 -72 11 -61 7 -51 3 -44 -2 -37 -6 -40 -17 -48 -27 -51 -20 -47 -10 -57 -14 -67 -16 -76 -10 -81 0 -78 7 -84 9 Z',
@@ -200,6 +272,7 @@ const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
 export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'giraffe' || id === 'elephant' || id === 'zebra') return 'url(/plains.webp)'
   if (id === 'sloth' || id === 'monkey' || id === 'crocodile') return 'url(/neighbors.webp)'
   return id === 'toucan' || id === 'frog' ? 'url(/crossings.webp)' : 'url(/animals.webp)'
 }
@@ -273,7 +346,8 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
   field('map-title').textContent = info.common + ' · ' + info.range
   field('region').setAttribute('d', info.region)
   const [account, assessment] = profile.querySelectorAll<HTMLAnchorElement>('footer a')
-  account.href = 'https://animaldiversity.org/accounts/' + info.account + '/'
+  account.textContent = 'credit' in info ? info.credit : 'Animal Diversity Web'
+  account.href = 'source' in info ? info.source : 'https://animaldiversity.org/accounts/' + info.account + '/'
   assessment.href = 'https://www.iucnredlist.org/search?query=' + encodeURIComponent(info.scientific) + '&searchType=species'
   prepareCall(info.scientific)
   profile.showModal()
