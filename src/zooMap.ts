@@ -78,4 +78,5 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false) {
   guide.showModal()
   const view = board.parentElement!
   view.scrollLeft = board.clientWidth * x / 100 - view.clientWidth / 2
+  if (loop) here.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }

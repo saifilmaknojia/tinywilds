@@ -190,7 +190,7 @@ test('Waterhole Trail and Twin Bridges remember independent walking positions', 
   for (const [name, x, y] of [['Baobab Bend', 351, 264], ['Lion’s Rock', 1220, 253], ['Watering Hole', 772, 678]]) {
     await map.tap()
     await expect(page.locator('#area')).toHaveText('Waterhole Trail')
-    await page.getByRole('button', { name, exact: true }).tap()
+    await page.locator('#park').getByRole('button', { name, exact: true }).tap()
     await expect.poll(position).toEqual({ x, y })
   }
   await travel(page, false)
@@ -200,4 +200,18 @@ test('Waterhole Trail and Twin Bridges remember independent walking positions', 
   await page.keyboard.press('Escape')
   await expect(page.locator('#cross')).toHaveText('Waterhole Trail')
   expect(await page.pageErrors()).toEqual([])
+})
+
+test('landscape phones show the southern shore marker when the map opens', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await travel(page, true)
+  await page.locator('#cross').tap()
+  await page.locator('#zoo-map').tap()
+  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+  await page.locator('#spot-0').tap()
+  await page.locator('#zoo-map').tap()
+  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
 })
