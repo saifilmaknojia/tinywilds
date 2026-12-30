@@ -19,6 +19,7 @@ export const coast = ([
 export class PolarCoast {
   private layer: Phaser.GameObjects.Container
   private player: Phaser.GameObjects.Sprite
+  private edges: Phaser.GameObjects.Image[]
   private foreground: Phaser.GameObjects.Container
   private menu = document.getElementById('actions')!
   private shadow: Phaser.GameObjects.Ellipse
@@ -33,8 +34,10 @@ export class PolarCoast {
     // residents inside the original panorama and preserve their proportions.
     const wings = [-2172, 2172].map(x => scene.add.image(x, 0, 'polar').setOrigin(0).setFlipX(true))
     scene.textures.get('polar').add('snow', 0, 0, 646, 2172, 78)
-    this.foreground = scene.add.container(0, 646, [shore, ...wings].map(image =>
-      scene.add.image(image.x, 0, 'polar', 'snow').setOrigin(0).setFlipX(image.flipX)))
+    const [snow, ...snowWings] = [shore, ...wings].map(image =>
+      scene.add.image(image.x, 0, 'polar', 'snow').setOrigin(0).setFlipX(image.flipX))
+    this.foreground = scene.add.container(0, 646, [snow, ...snowWings])
+    this.edges = [...wings, ...snowWings]
     const windows = coast
       .filter(a => a.id === 'krill' || a.id === 'toothfish')
       .map(a => scene.add.circle(a.x, 408, 73, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
@@ -87,7 +90,14 @@ export class PolarCoast {
       zoom = Math.min(zoom, Math.max(1, available) / (flight + focus.size),
         Math.max(1, available - 44) / flight)
     }
-    const half = Math.min(1086, width / (2 * zoom))
+    // Stretch only the mirrored scenery outside the playable panorama.
+    const halfView = width / (2 * zoom)
+    const half = Math.min(1086, halfView)
+    const edgeWidth = Math.max(2172, Math.ceil(halfView - half))
+    for (const edge of this.edges) {
+      edge.displayWidth = edgeWidth
+      if (edge.x < 0) edge.x = -edgeWidth
+    }
     const bottom = Math.max(Math.min(724, (height < 360 ? 396 : 435) + height / (2 * zoom)),
       deck + clearance / zoom)
     this.foreground.scaleY = Math.max(1, (bottom - 646) / 78)

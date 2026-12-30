@@ -140,3 +140,23 @@ test('Flurry stays visible and opens Play & Learn on a short landscape phone', a
   await expect(page.locator('#discovery')).toBeVisible()
   expect(await page.pageErrors()).toEqual([])
 })
+
+test('the panorama and snow cover wide windows when a bird visit resizes', async ({ page }) => {
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  for (const name of ['Flurry', 'Gale']) {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.locator('#zoo-map').tap()
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    await page.setViewportSize({ width: 2560, height: 240 })
+    await expect.poll(() => page.evaluate(() => {
+      const { polar, cameras } = window.river
+      const { left, right } = cameras.main.worldView
+      return cameras.main.width === 2560 && left < -2172 &&
+        polar.edges.every(edge => edge.x < 0 ? edge.x <= left : edge.x + edge.displayWidth >= right)
+    })).toBe(true)
+    await expect(page.getByRole('button', { name: new RegExp('Meet ' + name) })).toBeInViewport({ ratio: 1 })
+    await page.locator('#done').tap()
+  }
+})
