@@ -11,6 +11,8 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
+  fox: [13, 35], warthog: [14, 59], rhino: [50, 14],
+  lion: [87, 35], secretary: [86, 59], hippo: [49, 40],
   giraffe: [19, 49], elephant: [51, 49], zebra: [83, 46],
   turtle: [19, 60], otter: [35, 58], kingfisher: [49, 51],
   sloth: [65, 32], frog: [76, 13], monkey: [88, 41],
@@ -26,9 +28,10 @@ function place(element: HTMLElement, x: number, y: number) {
   element.style.top = y + '%'
 }
 
-export function addPin(animal: Animal, visit: () => void, savanna = false) {
+export function addPin(animal: Animal, visit: () => void, habitat: 'river' | 'savanna' | 'waterhole' = 'river') {
   const button = document.createElement('button')
-  button.dataset.habitat = savanna ? 'savanna' : 'river'
+  button.dataset.habitat = habitat
+  button.className = 'resident'
   button.textContent = animal.name
   button.ariaLabel = 'Walk to ' + animal.name + ' the ' + animal.species
   button.style.setProperty('--face', portraitSheet(animal.id))
@@ -48,11 +51,11 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false) {
   board.classList.toggle('waterhole', loop)
   const link = document.getElementById('loop-link')!
   link.hidden = !savanna
-  link.textContent = loop ? 'Back to Savanna' : 'Waterhole Trail'
+  link.textContent = loop ? 'Visit Grasslands' : 'Waterhole Trail'
   if (loop) overlooks.forEach(({ x, y, name }, i) => {
     const pin = document.getElementById('spot-' + i)!
     pin.textContent = name
-    place(pin, x / 15.36, y / 10.24 - 8)
+    place(pin, x / 15.36, y / 10.24 - 5)
   })
   board.querySelectorAll('button').forEach(button => {
     button.hidden = button.dataset.habitat !== (loop ? 'waterhole' : savanna ? 'savanna' : 'river')

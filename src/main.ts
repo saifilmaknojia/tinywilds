@@ -1,4 +1,5 @@
-import { overlooks } from './bridgePath'
+import { herd } from './waterhole'
+import { overlooks, savannaFork } from './bridgePath'
 import { savannaAnimals, savannaTrail, SavannaIdle } from './savanna'
 import { Activity } from './activity'
 import { ExplorerReaction } from './explorerReaction'
@@ -69,7 +70,7 @@ class River extends Phaser.Scene {
   private landscape!: Phaser.GameObjects.Image
   private shadows: Phaser.GameObjects.Ellipse[] = []
   private saved = { x: savannaTrail[0][0], selected: 0 }
-  private loopReturn: Partial<Record<'river' | 'savanna', { x: number, y: number }>> = {}
+  private loopReturn: Partial<Record<'river' | 'savanna', { x: number, y: number }>> = { savanna: savannaFork }
   private get habitat() { return this.savanna ? 'savanna' : 'river' }
 
   private life!: RiverLife
@@ -234,7 +235,9 @@ class River extends Phaser.Scene {
     travel.onclick = () => {
       if (requested) return
       const missing = (key: string) => !this.textures.exists(key)
-      if (!missing('savanna') && !missing('plains') && !missing('waterhole')) return arrive()
+      const sheets = ['plains', 'giants', 'small']
+      const incomplete = () => ['savanna', 'waterhole', ...sheets].some(missing)
+      if (!incomplete()) return arrive()
       requested = true
       travel.setAttribute('aria-disabled', 'true')
       status.textContent = 'Opening the savanna…'
@@ -246,14 +249,16 @@ class River extends Phaser.Scene {
       this.load.maxRetries = 0
       const download = { responseType: 'blob', timeout: 20_000 } as const
       if (missing('savanna')) this.load.image('savanna', '/savanna.webp', download)
-      if (missing('plains')) this.load.spritesheet('plains', '/plains.webp', { frameWidth: 240, frameHeight: 240 }, download)
+      for (const key of sheets.filter(missing)) {
+        this.load.spritesheet(key, '/' + key + '.webp', { frameWidth: 240, frameHeight: 240 }, download)
+      }
       if (missing('waterhole')) this.load.image('waterhole', '/waterhole.webp', download)
       this.load.maxRetries = retries
       this.load.once('complete', () => {
         loading = false
         if (!requested || !guide.open) return
         resetTravel()
-        if (missing('savanna') || missing('plains') || missing('waterhole')) {
+        if (incomplete()) {
           status.textContent = 'Could not load the savanna. Tap again to retry.'
           return
         }
@@ -272,7 +277,8 @@ class River extends Phaser.Scene {
         this.bridges.go(stop, stop.name)
       }
     })
-    savannaAnimals.forEach((animal, i) => addPin(animal, () => this.markers[i].click(), true))
+    herd.forEach((animal, i) => addPin(animal, () => this.bridges.wildlife.visit(i), 'waterhole'))
+    savannaAnimals.forEach((animal, i) => addPin(animal, () => this.markers[i].click(), 'savanna'))
     riverAnimals.forEach((animal, i) => addPin(animal, () => {
       if (this.bridges.active) this.bridges.close()
       this.markers[i].click()

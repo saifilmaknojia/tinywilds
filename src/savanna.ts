@@ -3,7 +3,7 @@ import type { Reaction } from './bridgeReactions'
 
 export const savannaTrail = [
   [135, 684], [310, 699], [577, 676], [865, 705],
-  [1030, 697], [1220, 655], [1440, 643], [1605, 613],
+  [1030, 697], [1220, 675], [1440, 666], [1605, 648],
 ]
 
 export const savannaAnimals = [

@@ -1,9 +1,11 @@
+import { waterholeProfiles } from './waterholeProfiles'
 import { prepareCall } from './calls'
 import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 
 // Regional sketches in longitude/latitude, clipped to land. SVG view boxes
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
+  ...waterholeProfiles,
   giraffe: {
     viewBox: '14 -19 46 42',
     region: 'M36 5 L39 6 42 5 43 2 41 -1 39 -1 36 1 Z',
@@ -272,9 +274,36 @@ const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
 export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'lion' || id === 'hippo' || id === 'rhino') return 'url(/giants.webp)'
+  if (id === 'warthog' || id === 'secretary' || id === 'fox') return 'url(/small.webp)'
   if (id === 'giraffe' || id === 'elephant' || id === 'zebra') return 'url(/plains.webp)'
   if (id === 'sloth' || id === 'monkey' || id === 'crocodile') return 'url(/neighbors.webp)'
   return id === 'toucan' || id === 'frog' ? 'url(/crossings.webp)' : 'url(/animals.webp)'
+}
+
+const places: Record<keyof typeof profiles, string> = {
+  giraffe: 'East Africa', elephant: 'Sub-Saharan Africa', zebra: 'East & Southern Africa',
+  lion: 'Africa & India', hippo: 'Sub-Saharan Africa', rhino: 'Southern & East Africa',
+  warthog: 'Sub-Saharan Africa', secretary: 'Sub-Saharan Africa', fox: 'East & Southern Africa',
+  sloth: 'Central & South America', monkey: 'Panama & Colombia', crocodile: 'The Americas',
+  toucan: 'South America', frog: 'Mexico & Central America', turtle: 'South America',
+  otter: 'South & Southeast Asia', kingfisher: 'Europe, Asia & North Africa',
+}
+
+function showRange(id: keyof typeof profiles) {
+  const info = profiles[id]
+  const map = field('range-picture')
+  const zoom = field('range-zoom')
+  field('range-place').textContent = places[id]
+  field('region').setAttribute('d', info.region)
+  function render(close: boolean) {
+    map.setAttribute('viewBox', close ? info.viewBox : '-180 -86 360 156')
+    map.classList.toggle('regional', close)
+    field('map-title').textContent = info.common + (close ? ' · Regional map · ' : ' · World map · ') + info.range
+    zoom.textContent = close ? 'World map' : 'Zoom in'
+    zoom.onclick = () => render(!close)
+  }
+  render(false)
 }
 
 export function showProfile(animal: { id: keyof typeof profiles, name: string, frame: number }) {
@@ -342,9 +371,7 @@ export function showProfile(animal: { id: keyof typeof profiles, name: string, f
     row.append(createElement(icon), heading, value)
     field('wild').append(row)
   }
-  field('range-map').querySelector('svg')!.setAttribute('viewBox', info.viewBox)
-  field('map-title').textContent = info.common + ' · ' + info.range
-  field('region').setAttribute('d', info.region)
+  showRange(animal.id)
   const [account, assessment] = profile.querySelectorAll<HTMLAnchorElement>('footer a')
   account.textContent = 'credit' in info ? info.credit : 'Animal Diversity Web'
   account.href = 'source' in info ? info.source : 'https://animaldiversity.org/accounts/' + info.account + '/'

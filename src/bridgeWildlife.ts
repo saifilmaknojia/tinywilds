@@ -1,3 +1,4 @@
+import { herd, performAtWaterhole } from './waterhole'
 import { Activity } from './activity'
 import { ExplorerReaction, type EncounterMood } from './explorerReaction'
 import type Phaser from 'phaser'
@@ -29,34 +30,46 @@ export class BridgeWildlife {
   private markers: HTMLButtonElement[] = []
 
   constructor(scene: Phaser.Scene, layer: Phaser.GameObjects.Container,
-    private encounter: Encounter, walk: (point: Point) => void) {
+    private encounter: Encounter, walk: (point: Point) => void,
+    private animals: typeof residents | typeof herd = residents) {
     // Sample vertical timber from a bridge post so the raised perches match the rails.
-    scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
-    residents.forEach((animal, i) => {
+    if (animals === residents) scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
+    this.animals.forEach((animal, i) => {
       const { x, y, size, frame, id } = animal
-      const light = scene.textures.createCanvas(id + '-light', 160, 160)!
-      const ctx = light.context
-      const glow = ctx.createRadialGradient(80, 80, 0, 80, 80, 80)
-      glow.addColorStop(0, id === 'frog' ? '#173449' : '#ffdc68')
-      glow.addColorStop(0.46, id === 'frog' ? '#184459ed' : '#fff3a9bd')
-      glow.addColorStop(1, id === 'frog' ? '#17698000' : '#ffdc6800')
-      ctx.fillStyle = glow
-      ctx.fillRect(0, 0, 160, 160)
-      light.refresh()
-      layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
-      if (id === 'frog') layer.add(lilyPad(scene, x, y))
-      else if (id === 'toucan') layer.add([
-        scene.add.image(x, y, 'bridges', 'timber').setOrigin(0.5, 0).setDisplaySize(18, 55),
-        scene.add.ellipse(x, y + 6, 60, 20, 0x763712),
-        scene.add.ellipse(x, y + 3, 61, 19, 0xce772b),
-        scene.add.ellipse(x, y, 60, 17, 0xffda87).setStrokeStyle(2, 0xfff3be),
-        scene.add.ellipse(x, y, 42, 10, 0x683516, 0.45),
-      ])
-      const sprite = scene.add.image(x, y, id === 'frog' || id === 'toucan' ? 'crossings' : 'neighbors', frame)
-        .setOrigin(0.5, id === 'frog' || id === 'toucan' ? 0.92 : 0.82).setDisplaySize(size, size)
+      const west = id === 'fox' || id === 'warthog'
+      if (west || !('sheet' in animal)) {
+        const light = scene.textures.createCanvas(id + '-light', 160, 160)!
+        const ctx = light.context
+        const glow = ctx.createRadialGradient(80, 80, 0, 80, 80, 80)
+        glow.addColorStop(0, west ? '#fffce0' : id === 'frog' ? '#173449' : '#ffdc68')
+        glow.addColorStop(0.46, west ? '#fff5bce8' : id === 'frog' ? '#184459ed' : '#fff3a9bd')
+        glow.addColorStop(1, id === 'frog' ? '#17698000' : '#ffdc6800')
+        ctx.fillStyle = glow
+        ctx.fillRect(0, 0, 160, 160)
+        light.refresh()
+        layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
+      }
+      if ('sheet' in animal) {
+        if (id !== 'hippo') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
+      } else {
+        if (id === 'frog') layer.add(lilyPad(scene, x, y))
+        else if (id === 'toucan') layer.add([
+          scene.add.image(x, y, 'bridges', 'timber').setOrigin(0.5, 0).setDisplaySize(18, 55),
+          scene.add.ellipse(x, y + 6, 60, 20, 0x763712),
+          scene.add.ellipse(x, y + 3, 61, 19, 0xce772b),
+          scene.add.ellipse(x, y, 60, 17, 0xffda87).setStrokeStyle(2, 0xfff3be),
+          scene.add.ellipse(x, y, 42, 10, 0x683516, 0.45),
+        ])
+      }
+      const riverPerch = id === 'frog' || id === 'toucan'
+      const sheet = 'sheet' in animal ? animal.sheet : riverPerch ? 'crossings' : 'neighbors'
+      const sprite = scene.add.image(x, y, sheet, frame)
+        .setOrigin(0.5, 'sheet' in animal ? 0.97 : riverPerch ? 0.92 : 0.82).setDisplaySize(size, size)
+      if (id === 'secretary') sprite.setFlipX(true)
       layer.add(sprite)
       this.sprites.push(sprite)
       const marker = document.createElement('button')
+      marker.hidden = true
       marker.ariaLabel = 'Meet ' + animal.name + ' the ' + animal.species
       marker.onclick = () => {
         if (this.action && this.nearby === i) {
@@ -76,14 +89,19 @@ export class BridgeWildlife {
 
   visit(i: number) { this.markers[i].click() }
 
-  get focus() { return this.action ? residents[this.nearby] : undefined }
+  get focus() { return this.action ? this.animals[this.nearby] : undefined }
 
   private play() {
-    const animal = residents[this.nearby]
+    const animal = this.animals[this.nearby]
     const action = this.activity.start(animal.name, this.markers[this.nearby], this.encounter,
       () => this.read(), () => this.cancelVisit())
     this.reaction.start(animal, action)
     this.greeting = 0
+  }
+
+  hide() {
+    this.reset()
+    this.markers.forEach(marker => { marker.hidden = true })
   }
 
   reset() {
@@ -103,19 +121,19 @@ export class BridgeWildlife {
     this.encounter.resume()
   }
   react(mood: EncounterMood) {
-    this.reaction.start(residents[this.nearby], mood)
+    this.reaction.start(this.animals[this.nearby], mood)
     this.greeting = 900
   }
 
   faceResident(player: Phaser.GameObjects.Sprite, delta: number, reduced: boolean, moving: boolean) {
     // Arrival can start an activity on the last walking frame. Steering cancels it first.
     if (moving && !this.action) this.reaction.interrupt()
-    else this.reaction.face(player, residents[this.nearby], delta, reduced)
+    else this.reaction.face(player, this.animals[this.nearby], delta, reduced)
   }
-  read() { showProfile(residents[this.nearby]) }
+  read() { showProfile(this.animals[this.nearby]) }
 
   update(player: Point, center: Point, width: number, height: number, zoom: number, delta: number, reduced: boolean) {
-    const near = residents.findIndex(a => distance(a.approach, player) < 104)
+    const near = this.animals.findIndex(a => distance(a.approach, player) < 104)
     if (near !== this.nearby) {
       if (this.action) this.cancelVisit()
       this.encounter.reset()
@@ -123,21 +141,27 @@ export class BridgeWildlife {
       this.reaction.clear()
       this.greeting = 900
     }
-    if (near >= 0 && this.pending === near && distance(player, residents[near].approach) < 1) {
+    if (near >= 0 && this.pending === near && distance(player, this.animals[near].approach) < 1) {
       this.pending = -1
       this.play()
     }
     this.effects.clear()
     this.greeting = reduced ? 0 : Math.max(0, this.greeting - Math.min(50, delta))
     this.idleTime += Math.min(delta, 80)
-    residents.forEach((animal, i) => {
+    this.animals.forEach((animal, i) => {
       const { x, y, size, frame } = animal
       const greeting = i === near && this.greeting > 0
       const idle = !reduced && !greeting && !this.action && (this.idleTime + i * 1630) % (7400 + i * 370) < 720
       const wave = idle || (greeting && this.greeting % 450 > 120)
-      const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + Number(wave))
+      let pose = Number(wave)
+      if (animal.id === 'lion') pose = greeting ? 2 : Number(idle && (this.idleTime % 7400) < 240)
+      if (animal.id === 'hippo') pose = idle || greeting ? 2 : 0
+      const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + pose)
       if (i === near && this.action) {
-        this.activity.update(delta, reduced, (action, t) => perform(this.effects, sprite, animal, action, t))
+        this.activity.update(delta, reduced, (action, t) => {
+          if ('sheet' in animal) performAtWaterhole(this.effects, sprite, animal, action, t)
+          else perform(this.effects, sprite, animal, action, t)
+        })
       }
       const px = width / 2 + (x - center.x) * zoom
       const py = height / 2 + (sprite.y - center.y) * zoom

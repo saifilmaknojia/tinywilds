@@ -114,6 +114,8 @@ const shore = [
   [297, 340], [258, 451], [248, 532], [268, 627],
 ].map(([x, y]) => ({ x, y }))
 
+export const savannaFork = shore[fork]
+
 export const overlooks = [
   { name: 'Watering Hole', x: 772, y: 678 },
   { name: 'Baobab Bend', x: 351, y: 264 },

@@ -35,6 +35,11 @@
       <div id="stick" role="group" aria-label="Drag to walk"></div>
       <button id="cross">Twin Bridges <i data-lucide="chevron-right"></i></button>
       <button id="back"><i data-lucide="chevron-left"></i> Tropical River</button>
+      <div id="fork" role="group" aria-label="Choose a savanna path" hidden>
+        <button id="grasslands">← Grasslands</button>
+        <button id="baobab">↑ Baobab</button>
+        <button id="deck">Deck →</button>
+      </div>
       <div id="crossings" role="group" aria-label="Bridge destinations">
         <button id="lower">Lower bridge</button>
         <button id="upper">Upper bridge</button>
@@ -58,7 +63,7 @@
       <p>Hold left or right, use A or D, or drag the joystick to walk. Release to stop. Tap the path to walk there. Tap any animal to walk over and see a surprise. Tap again for another trick. Choose Play &amp; Learn for quick discoveries, Animal Facts for a profile and quiz, or Done to keep exploring.</p>
       <p>Walk up to an animal and wait for the “Boop me!” cloud. Tap it to play or press Enter while the cloud is focused.</p>
       <p>Use the speaker to turn the river and rustling leaves on or off. You can still play animal calls separately.</p>
-      <p>In African Savanna, walk past Doti to take the Waterhole Trail. Choose the baobab path or follow the shore to the deck. On Tropical River, keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
+      <p>At the Savanna fork, head left to the Grasslands, up to Baobab Bend or right to the deck. Walk past Doti to rejoin the Waterhole Trail. On Tropical River, keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
       <p>Open the map at bottom right to switch habitats or visit an animal. Each habitat remembers your spot. On the river trail, choose Home or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
@@ -120,12 +125,22 @@
           <summary>Life in the wild</summary>
           <div id="wild"></div>
           <figure id="range-map">
-            <svg role="img" aria-labelledby="map-title">
+            <div class="range-tools">
+              <strong id="range-place"></strong>
+              <button type="button" id="range-zoom" aria-controls="range-picture">Zoom in</button>
+            </div>
+            <svg id="range-picture" role="img" aria-labelledby="map-title">
               <title id="map-title"></title>
               <g transform="scale(1 -1)">
                 <clipPath id="coast"><use href="/land.svg#land"/></clipPath>
                 <use href="/land.svg#land" fill="#fbf4cf" stroke="#6baca1" stroke-width=".35"/>
                 <path id="region" clip-path="url(#coast)" fill="#ff9743" stroke="#9a451b" stroke-width=".65"/>
+              </g>
+              <g id="continents" aria-hidden="true">
+                <text x="-111" y="-51">North</text><text x="-111" y="-40">America</text>
+                <text x="-75" y="27">South</text><text x="-75" y="38">America</text>
+                <text x="6" y="-54">Europe</text><text x="96" y="-43">Asia</text>
+                <text x="5" y="-11">Africa</text><text x="136" y="31">Australia</text>
               </g>
             </svg>
             <figcaption>Approximate native range</figcaption>
