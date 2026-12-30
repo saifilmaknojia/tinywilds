@@ -520,3 +520,22 @@ body:not(.bridges) #wildlife { display: none; }
   #park.waterhole { width: calc(144dvh - 183px); }
   #park.waterhole button { white-space: nowrap; }
 }
+
+/* Keep the map and navigation side by side on very short screens. */
+@media (max-height: 365px) and (min-width: 560px) {
+  #guide[open]:has(.waterhole) {
+    display: grid; width: min(96vw, 680px); padding: 6px 10px;
+    grid-template-columns: 215px 1fr; column-gap: 8px; align-items: center;
+  }
+  #guide:has(.waterhole) .map-window { grid-column: 2; grid-row: 1 / 5; }
+  #guide:has(.waterhole) .guide-heading { flex-wrap: wrap; gap: 4px; }
+  #guide:has(.waterhole) .guide-heading span { order: 1; width: 100%; }
+  #guide:has(.waterhole) #travel { font-size: 16px; }
+  #park.waterhole { width: min(100%, 144dvh - 24px); }
+  #park.waterhole button { font-size: 13px; white-space: nowrap; }
+}
+@media (max-height: 365px) and (max-width: 559px) {
+  #guide:has(.waterhole) .guide-heading {
+    position: sticky; top: 0; z-index: 2; background: var(--cream);
+  }
+}

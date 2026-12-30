@@ -202,16 +202,19 @@ test('Waterhole Trail and Twin Bridges remember independent walking positions', 
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('landscape phones show the southern shore marker when the map opens', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await travel(page, true)
-  await page.locator('#cross').tap()
-  await page.locator('#zoo-map').tap()
-  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
-  await page.locator('#spot-0').tap()
-  await page.locator('#zoo-map').tap()
-  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
-})
+for (const [width, height] of [[640, 250], [844, 390]]) {
+  test(`landscape phones show the marker and close button at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await travel(page, true)
+    await page.locator('#cross').tap()
+    await page.locator('#zoo-map').tap()
+    await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
+    await page.locator('#spot-0').tap()
+    await page.locator('#zoo-map').tap()
+    await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
+  })
+}
