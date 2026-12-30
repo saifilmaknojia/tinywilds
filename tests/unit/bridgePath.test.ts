@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bridgePosition, distance, route, start, steer } from '../../src/bridgePath'
+import { bridgePosition, distance, route, start, steer, waterhole, overlooks } from '../../src/bridgePath'
 
 test('take the near bank to each bridge and ignore the water and treehouse', () => {
   const lower = route(start, { x: 545, y: 868 })
@@ -34,4 +34,14 @@ test('the guide follows both bridges and the return path through the fork', () =
   expect(bridgePosition({ x: 536, y: 872 })).toEqual({ x: 76, y: 70 })
   expect(bridgePosition({ x: 531, y: 185 })).toEqual({ x: 76, y: 18 })
   expect(bridgePosition({ x: 266.5, y: 851.5 })).toEqual({ x: 59, y: 65.5 })
+})
+
+test('the two shores connect at the rocks, with a separate spur to the deck', () => {
+  const west = { x: 148, y: 727 }
+  const [deck, tree, rock] = overlooks
+  expect(waterhole.route(west, tree)).toContainEqual({ x: 248, y: 532 })
+  expect(waterhole.route(tree, rock)).toContainEqual({ x: 685, y: 217 })
+  expect(waterhole.route(rock, deck)).toContainEqual({ x: 1346, y: 470 })
+  expect(waterhole.route(deck, west)).toContainEqual({ x: 772, y: 760 })
+  expect(waterhole.route(deck, { x: 750, y: 430 })).toEqual([])
 })

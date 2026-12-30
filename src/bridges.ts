@@ -1,11 +1,15 @@
 import Phaser from 'phaser'
-import { bridgePosition, distance, route, start, steer, type Point } from './bridgePath'
+import { bridgePosition, waterhole, overlooks, distance, route, start, steer, type Point } from './bridgePath'
 import { BridgeWildlife } from './bridgeWildlife'
 import type { Encounter } from './encounter'
 
 export class Bridges {
   readonly wildlife: BridgeWildlife
   private layer: Phaser.GameObjects.Container
+  private riverLayer: Phaser.GameObjects.Container
+  private rails: Phaser.GameObjects.Container
+  private plains?: Phaser.GameObjects.Image
+  private savanna = false
   private explorer: Phaser.GameObjects.Sprite
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
@@ -19,8 +23,8 @@ export class Bridges {
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
   constructor(private scene: Phaser.Scene, encounter: Encounter, private leave: (walked: boolean) => void) {
-    document.getElementById('lower')!.onclick = () => this.go({ x: 536, y: 872 }, 'Lower bridge')
-    document.getElementById('upper')!.onclick = () => this.go({ x: 531, y: 185 }, 'Upper bridge')
+    document.getElementById('lower')!.onclick = () => this.savanna ? this.go(overlooks[0], overlooks[0].name) : this.go({ x: 536, y: 872 }, 'Lower bridge')
+    document.getElementById('upper')!.onclick = () => this.savanna ? this.go(overlooks[1], overlooks[1].name) : this.go({ x: 531, y: 185 }, 'Upper bridge')
     const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
     // Extend the canopy so the header never covers the upstream path.
     scene.textures.get('bridges').add('canopy', 0, 0, 0, 1254, 86)
@@ -41,20 +45,36 @@ export class Bridges {
     // Paint the near posts and rope in front of the walker's shoes.
     const upper = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(371, 201, 339, 55)
     const lower = scene.add.image(0, 0, 'bridges').setOrigin(0).setCrop(348, 892, 393, 69)
-    this.layer = scene.add.container(0, 0, [background, canopy, this.water]).setDepth(1)
-      .setVisible(false)
+    this.riverLayer = scene.add.container(0, 0, [background, canopy])
     // The animals perch on the far rail. The explorer passes between the rails.
-    this.wildlife = new BridgeWildlife(scene, this.layer, encounter, point => this.go(point))
-    this.layer.add([this.shadow, this.explorer, upper, lower])
+    this.wildlife = new BridgeWildlife(scene, this.riverLayer, encounter, point => this.go(point))
+    this.rails = scene.add.container(0, 0, [upper, lower])
+    this.layer = scene.add.container(0, 0, [this.riverLayer, this.water, this.shadow, this.explorer, this.rails])
+      .setDepth(1).setVisible(false)
   }
 
-  get mapPosition() { return bridgePosition(this.explorer) }
+  get mapPosition() {
+    return this.savanna ? { x: this.explorer.x / 15.36, y: this.explorer.y / 10.24 } : bridgePosition(this.explorer)
+  }
 
   get active() { return this.layer.visible }
 
   get position() { return { x: this.explorer.x, y: this.explorer.y } }
 
-  open(position = start) {
+  open(position?: Point, savanna = false) {
+    this.savanna = savanna
+    if (savanna && !this.plains) {
+      this.plains = this.scene.add.image(0, 0, 'waterhole').setOrigin(0)
+      this.layer.addAt(this.plains, 0)
+    }
+    this.plains?.setVisible(savanna)
+    this.riverLayer.setVisible(!savanna)
+    this.rails.setVisible(!savanna)
+    position ??= savanna ? { x: 148, y: 727 } : start
+    document.getElementById('crossings')!.ariaLabel = savanna ? 'Waterhole destinations' : 'Bridge destinations'
+    document.getElementById('lower')!.textContent = savanna ? overlooks[0].name : 'Lower bridge'
+    document.getElementById('upper')!.textContent = savanna ? overlooks[1].name : 'Upper bridge'
+    document.getElementById('back')!.lastChild!.textContent = savanna ? ' Savanna' : ' Tropical River'
     this.status.textContent = this.destination = ''
     this.closeUp = 0
     this.layer.visible = true
@@ -78,7 +98,7 @@ export class Bridges {
   pause() { this.explorer.stop() }
 
   go(point: Point, label = '') {
-    const path = route(this.explorer, point)
+    const path = (this.savanna ? waterhole.route : route)(this.explorer, point)
     if (!path.length) return
     this.wildlife.cancelVisit()
     this.target = path
@@ -94,7 +114,7 @@ export class Bridges {
       this.wildlife.cancelVisit()
       if (this.status.textContent) this.status.textContent = this.destination = ''
       this.target = []
-      const next = steer(player, dx, dy, stride)
+      const next = (this.savanna ? waterhole.steer : steer)(player, dx, dy, stride)
       player.setPosition(next.x, next.y)
     } else if (this.target.length) {
       const next = this.target[0]
@@ -127,7 +147,9 @@ export class Bridges {
     const focus = this.wildlife.focus
     const amount = this.reduced.matches ? 1 : 1 - Math.exp(-delta / 260)
     this.closeUp += ((focus && !this.reduced.matches ? 1 : 0) - this.closeUp) * amount
-    const baseZoom = Math.max(width / 1254, height / 1254, Math.min(width / 565, height / 625))
+    const worldWidth = this.savanna ? 1536 : 1254
+    const worldHeight = this.savanna ? 1024 : 1254
+    const baseZoom = Math.max(width / worldWidth, height / worldHeight, Math.min(width / 565, height / 625))
     const zoom = baseZoom + this.closeUp * Math.max(0, Math.min(baseZoom * 0.6, height / 355 - baseZoom, width / 285 - baseZoom))
     const scale = Math.min(width, height) <= 640 ? 0.31 : 0.36
     this.shadow.setPosition(player.x, player.y).setScale(scale / 0.36)
@@ -139,12 +161,14 @@ export class Bridges {
     this.center.y += (aimY - this.center.y) * follow
     const w = width / zoom / 2, h = height / zoom / 2
     const center = {
-      x: Phaser.Math.Clamp(this.center.x, w, 1254 - w),
-      y: Phaser.Math.Clamp(this.center.y, h - 118, 1254 - h),
+      x: Phaser.Math.Clamp(this.center.x, w, worldWidth - w),
+      y: Phaser.Math.Clamp(this.center.y, this.savanna ? h : h - 118, worldHeight - h),
     }
     this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
-    this.wildlife.update(player, center, width, height, zoom, delta, this.reduced.matches)
-    this.wildlife.faceResident(player, delta, this.reduced.matches, moving)
+    if (!this.savanna) {
+      this.wildlife.update(player, center, width, height, zoom, delta, this.reduced.matches)
+      this.wildlife.faceResident(player, delta, this.reduced.matches, moving)
+    }
     player.setScale(scale * (player.texture.key === 'vertical' ? 1.06 : 1))
     this.animateWater(delta)
   }
@@ -153,6 +177,13 @@ export class Bridges {
     const g = this.water.clear()
     if (this.reduced.matches) return
     this.elapsed += Math.min(delta, 80) / 1000
+    if (this.savanna) {
+      for (const [x, y] of [[475, 470], [645, 344], [840, 540], [1020, 395], [688, 574], [1160, 444]]) {
+        const wave = (this.elapsed * 0.45 + x / 73) % 1
+        g.lineStyle(2, 0xfffbe0, 0.7 * Math.sin(Math.PI * wave)).strokeEllipse(x, y, 12 + 58 * wave, 4 + 18 * wave)
+      }
+      return
+    }
     for (let i = 0; i < 24; i++) {
       const phase = (i * 0.618 + this.elapsed * 1.35) % 1
       const x = 425 + i * 3 - phase * 30

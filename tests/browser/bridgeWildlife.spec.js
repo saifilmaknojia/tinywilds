@@ -82,10 +82,11 @@ test('portrait crossings keep the explorer in front and both perches clear of he
       return Math.abs(box.x + box.width / 2 - 195)
     }).toBeLessThan(1)
     const { inFront, clearance } = await page.evaluate(() => {
-      const { layer, explorer, wildlife } = window.river.bridges
+      const { layer, riverLayer, explorer, wildlife } = window.river.bridges
       const animal = wildlife.sprites.find(sprite => sprite.x === explorer.x)
       return {
-        inFront: layer.getIndex(explorer) > layer.getIndex(animal),
+        inFront: riverLayer.getIndex(animal) >= 0 && layer.getIndex(riverLayer) >= 0 &&
+          layer.getIndex(explorer) > layer.getIndex(riverLayer),
         clearance: explorer.getBounds().top - animal.getBounds().bottom,
       }
     })

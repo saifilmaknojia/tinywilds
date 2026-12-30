@@ -1,3 +1,4 @@
+import { overlooks } from './bridgePath'
 import { savannaTrail } from './savanna'
 import { trailHeight } from './trail'
 import type { Point } from './bridgePath'
@@ -42,13 +43,23 @@ export function addPin(animal: Animal, visit: () => void, savanna = false) {
 }
 
 export function openGuide(riverX: number, bridge?: Point, savanna = false) {
+  const loop = savanna && !!bridge
   board.classList.toggle('plains', savanna)
+  board.classList.toggle('waterhole', loop)
+  const link = document.getElementById('loop-link')!
+  link.hidden = !savanna
+  link.textContent = loop ? 'Back to Savanna' : 'Waterhole Trail'
+  if (loop) overlooks.forEach(({ x, y, name }, i) => {
+    const pin = document.getElementById('spot-' + i)!
+    pin.textContent = name
+    place(pin, x / 15.36, y / 10.24 - 8)
+  })
   board.querySelectorAll('button').forEach(button => {
-    button.hidden = button.dataset.habitat !== (savanna ? 'savanna' : 'river')
+    button.hidden = button.dataset.habitat !== (loop ? 'waterhole' : savanna ? 'savanna' : 'river')
   })
   const here = document.getElementById('here')!
   let x, y
-  if (savanna) {
+  if (savanna && !loop) {
     x = riverX / 1672 * 100
     y = (trailHeight(riverX, savannaTrail) - 52.5) / 836 * 100
   } else if (bridge) {
@@ -63,8 +74,9 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false) {
     y = y1 + (y2 - y1) * t
   }
   place(here, x, y)
-  document.getElementById('area')!.textContent = savanna ? 'African Savanna' : bridge ? 'Twin Bridges' : 'Tropical River'
+  document.getElementById('area')!.textContent = loop ? 'Waterhole Trail' : savanna ? 'African Savanna' : bridge ? 'Twin Bridges' : 'Tropical River'
   guide.showModal()
   const view = board.parentElement!
   view.scrollLeft = board.clientWidth * x / 100 - view.clientWidth / 2
+  if (loop) here.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }

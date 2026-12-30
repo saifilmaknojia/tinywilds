@@ -58,7 +58,7 @@
       <p>Hold left or right, use A or D, or drag the joystick to walk. Release to stop. Tap the path to walk there. Tap any animal to walk over and see a surprise. Tap again for another trick. Choose Play &amp; Learn for quick discoveries, Animal Facts for a profile and quiz, or Done to keep exploring.</p>
       <p>Walk up to an animal and wait for the “Boop me!” cloud. Tap it to play or press Enter while the cloud is focused.</p>
       <p>Use the speaker to turn the river and rustling leaves on or off. You can still play animal calls separately.</p>
-      <p>Keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
+      <p>In African Savanna, walk past Doti to take the Waterhole Trail. Choose the baobab path or follow the shore to the deck. On Tropical River, keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
       <p>Open the map at bottom right to switch habitats or visit an animal. Each habitat remembers your spot. On the river trail, choose Home or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
@@ -70,14 +70,18 @@
       </div>
       <button id="travel">Visit African Savanna</button>
       <div role="status" id="travel-status"></div>
+      <button id="loop-link" hidden></button>
       <div class="map-window">
         <div id="park">
           <span class="river-label">Tropical River</span>
           <span class="loop-label">Twin Bridges</span>
+          <button id="spot-0" data-habitat="waterhole" hidden></button>
+          <button id="spot-1" data-habitat="waterhole" hidden></button>
+          <button id="spot-2" data-habitat="waterhole" hidden></button>
           <span id="here" aria-hidden="true"></span>
         </div>
       </div>
-      <p><span>Swipe to explore. </span>Choose an animal to walk over.</p>
+      <p><span>Swipe to explore. </span>Choose a stop to walk there.</p>
     </dialog>
     <dialog id="profile" aria-labelledby="animal-name">
       <div class="identity">

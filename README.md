@@ -70,6 +70,14 @@ the joystick, or tap a visible path to take the shorter route.
 Walk off the left edge to return beside Sky. **Tropical River** and Escape
 return you to your previous spot. The direct link `/#bridges` opens the loop.
 
+### Waterhole Trail
+
+In African Savanna, keep walking right past Doti or choose **Waterhole Trail**. At the fork, walk up toward **Baobab Bend** or right along the shore. Step up onto the wooden deck at **Watering Hole**. Both sides of the lake lead to **Lion’s Rock**.
+
+![The explorer on the Watering Hole viewing deck](docs/waterhole.jpg)
+
+Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt a walk. Walk off the west edge to return near Doti, or choose **Savanna** or Escape to return to your previous trail position. Switching habitats from the loop saves your spot, even when you also have a saved position on Twin Bridges.
+
 ### Zoo map and activities
 
 Open **Zoo map** at bottom right and choose **Visit African Savanna**. Walk past the waterhole to meet Zuri the giraffe, Tembo the elephant and Doti the zebra. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.

@@ -1,3 +1,4 @@
+import { overlooks } from './bridgePath'
 import { savannaAnimals, savannaTrail, SavannaIdle } from './savanna'
 import { Activity } from './activity'
 import { ExplorerReaction } from './explorerReaction'
@@ -68,7 +69,8 @@ class River extends Phaser.Scene {
   private landscape!: Phaser.GameObjects.Image
   private shadows: Phaser.GameObjects.Ellipse[] = []
   private saved = { x: savannaTrail[0][0], selected: 0 }
-  private bridgeReturn?: { x: number, y: number }
+  private loopReturn: Partial<Record<'river' | 'savanna', { x: number, y: number }>> = {}
+  private get habitat() { return this.savanna ? 'savanna' : 'river' }
 
   private life!: RiverLife
   private idles: (Idle | SavannaIdle)[] = []
@@ -187,7 +189,7 @@ class River extends Phaser.Scene {
     observer.observe(document.getElementById('scene')!)
     this.events.once('shutdown', () => observer.disconnect())
     this.bridges = new Bridges(this, this.encounter, walked => {
-      const [x, y] = trail[trail.length - 1]
+      const [x, y] = this.path[this.path.length - 1]
       this.explorer.stop().setTexture('explorer', 0)
       if (walked) this.explorer.setFlipX(true).setPosition(x, y)
       this.destination = this.explorer.x
@@ -232,7 +234,7 @@ class River extends Phaser.Scene {
     travel.onclick = () => {
       if (requested) return
       const missing = (key: string) => !this.textures.exists(key)
-      if (!missing('savanna') && !missing('plains')) return arrive()
+      if (!missing('savanna') && !missing('plains') && !missing('waterhole')) return arrive()
       requested = true
       travel.setAttribute('aria-disabled', 'true')
       status.textContent = 'Opening the savanna…'
@@ -245,12 +247,13 @@ class River extends Phaser.Scene {
       const download = { responseType: 'blob', timeout: 20_000 } as const
       if (missing('savanna')) this.load.image('savanna', '/savanna.webp', download)
       if (missing('plains')) this.load.spritesheet('plains', '/plains.webp', { frameWidth: 240, frameHeight: 240 }, download)
+      if (missing('waterhole')) this.load.image('waterhole', '/waterhole.webp', download)
       this.load.maxRetries = retries
       this.load.once('complete', () => {
         loading = false
         if (!requested || !guide.open) return
         resetTravel()
-        if (missing('savanna') || missing('plains')) {
+        if (missing('savanna') || missing('plains') || missing('waterhole')) {
           status.textContent = 'Could not load the savanna. Tap again to retry.'
           return
         }
@@ -258,6 +261,17 @@ class River extends Phaser.Scene {
       })
       this.load.start()
     }
+    document.getElementById('loop-link')!.onclick = () => {
+      guide.close()
+      if (this.bridges.active) this.bridges.close()
+      else this.openBridges()
+    }
+    overlooks.forEach((stop, i) => {
+      document.getElementById('spot-' + i)!.onclick = () => {
+        guide.close()
+        this.bridges.go(stop, stop.name)
+      }
+    })
     savannaAnimals.forEach((animal, i) => addPin(animal, () => this.markers[i].click(), true))
     riverAnimals.forEach((animal, i) => addPin(animal, () => {
       if (this.bridges.active) this.bridges.close()
@@ -271,7 +285,7 @@ class River extends Phaser.Scene {
 
   private switchHabitat() {
     if (this.bridges.active) {
-      this.bridgeReturn = this.bridges.position
+      this.loopReturn[this.habitat] = this.bridges.position
       this.bridges.close()
     }
     this.cancelVisit()
@@ -285,6 +299,7 @@ class River extends Phaser.Scene {
     this.savanna = !this.savanna
     document.body.classList.toggle('savanna', this.savanna)
     document.title = 'Tiny Wilds · ' + this.stops[0].name
+    document.getElementById('cross')!.firstChild!.textContent = this.savanna ? 'Waterhole Trail ' : 'Twin Bridges '
     setRiverSound(!this.savanna)
     document.getElementById('home')!.ariaLabel = 'Return to ' + this.stops[0].name + ' entrance'
     const background = this.savanna ? 'savanna' : 'river'
@@ -312,9 +327,10 @@ class River extends Phaser.Scene {
     this.destination = x
     this.explorer.stop().setTexture('explorer', 0).setPosition(x, trailHeight(x, this.path))
     this.visit(selected, false)
-    if (!this.savanna && this.bridgeReturn) {
-      this.bridges.open(this.bridgeReturn)
-      this.bridgeReturn = undefined
+    const restore = this.loopReturn[this.habitat]
+    if (restore) {
+      this.bridges.open(restore, this.savanna)
+      delete this.loopReturn[this.habitat]
     }
   }
 
@@ -326,7 +342,7 @@ class River extends Phaser.Scene {
     this.reaction.clear()
     this.encounter.reset()
     this.explorer.stop()
-    this.bridges.open()
+    this.bridges.open(undefined, this.savanna)
   }
 
   private step(delta: number) {
@@ -365,7 +381,7 @@ class River extends Phaser.Scene {
     const right = this.keys.RIGHT.isDown || this.keys.D.isDown || this.stick.alongTrail > 0
     const player = this.explorer
     // A short pause at the boundary lets a visitor stop at the end of the river trail.
-    const leaving = !this.savanna && player.x === trail[trail.length - 1][0] && right && !left
+    const leaving = player.x === this.path[this.path.length - 1][0] && right && !left
     this.exitHold = leaving && !help.open ? this.exitHold + delta : 0
     if (this.exitHold >= 500) return this.openBridges()
     const step = walkStep(player.x, this.destination, delta,
