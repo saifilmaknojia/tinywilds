@@ -4,7 +4,7 @@ import type { Encounter } from './encounter'
 import { walkStep } from './trail'
 
 const deck = 574
-const path = [[175, deck], [2047, deck]]
+const path = [[210, deck], [2047, deck]]
 export const coast = ([
   { id: 'penguin', name: 'Pogo', species: 'Emperor Penguin', prompt: 'Waddle with me!', sheet: 'ice', frame: 0, x: 232, y: 387, size: 124 },
   { id: 'orca', name: 'Echo', species: 'Orca', prompt: 'Click click!', sheet: 'ocean', frame: 0, x: 478, y: 463, size: 214 },
@@ -19,20 +19,27 @@ export const coast = ([
 export class PolarCoast {
   private layer: Phaser.GameObjects.Container
   private player: Phaser.GameObjects.Sprite
+  private foreground: Phaser.GameObjects.Image
+  private menu = document.getElementById('actions')!
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
   private time = 0
-  private target = 190
+  private target = 225
   readonly wildlife: BridgeWildlife
 
   constructor(private scene: Phaser.Scene, encounter: Encounter) {
     const shore = scene.add.image(0, 0, 'polar').setOrigin(0)
+    // Continue the boardwalk to either side on ultrawide windows. Keep the
+    // residents inside the original panorama and preserve their proportions.
+    const wings = [-2172, 2172].map(x => scene.add.image(x, 0, 'polar').setOrigin(0).setFlipX(true))
+    scene.textures.get('polar').add('snow', 0, 0, 646, 2172, 78)
+    this.foreground = scene.add.image(0, 646, 'polar', 'snow').setOrigin(0)
     // Reuse the small distant floe as a landing spot for Flurry.
     scene.textures.get('polar').add('floe', 0, 377, 307, 149, 43)
     const floe = scene.add.image(738, 456, 'polar', 'floe')
     const windows = [985, 1750].map(x =>
       scene.add.circle(x, 408, 73, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
-    this.layer = scene.add.container(0, 0, [shore, floe, ...windows]).setDepth(2)
+    this.layer = scene.add.container(0, 0, [shore, ...wings, this.foreground, floe, ...windows]).setDepth(2)
     this.wildlife = new BridgeWildlife(scene, this.layer, encounter, p => this.go(p.x), coast)
     this.water = scene.add.graphics()
     this.player = scene.add.sprite(this.target, deck, 'explorer').setOrigin(0.5, 0.97)
@@ -67,9 +74,13 @@ export class PolarCoast {
     this.target = step.destination
     this.shadow.x = step.x
     const { width, height } = this.scene.scale
-    const zoom = Math.max(Math.min(0.76, height / 395), width / 2172, height / 724, Math.min(width / 920, height / 510))
-    const center = { x: Phaser.Math.Clamp(this.x, width / (2 * zoom), 2172 - width / (2 * zoom)),
-      y: Math.min(724 - height / (2 * zoom), 435) }
+    const zoom = Math.max(height / 724, Math.min(height / 465, Math.max(0.76, width / 920)))
+    const half = Math.min(1086, width / (2 * zoom))
+    const clearance = this.menu.hidden ? 0 : height - this.menu.getBoundingClientRect().top + 10
+    const bottom = Math.max(Math.min(724, (height < 360 ? 396 : 435) + height / (2 * zoom)),
+      deck + clearance / zoom)
+    this.foreground.scaleY = Math.max(1, (bottom - 646) / 78)
+    const center = { x: Phaser.Math.Clamp(this.x, half, 2172 - half), y: bottom - height / (2 * zoom) }
     this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
     this.wildlife.update(this.player, center, width, height, zoom, delta, reduced)
     this.wildlife.faceResident(this.player, delta, reduced, moving)

@@ -4,7 +4,7 @@ test.use({ hasTouch: true, viewport: { width: 390, height: 720 }, reducedMotion:
 
 async function travel(page, label) {
   await page.locator('#zoo-map').tap()
-  await page.getByRole('button', { name: label, exact: true }).tap()
+  await page.getByRole('button', { name: label }).tap()
   await expect(page.locator('#guide')).toBeHidden()
 }
 
@@ -76,3 +76,33 @@ test('coast artwork loads on demand and retries a failed sheet', async ({ page }
   await expect(page).toHaveTitle(/Polar Coast/)
   expect(requests).toBe(2)
 })
+
+test('compact landscape keeps the map and prompt clear of nearby animals', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 250 })
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  const prompt = page.locator('#boop')
+  await expect(prompt).toHaveAccessibleName(/Pogo/)
+  const bubble = await prompt.boundingBox()
+  const whale = await page.getByRole('button', { name: /Meet Echo/ }).boundingBox()
+  expect(bubble.x + bubble.width).toBeLessThan(whale.x)
+  await page.locator('#zoo-map').tap()
+  await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
+})
+
+for (const [width, height] of [[320, 568], [2560, 300]]) {
+  test(`coastal activities keep the explorer above controls at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await travel(page, 'Visit Polar Coast')
+    await page.getByRole('button', { name: /Meet Pogo/ }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => {
+      const { cameras, polar } = window.river
+      const camera = cameras.main
+      const feet = (polar.player.y - camera.worldView.top) * camera.zoom
+      return feet > 0 && feet < document.querySelector('#actions').getBoundingClientRect().top
+    })).toBe(true)
+  })
+}

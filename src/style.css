@@ -481,7 +481,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   width: 100%; height: 44px; margin-bottom: 8px;
   color: #173d2e; background: var(--gold); font-size: 19px; gap: 10px;
 }
-#destinations button::after { content: '➜'; }
+#destinations button::after { content: '➜' / ''; }
 #destinations button:hover { scale: 1; background: #ffdc78; }
 #travel-status:not(:empty) { margin: 10px; }
 #park.plains { background-image: url('/savanna.webp'); }
@@ -531,7 +531,6 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #guide:has(.waterhole) .map-window { grid-column: 2; grid-row: 1 / 5; }
   #guide:has(.waterhole) .guide-heading { flex-wrap: wrap; gap: 4px; }
   #guide:has(.waterhole) .guide-heading span { order: 1; width: 100%; }
-
   #park.waterhole { width: min(100%, 144dvh - 24px); }
   #park.waterhole button { font-size: 13px; white-space: nowrap; }
 }
@@ -600,4 +599,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #guide:has(.coast) .guide-heading span { order: 1; width: 100%; }
   #park.coast { min-width: 0; aspect-ratio: 2; }
   #park.coast button { min-width: 40px; --face-size: 23px; font-size: 12px; }
+}
+
+@media (max-height: 480px) {
+  .polar header h1 { opacity: 0; }
+  .polar #boop { font-size: 16px; width: 100px; height: 36px; }
+  .polar #boop::before { width: 32px; height: 30px; top: -5px; }
 }
