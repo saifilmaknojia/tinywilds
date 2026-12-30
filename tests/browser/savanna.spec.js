@@ -186,7 +186,7 @@ test('Waterhole Trail and Twin Bridges remember independent walking positions', 
   await travel(page, true)
   await map.tap()
   await page.locator('#loop-link').tap()
-  await expect(page.locator('#wildlife')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Meet Mango the Toucan' })).toBeHidden()
   for (const [name, x, y] of [['Baobab Bend', 351, 264], ['Lion’s Rock', 1220, 253], ['Watering Hole', 772, 678]]) {
     await map.tap()
     await expect(page.locator('#area')).toHaveText('Waterhole Trail')
@@ -218,3 +218,52 @@ for (const [width, height] of [[640, 250], [844, 390]]) {
     await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
   })
 }
+
+test('all six Waterhole residents offer discoveries, profiles and quizzes on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await travel(page, true)
+  await page.locator('#cross').tap()
+  for (const [name, species, answer] of [
+    ['Rafi', 'Lion', 'A pride'], ['Bibi', 'Common hippopotamus', 'To breathe air'],
+    ['Kito', 'White rhinoceros', 'Grass'], ['Tamu', 'Common warthog', 'I kneel'],
+    ['Zola', 'Secretarybird', 'Walking'], ['Lumi', 'Bat-eared fox', 'Termites'],
+  ]) {
+    await page.locator('#zoo-map').tap()
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toHaveAccessibleName(name + ' activities')
+    await expect(page.getByRole('button', { name: new RegExp('Meet ' + name) })).toBeInViewport()
+    await page.locator('#discover').tap()
+    await expect(page.locator('#friend')).toHaveText(name)
+    await page.locator('#read').tap()
+    await expect(page.locator('#common')).toHaveText(species)
+    await page.getByRole('button', { name: answer, exact: true }).tap()
+    await expect(page.locator('#feedback')).toContainText('You got it!')
+    await page.locator('summary').tap()
+    await expect(page.locator('#region')).toHaveAttribute('d', /^M/)
+    await page.getByLabel('Close profile').tap()
+  }
+  await travel(page, false)
+  await page.locator('#cross').tap()
+  await expect(page.locator('#wildlife button:visible')).not.toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Meet Lumi/ })).toBeHidden()
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('a Waterhole animal can be tapped again for a new reaction and left on foot', async ({ page }) => {
+  await page.goto('/')
+  await travel(page, true)
+  await page.locator('#cross').tap()
+  const marker = page.getByRole('button', { name: /Meet Tamu/ })
+  await marker.tap()
+  await expect(page.locator('#actions')).toHaveAccessibleName('Tamu activities', { timeout: 15000 })
+  const action = () => page.evaluate(() => window.river.bridges.wildlife.action)
+  const first = await action()
+  await marker.tap()
+  expect(await action()).not.toBe(first)
+  await page.keyboard.down('ArrowDown')
+  await expect.poll(action).toBeUndefined()
+  await page.keyboard.up('ArrowDown')
+  expect(await page.pageErrors()).toEqual([])
+})

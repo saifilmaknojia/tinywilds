@@ -494,14 +494,14 @@ body:not(.bridges) #wildlife { display: none; }
   .savanna header h1 { opacity: 0; }
 }
 
-.savanna.bridges #wildlife, #loop-link[hidden] { display: none; }
+#loop-link[hidden] { display: none; }
 #loop-link {
   width: 100%; height: 42px; margin-bottom: 8px; background: #17634d;
   color: var(--cream); font-size: 18px;
 }
-#park.waterhole { background-image: url('/waterhole.webp'); aspect-ratio: 3 / 2; }
+#park.waterhole { background-image: url('/waterhole.webp'); background-position: center bottom; aspect-ratio: 3 / 2; }
 #park.waterhole button { padding: 8px 12px; min-height: 40px; border-radius: 20px; }
-#park.waterhole button::before { display: none; }
+#park.waterhole button:not(.resident)::before { display: none; }
 
 /* Fit the whole shore below the controls on short landscape phones. */
 @media (orientation: landscape) and (max-height: 620px) {
@@ -538,4 +538,16 @@ body:not(.bridges) #wildlife { display: none; }
   #guide:has(.waterhole) .guide-heading {
     position: sticky; top: 0; z-index: 2; background: var(--cream);
   }
+}
+
+#park.waterhole .resident {
+  --face-size: clamp(31px, 5dvh, 51px);
+  border-radius: 18px; padding: 2px 6px; font-size: 15px;
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #park.waterhole .resident {
+    --face-size: 28px; flex-direction: row; min-height: 38px;
+    font-size: 13px; padding: 1px 4px;
+  }
+  #park.waterhole button:not(.resident) { font-size: 12px; min-height: 32px; padding: 4px 5px; }
 }

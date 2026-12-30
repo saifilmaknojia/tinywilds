@@ -1,9 +1,11 @@
+import { waterholeProfiles } from './waterholeProfiles'
 import { prepareCall } from './calls'
 import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 
 // Regional sketches in longitude/latitude, clipped to land. SVG view boxes
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
+  ...waterholeProfiles,
   giraffe: {
     viewBox: '14 -19 46 42',
     region: 'M36 5 L39 6 42 5 43 2 41 -1 39 -1 36 1 Z',
@@ -272,6 +274,8 @@ const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
 export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'lion' || id === 'hippo' || id === 'rhino') return 'url(/giants.webp)'
+  if (id === 'warthog' || id === 'secretary' || id === 'fox') return 'url(/small.webp)'
   if (id === 'giraffe' || id === 'elephant' || id === 'zebra') return 'url(/plains.webp)'
   if (id === 'sloth' || id === 'monkey' || id === 'crocodile') return 'url(/neighbors.webp)'
   return id === 'toucan' || id === 'frog' ? 'url(/crossings.webp)' : 'url(/animals.webp)'
