@@ -51,7 +51,7 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false) {
   board.classList.toggle('waterhole', loop)
   const link = document.getElementById('loop-link')!
   link.hidden = !savanna
-  link.textContent = loop ? 'Back to Savanna' : 'Waterhole Trail'
+  link.textContent = loop ? 'Visit Grasslands' : 'Waterhole Trail'
   if (loop) overlooks.forEach(({ x, y, name }, i) => {
     const pin = document.getElementById('spot-' + i)!
     pin.textContent = name

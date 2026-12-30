@@ -72,17 +72,19 @@ return you to your previous spot. The direct link `/#bridges` opens the loop.
 
 ### Waterhole Trail
 
-In African Savanna, keep walking right past Doti or choose **Waterhole Trail**. At the fork, walk up toward **Baobab Bend** or right along the shore. Step up onto the wooden deck at **Watering Hole**. Both sides of the lake lead to **Lion’s Rock**.
+Your first trip to African Savanna starts at a fork on the Waterhole Trail. Head left to **Grasslands**, up to **Baobab Bend** or right along the shore to the **Deck**. The three sign buttons take you there too. Step up onto the wooden deck at **Watering Hole**. Both sides of the lake lead to **Lion’s Rock**.
+
+![Savanna fork with three route choices](docs/savanna-fork.jpg)
 
 Meet six residents on the loop. Follow the shore to Bibi the hippo, look for Zola the secretarybird in the grass, and head up to Rafi the lion and Kito the white rhino. On the western side, look for Lumi the bat-eared fox by the burrow and Tamu the warthog rooting near the bend. Select a portrait on the map to visit the animal or a place name to walk to the landmark.
 
 ![The explorer on the Watering Hole viewing deck](docs/waterhole.jpg)
 
-Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt a walk. Walk off the west edge to return near Doti, or choose **Savanna** or Escape to return to your previous trail position. Switching habitats from the loop saves your spot, even when you also have a saved position on Twin Bridges.
+Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt a walk. Walk off the west edge to return near Doti, or choose **Grasslands** or Escape to return to your previous trail position. Switching habitats from the loop saves your spot, even when you also have a saved position on Twin Bridges.
 
 ### Zoo map and activities
 
-Open **Zoo map** at bottom right and choose **Visit African Savanna**. Meet Zuri the giraffe in the acacia grove, Tembo the elephant by the muddy bank and Doti the zebra on open grass. Low rock and aloe borders separate the three stops. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
+Open **Zoo map** at bottom right and choose **Visit African Savanna**. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
 
 ![African Savanna trail and its three residents](docs/savanna.jpg)
 
@@ -153,7 +155,7 @@ animal sprite sheet. Record the URL, commit, browser and results in
 
 ### Wildlife range maps
 
-Open **Life in the wild** in a profile. Orange shows a broad native region.
+Open **Life in the wild** in a profile. The labeled world map shows the approximate native range in orange. Choose **Zoom in** for a closer look and **World map** to see the continents again.
 These hand-drawn sketches summarize the profile descriptions. The first three were reviewed
 on 2026-12-27. They omit local gaps, seasonal movement and individual waterways.
 They are unsuitable for identifying exact sightings or conservation boundaries.

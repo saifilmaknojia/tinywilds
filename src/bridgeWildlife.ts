@@ -36,19 +36,22 @@ export class BridgeWildlife {
     if (animals === residents) scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
     this.animals.forEach((animal, i) => {
       const { x, y, size, frame, id } = animal
-      if ('sheet' in animal) {
-        if (id !== 'hippo') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
-      } else {
+      const west = id === 'fox' || id === 'warthog'
+      if (west || !('sheet' in animal)) {
         const light = scene.textures.createCanvas(id + '-light', 160, 160)!
         const ctx = light.context
         const glow = ctx.createRadialGradient(80, 80, 0, 80, 80, 80)
-        glow.addColorStop(0, id === 'frog' ? '#173449' : '#ffdc68')
-        glow.addColorStop(0.46, id === 'frog' ? '#184459ed' : '#fff3a9bd')
+        glow.addColorStop(0, west ? '#fffce0' : id === 'frog' ? '#173449' : '#ffdc68')
+        glow.addColorStop(0.46, west ? '#fff5bce8' : id === 'frog' ? '#184459ed' : '#fff3a9bd')
         glow.addColorStop(1, id === 'frog' ? '#17698000' : '#ffdc6800')
         ctx.fillStyle = glow
         ctx.fillRect(0, 0, 160, 160)
         light.refresh()
         layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
+      }
+      if ('sheet' in animal) {
+        if (id !== 'hippo') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
+      } else {
         if (id === 'frog') layer.add(lilyPad(scene, x, y))
         else if (id === 'toucan') layer.add([
           scene.add.image(x, y, 'bridges', 'timber').setOrigin(0.5, 0).setDisplaySize(18, 55),
@@ -62,6 +65,7 @@ export class BridgeWildlife {
       const sheet = 'sheet' in animal ? animal.sheet : riverPerch ? 'crossings' : 'neighbors'
       const sprite = scene.add.image(x, y, sheet, frame)
         .setOrigin(0.5, 'sheet' in animal ? 0.97 : riverPerch ? 0.92 : 0.82).setDisplaySize(size, size)
+      if (id === 'secretary') sprite.setFlipX(true)
       layer.add(sprite)
       this.sprites.push(sprite)
       const marker = document.createElement('button')
@@ -149,7 +153,10 @@ export class BridgeWildlife {
       const greeting = i === near && this.greeting > 0
       const idle = !reduced && !greeting && !this.action && (this.idleTime + i * 1630) % (7400 + i * 370) < 720
       const wave = idle || (greeting && this.greeting % 450 > 120)
-      const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + Number(wave))
+      let pose = Number(wave)
+      if (animal.id === 'lion') pose = greeting ? 2 : Number(idle && (this.idleTime % 7400) < 240)
+      if (animal.id === 'hippo') pose = idle || greeting ? 2 : 0
+      const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + pose)
       if (i === near && this.action) {
         this.activity.update(delta, reduced, (action, t) => {
           if ('sheet' in animal) performAtWaterhole(this.effects, sprite, animal, action, t)

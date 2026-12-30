@@ -20,6 +20,7 @@ test('habitats load on demand and remember both trails and the bridge loop', asy
   await page.locator('#done').tap()
   expect(files).toHaveLength(0)
   await travel(page, true)
+  await page.locator('#grasslands').tap()
   expect(files.length).toBeGreaterThan(0)
   await expect(page.locator('#cross')).toHaveText('Waterhole Trail')
   await page.getByTitle('Doti the Zebra').tap()
@@ -50,6 +51,7 @@ test('all three map visits offer discoveries, native ranges, sources and a quiz'
   await page.setViewportSize({ width: 390, height: 720 })
   await page.goto('/')
   await travel(page, true)
+  await page.locator('#grasslands').tap()
   for (const [name, species, answer, range] of [
     ['Zuri', 'Reticulated giraffe', 'With my tongue', 'Kenya'],
     ['Tembo', 'African savanna elephant', 'My ears', 'Sahara'],
@@ -77,6 +79,7 @@ test('all three map visits offer discoveries, native ranges, sources and a quiz'
 test('the savanna walk greets each animal and continues onto the waterhole loop', async ({ page }) => {
   await page.goto('/')
   await travel(page, true)
+  await page.locator('#grasslands').tap()
   await page.evaluate(() => {
     window.greetings = []
     for (const sprite of window.river.residents) sprite.on('animationstart', a => window.greetings.push(a.key))
@@ -104,6 +107,7 @@ test('failed habitat downloads keep the river playable and allow retry', async (
   await page.unroute('**/plains.webp')
   await expect(page.locator('#travel')).toBeFocused()
   await page.keyboard.press('Enter')
+  await page.locator('#grasslands').click()
   await expect(page.getByTitle('Zuri the Giraffe')).toBeVisible()
 })
 
@@ -135,6 +139,7 @@ test('a short screen can close the map and resume a pending download', async ({ 
   await expect(page.locator('#guide')).toBeHidden()
   await expect(page).toHaveTitle(/African Savanna/)
   await expect(page.getByRole('heading', { level: 1, name: 'Tiny Wilds' })).toHaveCount(1)
+  await page.locator('#grasslands').tap()
   const zuri = page.getByTitle('Zuri the Giraffe')
   await zuri.tap()
   await expect(page.locator('#actions')).toBeVisible({ timeout: 12000 })
@@ -145,6 +150,7 @@ test('reduced motion shows the savanna discovery prompt without a greeting', asy
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await travel(page, true)
+  await page.locator('#grasslands').tap()
   await page.evaluate(() => {
     window.greetings = []
     window.river.residents[0].on('animationstart', a => window.greetings.push(a.key))
@@ -184,8 +190,7 @@ test('Waterhole Trail and Twin Bridges remember independent walking positions', 
   await page.locator('#upper').press('Enter')
   await expect.poll(position).toEqual({ x: 531, y: 185 })
   await travel(page, true)
-  await map.tap()
-  await page.locator('#loop-link').tap()
+  await expect(page.locator('#fork')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Meet Mango the Toucan' })).toBeHidden()
   for (const [name, x, y] of [['Baobab Bend', 351, 264], ['Lion’s Rock', 1220, 253], ['Watering Hole', 772, 678]]) {
     await map.tap()
@@ -208,7 +213,6 @@ for (const [width, height] of [[640, 250], [844, 390]]) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await travel(page, true)
-    await page.locator('#cross').tap()
     await page.locator('#zoo-map').tap()
     await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
@@ -224,7 +228,6 @@ test('all six Waterhole residents offer discoveries, profiles and quizzes on a p
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await travel(page, true)
-  await page.locator('#cross').tap()
   for (const [name, species, answer] of [
     ['Rafi', 'Lion', 'A pride'], ['Bibi', 'Common hippopotamus', 'To breathe air'],
     ['Kito', 'White rhinoceros', 'Grass'], ['Tamu', 'Common warthog', 'I kneel'],
@@ -254,7 +257,6 @@ test('all six Waterhole residents offer discoveries, profiles and quizzes on a p
 test('a Waterhole animal can be tapped again for a new reaction and left on foot', async ({ page }) => {
   await page.goto('/')
   await travel(page, true)
-  await page.locator('#cross').tap()
   const marker = page.getByRole('button', { name: /Meet Tamu/ })
   await marker.tap()
   await expect(page.locator('#actions')).toHaveAccessibleName('Tamu activities', { timeout: 15000 })
@@ -266,4 +268,24 @@ test('a Waterhole animal can be tapped again for a new reaction and left on foot
   await expect.poll(action).toBeUndefined()
   await page.keyboard.up('ArrowDown')
   expect(await page.pageErrors()).toEqual([])
+})
+
+test('Savanna starts at a three-way fork and the range map switches scale', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await travel(page, true)
+  await expect(page.locator('#fork button')).toHaveCount(3)
+  await page.locator('#deck').tap()
+  await expect.poll(() => page.evaluate(() => window.river.bridges.position)).toEqual({ x: 772, y: 678 })
+  await page.locator('#zoo-map').tap()
+  await page.getByRole('button', { name: /Walk to Rafi/ }).tap()
+  await page.locator('#about').tap()
+  await page.locator('summary').tap()
+  await expect(page.locator('#range-place')).toHaveText('Africa & India')
+  await expect(page.locator('#continents')).toBeVisible()
+  await page.getByRole('button', { name: 'Zoom in' }).tap()
+  await expect(page.locator('#continents')).toBeHidden()
+  await page.getByRole('button', { name: 'World map' }).tap()
+  await expect(page.locator('#continents')).toBeVisible()
 })

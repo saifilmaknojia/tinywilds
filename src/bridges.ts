@@ -1,6 +1,6 @@
 import { herd } from './waterhole'
 import Phaser from 'phaser'
-import { bridgePosition, waterhole, overlooks, distance, route, start, steer, type Point } from './bridgePath'
+import { bridgePosition, waterhole, overlooks, savannaFork, distance, route, start, steer, type Point } from './bridgePath'
 import { BridgeWildlife } from './bridgeWildlife'
 import type { Encounter } from './encounter'
 
@@ -19,6 +19,7 @@ export class Bridges {
   private target: Point[] = []
   private destination = ''
   private status = document.querySelector('#crossings [role=status]')!
+  private fork = document.getElementById('fork')!
   private facing = 'walk'
   private center = { ...start }
   private closeUp = 0
@@ -26,6 +27,9 @@ export class Bridges {
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
   constructor(private scene: Phaser.Scene, private encounter: Encounter, private leave: (walked: boolean) => void) {
+    document.getElementById('grasslands')!.onclick = () => this.close()
+    document.getElementById('baobab')!.onclick = () => this.go(overlooks[1], overlooks[1].name)
+    document.getElementById('deck')!.onclick = () => this.go(overlooks[0], overlooks[0].name)
     document.getElementById('lower')!.onclick = () => this.savanna ? this.go(overlooks[0], overlooks[0].name) : this.go({ x: 536, y: 872 }, 'Lower bridge')
     document.getElementById('upper')!.onclick = () => this.savanna ? this.go(overlooks[1], overlooks[1].name) : this.go({ x: 531, y: 185 }, 'Upper bridge')
     const background = scene.add.image(0, 0, 'bridges').setOrigin(0)
@@ -80,7 +84,7 @@ export class Bridges {
     document.getElementById('crossings')!.ariaLabel = savanna ? 'Waterhole destinations' : 'Bridge destinations'
     document.getElementById('lower')!.textContent = savanna ? overlooks[0].name : 'Lower bridge'
     document.getElementById('upper')!.textContent = savanna ? overlooks[1].name : 'Upper bridge'
-    document.getElementById('back')!.lastChild!.textContent = savanna ? ' Savanna' : ' Tropical River'
+    document.getElementById('back')!.lastChild!.textContent = savanna ? ' Grasslands' : ' Tropical River'
     this.status.textContent = this.destination = ''
     this.closeUp = 0
     this.layer.visible = true
@@ -92,7 +96,8 @@ export class Bridges {
   }
 
   close(walked = false) {
-    const restoreFocus = document.activeElement?.closest('#actions, #boop, #encounter, #wildlife, #crossings, #back')
+    const restoreFocus = document.activeElement?.closest('#actions, #boop, #encounter, #wildlife, #crossings, #fork, #back')
+    this.fork.hidden = true
     this.wildlife.hide()
     this.pause()
     this.layer.visible = false
@@ -141,6 +146,7 @@ export class Bridges {
       this.destination = ''
     }
     if (player.x <= 28) return this.close(true)
+    this.fork.hidden = !this.savanna || this.target.length > 0 || distance(player, savannaFork) > 55
     const moving = distance(player, { x, y }) > 0.05 && !this.reduced.matches
     if (moving) {
       this.facing = Math.abs(player.x - x) > Math.abs(player.y - y) ? 'walk' : player.y > y ? 'south' : 'north'

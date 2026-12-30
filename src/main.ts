@@ -1,5 +1,5 @@
 import { herd } from './waterhole'
-import { overlooks } from './bridgePath'
+import { overlooks, savannaFork } from './bridgePath'
 import { savannaAnimals, savannaTrail, SavannaIdle } from './savanna'
 import { Activity } from './activity'
 import { ExplorerReaction } from './explorerReaction'
@@ -70,7 +70,7 @@ class River extends Phaser.Scene {
   private landscape!: Phaser.GameObjects.Image
   private shadows: Phaser.GameObjects.Ellipse[] = []
   private saved = { x: savannaTrail[0][0], selected: 0 }
-  private loopReturn: Partial<Record<'river' | 'savanna', { x: number, y: number }>> = {}
+  private loopReturn: Partial<Record<'river' | 'savanna', { x: number, y: number }>> = { savanna: savannaFork }
   private get habitat() { return this.savanna ? 'savanna' : 'river' }
 
   private life!: RiverLife
