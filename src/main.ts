@@ -1,4 +1,5 @@
-import { coast, PolarCoast } from './polar'
+import { reef } from './reef'
+import { coast, CoastalTrail } from './coastalTrail'
 import { herd } from './waterhole'
 import { overlooks, savannaFork } from './bridgePath'
 import { savannaAnimals, savannaTrail, SavannaIdle } from './savanna'
@@ -64,7 +65,8 @@ const savannaStops = [
 ]
 
 class River extends Phaser.Scene {
-  private polar?: PolarCoast
+  private polar?: CoastalTrail
+  private trails: Partial<Record<'polar' | 'reef', CoastalTrail>> = {}
   private savanna = false
   private get animals() { return this.savanna ? savannaAnimals : riverAnimals }
   private get path() { return this.savanna ? savannaTrail : trail }
@@ -225,39 +227,37 @@ class River extends Phaser.Scene {
       this.stick.release()
       if (this.bridges.active) this.bridges.pause()
       else this.explorer.stop()
-      if (this.polar?.active) openGuide(this.polar.x, undefined, false, true)
+      if (this.polar?.active) openGuide(this.polar.x, undefined, false, this.polar.kind)
       else openGuide(this.explorer.x, this.bridges.active ? this.bridges.mapPosition : undefined, this.savanna)
     }
-    const travel = document.getElementById('travel') as HTMLButtonElement
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#destinations button'))
     const status = document.getElementById('travel-status')!
-    const other = document.getElementById('polar-travel')!
-    type Destination = 'river' | 'savanna' | 'polar'
+    type Destination = 'river' | 'savanna' | 'polar' | 'reef'
     let requested: Destination | undefined
     const resetTravel = () => {
       requested = undefined
-      for (const button of [travel, other]) button.removeAttribute('aria-disabled')
+      for (const button of buttons) button.removeAttribute('aria-disabled')
       status.textContent = ''
     }
     guide.addEventListener('close', resetTravel)
     const arrive = (target: Destination) => {
       guide.close()
       this.switchHabitat(target)
-      travel.textContent = target === 'river' ? 'Visit African Savanna' : 'Return to Tropical River'
-      other.textContent = target === 'polar' ? 'Visit African Savanna' : 'Visit Polar Coast'
+      setDestinations(target)
       document.getElementById('zoo-map')!.focus({ preventScroll: true })
     }
     const visit = (target: Destination) => {
       if (requested) return
       if (target === 'river') return arrive(target)
       const polar = target === 'polar'
-      const label = polar ? 'Polar Coast' : 'the savanna'
+      const label = target === 'reef' ? 'Coral Reef' : polar ? 'Polar Coast' : 'the savanna'
       const missing = (key: string) => !this.textures.exists(key)
-      const sheets = polar ? ['ice', 'ocean', 'deep'] : ['plains', 'giants', 'small']
-      const images = polar ? ['polar'] : ['savanna', 'waterhole']
+      const sheets = target === 'reef' ? ['lagoon', 'coral', 'shallows'] : polar ? ['ice', 'ocean', 'deep'] : ['plains', 'giants', 'small']
+      const images = target !== 'savanna' ? [target] : ['savanna', 'waterhole']
       const incomplete = () => [...images, ...sheets].some(missing)
       if (!incomplete()) return arrive(target)
       requested = target
-      for (const button of [travel, other]) button.setAttribute('aria-disabled', 'true')
+      for (const button of buttons) button.setAttribute('aria-disabled', 'true')
       status.textContent = 'Opening ' + label + '…'
       // Reuse an in-flight download after closing and reopening the guide.
       if (this.load.isLoading()) return
@@ -282,8 +282,18 @@ class River extends Phaser.Scene {
       })
       this.load.start()
     }
-    travel.onclick = () => visit(this.polar?.active || this.savanna ? 'river' : 'savanna')
-    other.onclick = () => visit(this.polar?.active ? 'savanna' : 'polar')
+    const setDestinations = (current: Destination) => {
+      const labels = { river: 'Return to Tropical River', savanna: 'Visit African Savanna', polar: 'Visit Polar Coast', reef: 'Visit Coral Reef' }
+      const destinations: Destination[] = ['river', 'savanna', 'polar', 'reef']
+      destinations.filter(key => key !== current).forEach((key, i) => {
+        const button = buttons[i]
+        button.textContent = button.ariaLabel = labels[key]
+        button.dataset.short = key === 'polar' ? 'Polar' : labels[key].split(' ').pop()
+        button.onclick = () => visit(key)
+      })
+    }
+    setDestinations('river')
+    reef.forEach((animal, i) => addPin(animal, () => this.polar!.wildlife.visit(i), 'reef'))
     coast.forEach((animal, i) => addPin(animal, () => this.polar!.wildlife.visit(i), 'polar'))
     document.getElementById('loop-link')!.onclick = () => {
       guide.close()
@@ -308,7 +318,7 @@ class River extends Phaser.Scene {
     }))
   }
 
-  private switchHabitat(target: 'river' | 'savanna' | 'polar') {
+  private switchHabitat(target: 'river' | 'savanna' | 'polar' | 'reef') {
     if (this.bridges.active) {
       this.loopReturn[this.habitat] = this.bridges.position
       this.bridges.close()
@@ -319,15 +329,16 @@ class River extends Phaser.Scene {
     this.stick.release()
     this.closeUp = this.exitHold = 0
     this.nearby = -1
-    document.body.classList.toggle('polar', target === 'polar')
+    if (this.polar?.active) this.polar.show(false)
+    const coastal = target === 'polar' || target === 'reef'
+    document.body.classList.toggle('polar', coastal)
     setRiverSound(target === 'river')
-    if (target === 'polar') {
-      document.title = 'Tiny Wilds · Polar Coast'
-      this.polar ??= new PolarCoast(this, this.encounter)
+    if (coastal) {
+      document.title = target === 'reef' ? 'Tiny Wilds · Coral Reef' : 'Tiny Wilds · Polar Coast'
+      this.polar = this.trails[target] ??= new CoastalTrail(this, this.encounter, target)
       this.polar.show(true)
       return
     }
-    if (this.polar?.active) this.polar.show(false)
     if (target === this.habitat) {
       document.title = 'Tiny Wilds · ' + this.stops[0].name
       this.destination = this.explorer.x

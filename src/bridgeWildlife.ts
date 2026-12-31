@@ -1,4 +1,5 @@
-import type { coast } from './polar'
+import type { reef } from './reef'
+import type { coast } from './coastalTrail'
 import { herd, performAtWaterhole } from './waterhole'
 import { Activity } from './activity'
 import { ExplorerReaction, type EncounterMood } from './explorerReaction'
@@ -32,26 +33,29 @@ export class BridgeWildlife {
 
   constructor(scene: Phaser.Scene, layer: Phaser.GameObjects.Container,
     private encounter: Encounter, walk: (point: Point) => void,
-    private animals: typeof residents | typeof herd | typeof coast = residents) {
+    private animals: typeof residents | typeof herd | typeof coast | typeof reef = residents) {
     // Sample vertical timber from a bridge post so the raised perches match the rails.
     if (animals === residents) scene.textures.get('bridges').add('timber', 0, 387, 156, 19, 19)
     this.animals.forEach((animal, i) => {
       const { x, y, size, frame, id } = animal
       const west = id === 'fox' || id === 'warthog'
-      if (west || !('sheet' in animal)) {
+      const cool = id === 'frog' || id === 'seahorse'
+      if (west || cool || id === 'wrasse' || !('sheet' in animal)) {
         const light = scene.textures.createCanvas(id + '-light', 160, 160)!
         const ctx = light.context
         const glow = ctx.createRadialGradient(80, 80, 0, 80, 80, 80)
-        glow.addColorStop(0, west ? '#fffce0' : id === 'frog' ? '#173449' : '#ffdc68')
-        glow.addColorStop(0.46, west ? '#fff5bce8' : id === 'frog' ? '#184459ed' : '#fff3a9bd')
-        glow.addColorStop(1, id === 'frog' ? '#17698000' : '#ffdc6800')
+        glow.addColorStop(0, west ? '#fffce0' : cool ? '#173449' : '#ffdc68')
+        glow.addColorStop(0.46, west ? '#fff5bce8' : cool ? '#184459ed' : '#fff3a9bd')
+        glow.addColorStop(1, cool ? '#17698000' : '#ffdc6800')
         ctx.fillStyle = glow
         ctx.fillRect(0, 0, 160, 160)
         light.refresh()
         layer.add(scene.add.image(x, y - size * 0.42, light.key).setDisplaySize(size * 1.8, size * 1.8))
       }
       if ('sheet' in animal) {
-        if (id !== 'hippo' && animal.sheet !== 'ocean' && animal.sheet !== 'deep') layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
+        const grounded = 'underwater' in animal ? id === 'clam'
+          : id !== 'hippo' && animal.sheet !== 'ocean' && animal.sheet !== 'deep'
+        if (grounded) layer.add(scene.add.ellipse(x, y, size * 0.72, 14, 0x542606, 0.32))
       } else {
         if (id === 'frog') layer.add(lilyPad(scene, x, y))
         else if (id === 'toucan') layer.add([
@@ -66,7 +70,7 @@ export class BridgeWildlife {
       const sheet = 'sheet' in animal ? animal.sheet : riverPerch ? 'crossings' : 'neighbors'
       const sprite = scene.add.image(x, y, sheet, frame)
         .setOrigin(0.5, 'sheet' in animal ? 0.97 : riverPerch ? 0.92 : 0.82).setDisplaySize(size, size)
-      if (id === 'secretary') sprite.setFlipX(true)
+      if (id === 'secretary' || id === 'clownfish' || id === 'wrasse' || id === 'shrimp') sprite.setFlipX(true)
       layer.add(sprite)
       this.sprites.push(sprite)
       const marker = document.createElement('button')
@@ -158,9 +162,22 @@ export class BridgeWildlife {
       if (animal.id === 'lion') pose = greeting ? 2 : Number(idle && (this.idleTime % 7400) < 240)
       if (animal.id === 'hippo') pose = idle || greeting ? 2 : 0
       const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + pose)
+      if ('underwater' in animal && animal.id !== 'clam' && !reduced) sprite.y += 7 * Math.sin(this.idleTime / 670 + i)
       if (i === near && this.action) {
         this.activity.update(delta, reduced, (action, t) => {
-          if ('sheet' in animal && (animal.sheet === 'ice' || animal.sheet === 'ocean' || animal.sheet === 'deep')) {
+          if ('underwater' in animal) {
+            const beat = Math.sin(Math.PI * t)
+            const wave = Math.sin(4 * Math.PI * t)
+            sprite.setFrame(frame + (beat < 0.15 ? 0 : wave > 0 ? 1 : 2))
+            if (animal.id !== 'clam') {
+              sprite.y -= (animal.id === 'manta' ? 34 : 16) * beat
+              sprite.rotation = (animal.id === 'seahorse' ? 0.24 : 0.11) * wave
+            }
+            for (let j = -2; j <= 2; j++) {
+              this.effects.lineStyle(3, action === 'sparkles' ? 0xffef86 : 0xcaffff, beat)
+                .strokeCircle(x + j * 23, y - size * 0.62 - (120 - j * j * 11) * t, 6 * beat)
+            }
+          } else if ('stop' in animal) {
             const beat = Math.sin(Math.PI * t)
             const flap = Math.abs(Math.sin(Math.PI * 3 * t))
             sprite.setFrame(frame + (beat < 0.2 ? 0 : action === 'play' && flap > 0.5 ? 1 : 2))

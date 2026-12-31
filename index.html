@@ -76,6 +76,7 @@
       <div id="destinations">
         <button id="travel">Visit African Savanna</button>
         <button id="polar-travel">Visit Polar Coast</button>
+        <button id="reef-travel">Visit Coral Reef</button>
       </div>
       <div role="status" id="travel-status"></div>
       <button id="loop-link" hidden></button>
@@ -140,8 +141,11 @@
                   <use href="/land.svg#land" fill="black"/>
                 </mask>
                 <clipPath id="coast"><use href="/land.svg#land"/></clipPath>
-                <use href="/land.svg#land" fill="#fbf4cf" stroke="#6baca1" stroke-width=".35"/>
-                <path id="region" clip-path="url(#coast)" fill="#ff9743" stroke="#9a451b" stroke-width=".65"/>
+                <g id="geography">
+                  <use href="/land.svg#land" fill="#fbf4cf" stroke="#6baca1" stroke-width=".35"/>
+                  <path id="region" clip-path="url(#coast)" fill="#ff9743" stroke="#9a451b" stroke-width=".65"/>
+                </g>
+                <use id="pacific-wrap" href="#geography" x="360" display="none"/>
               </g>
               <g id="continents" aria-hidden="true">
                 <text x="-111" y="-51">North</text><text x="-111" y="-40">America</text>

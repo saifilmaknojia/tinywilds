@@ -92,6 +92,14 @@ Open **Zoo map** and choose **Visit Polar Coast**. Follow the winding boardwalk 
 
 ![The Polar Coast map and eight stops](docs/polar-map.jpg)
 
+### Coral Reef
+
+Open **Zoo map** and choose **Visit Coral Reef** (or **Reef** on a small screen). Follow the sand trail toward the shipwreck, or choose any of the eight portraits to walk straight to that animal. Try spotting the algae garden inside Opal the giant clam or learning how researchers tell manta rays apart with Kite. The reef artwork downloads on the first visit.
+
+![An explorer in a bubble helmet meeting Zest on the reef](docs/reef.jpg)
+
+![The winding sand trail and eight reef stops](docs/reef-map.jpg)
+
 ### Zoo map and activities
 
 Open **Zoo map** at bottom right and choose **Visit African Savanna**. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
@@ -197,6 +205,16 @@ They are unsuitable for identifying exact sightings or conservation boundaries.
 | Cove | Humpback whale, [Megaptera novaeangliae](https://www.fisheries.noaa.gov/species/humpback-whale) | Worldwide |
 | Finn | Antarctic toothfish, [Dissostichus mawsoni](https://www.fishbase.se/summary/Dissostichus-mawsoni.html) | Southern Ocean |
 | Pebble | Weddell seal, [Leptonychotes weddellii](https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/) | Antarctic coast |
+| Zest | Ocellaris clownfish, [Amphiprion ocellaris](https://www.fishbase.se/summary/Amphiprion-ocellaris.html) | Indo-Pacific |
+| Kelp | Green sea turtle, [Chelonia mydas](https://www.fisheries.noaa.gov/species/green-turtle) | Warm oceans worldwide |
+| Opal | Giant clam, [Tridacna gigas](https://www.fisheries.noaa.gov/species/giant-clams) | Indo-Pacific |
+| Curl | Yellow seahorse, [Hippocampus kuda](https://www.fishbase.se/summary/Hippocampus-kuda.html) | Indo-Pacific |
+| Kite | Reef manta ray, [Mobula alfredi](https://www.fishbase.se/summary/Mobula-alfredi.html) | Indo-Pacific |
+| Prism | Peacock mantis shrimp, [Odontodactylus scyllarus](https://animaldiversity.org/accounts/Odontodactylus_scyllarus/) | Indo-Pacific |
+| Bump | Humphead wrasse, [Cheilinus undulatus](https://www.fishbase.se/summary/Cheilinus-undulatus.html) | Indo-Pacific |
+| Jet | Blacktip reef shark, [Carcharhinus melanopterus](https://www.fishbase.se/summary/Carcharhinus-melanopterus.html) | Indo-Pacific |
+
+Reef cards shade broad ocean regions. Actual reef habitats are scattered across those regions. Range verification is tracked in [#55](https://github.com/saifilmaknojia/tinywilds/issues/55).
 
 Polar cards highlight the southern waters where visitors might encounter each species. The text describes wider ranges, including the whales’ migrations.
 

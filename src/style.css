@@ -578,9 +578,11 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #range-picture:not(.regional) #region { stroke-width: 1.8; fill: #fa762a; }
 
 #park.coast { background: center / 100% 100% url('/polar.webp'); min-width: 650px; }
+#park.coast.reef { background-image: url('/reef.webp'); }
 #destinations button { flex: 1; }
 @media (max-width: 625px), (max-height: 420px) {
-  #destinations button { font-size: 15px; padding: 2px 6px; line-height: 1; }
+  #destinations button { font-size: 0; padding: 2px; line-height: 1; gap: 0; }
+  #destinations button::before { content: attr(data-short); font-size: 14px; }
   #destinations button::after { display: none; }
 }
 @media (max-height: 420px) {
