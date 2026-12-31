@@ -82,6 +82,8 @@ export const reefProfiles = {
     ...indoPacific, common: 'Reef manta ray', scientific: 'Mobula alfredi', status: 'Vulnerable',
     credit, source: fish + 'Mobula-alfredi.html',
     range: 'Tropical Indian and Pacific waters, including the Maldives and Hawaii.',
+    // Continue past 180° to include Hawaii at 199–206° east.
+    viewBox: '20 -48 196 96',
     region: indoPacific.region + ' M-161 23 H-154 V18 H-161 Z',
     habitat: 'Reef edges and nearby open water.', diet: 'Small drifting animals called zooplankton.',
     behavior: 'Visits cleaning stations where little fish pick off parasites.',

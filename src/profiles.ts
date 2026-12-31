@@ -317,6 +317,7 @@ function showRange(id: keyof typeof profiles) {
   field('region').setAttribute('d', info.region)
   function render(close: boolean) {
     map.setAttribute('viewBox', close ? info.viewBox : polar ? '-180 -86 360 176' : '-180 -86 360 156')
+    field('pacific-wrap').setAttribute('display', close && id === 'manta' ? 'inline' : 'none')
     map.classList.toggle('regional', close)
     field('map-title').textContent = info.common + (close ? ' · Regional map · ' : ' · World map · ') + info.range
     zoom.textContent = close ? 'World map' : 'Zoom in'

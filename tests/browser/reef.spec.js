@@ -39,6 +39,18 @@ test('all eight reef stops have discoveries, profiles, maps and quizzes', async 
     await page.locator('summary').tap()
     await expect(page.locator('#region')).toHaveAttribute('mask', 'url(#sea)')
     await page.locator('#range-zoom').tap()
+    const wrap = page.locator('#pacific-wrap')
+    if (name === 'Kite') {
+      await expect(wrap).toBeVisible()
+      const coversHawaii = await wrap.evaluate(copy => {
+        const box = copy.ownerSVGElement.viewBox.baseVal
+        const offset = copy.x.baseVal.value
+        return box.x <= offset - 161 && box.x + box.width >= offset - 154
+      })
+      expect(coversHawaii).toBe(true)
+      await page.locator('#range-zoom').tap()
+    }
+    await expect(wrap).toBeHidden()
     await expect(page.locator('#profile footer a').first()).toHaveAttribute('href', /^https:/)
     await page.getByLabel('Close profile').tap()
   }
