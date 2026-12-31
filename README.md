@@ -90,7 +90,7 @@ Open **Zoo map** and choose **Polar Coast**. Follow the winding boardwalk with t
 
 ![Echo swimming inside a bend in the boardwalk](docs/polar-water.jpg)
 
-![Polar Coast map on a phone](docs/polar-map.jpg)
+![Habitat map on a phone](docs/polar-map.jpg)
 
 ### Coral Reef
 
@@ -100,11 +100,19 @@ Open **Zoo map** and choose **Coral Reef**. Follow the sand trail toward the shi
 
 ![The winding sand trail and eight reef stops](docs/reef-map.jpg)
 
+### Fountain plaza
+
+Choose **Zoo map → Plaza** from any habitat. You can also hold left at the start of the river, grasslands, polar boardwalk or reef trail to leave on foot. Walk around the fountain with the joystick, WASD or arrow keys. Tap a sandy path to walk there, or choose the name above a gate to follow the shortest route to that habitat. Steering cancels an automatic walk.
+
+Going through a different gate starts you at its trail entrance. Back, Escape and the gate you came from return to your spot. Map shortcuts still resume your saved position.
+
+![Four gates around the plaza fountain](docs/plaza.jpg)
+
 ### Zoo map and activities
 
 Open **Zoo map** at bottom right. The dotted trail connects all four habitats. A gold ring marks your current habitat and the red dot shows your position on its local map. Select another landscape to travel directly there. The full artwork for each additional habitat loads on its first visit. Each habitat remembers your spot until you reload the page.
 
-![Four habitat stops beside the Waterhole Trail on a landscape phone](docs/map-landscape.jpg)
+![Four habitat stops beside Coral Reef on a landscape phone](docs/map-landscape.jpg)
 
 Choose **African Savanna** to visit the fork. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. Choose **Tropical River** to resume your walk among the eight river residents.
 

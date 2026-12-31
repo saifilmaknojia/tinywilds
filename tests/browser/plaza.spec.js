@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ hasTouch: true, viewport: { width: 390, height: 720 } })
+
+async function open(page) {
+  await page.locator('#zoo-map').tap()
+  await page.locator('#plaza-link').tap()
+  await expect(page.locator('#square')).toBeVisible()
+}
+
+test('walk through all four gates and arrive at the start of each trail', async ({ page }) => {
+  await page.goto('/')
+  for (const [name, width, height] of [
+    ['African Savanna', 1280, 800], ['Polar Coast', 640, 250],
+    ['Coral Reef', 320, 568], ['Tropical River', 844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    const gate = page.getByRole('button', { name: 'Walk through ' + name + ' gate' })
+    await expect(gate).toBeInViewport({ ratio: 1 })
+    await gate.tap()
+    await expect(page.locator('#plaza')).toBeHidden({ timeout: 18000 })
+    await expect(page).toHaveTitle('Tiny Wilds · ' + name)
+    expect(await page.evaluate(() => {
+      const r = window.river
+      return r.polar?.active ? r.polar.atStart : !r.bridges.active && r.explorer.x === 135
+    })).toBe(true)
+  }
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('walk out of the river, interrupt a gate walk and return on Escape', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#zoo-map')).toBeVisible()
+  await page.keyboard.down('ArrowLeft')
+  await expect(page.locator('#square')).toBeVisible()
+  await page.keyboard.up('ArrowLeft')
+  await page.getByRole('button', { name: 'Walk through Polar Coast gate' }).tap()
+  const x = () => page.locator('#walker').evaluate(el => parseFloat(el.style.left))
+  await expect.poll(x).toBeGreaterThan(37)
+  await page.keyboard.down('a')
+  await expect.poll(x).toBeLessThan(36)
+  await page.keyboard.up('a')
+  const stopped = await x()
+  await page.waitForTimeout(300)
+  expect(await x()).toBe(stopped)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#zoo-map')).toBeFocused()
+})
+
+test('reduced motion supports retrying a blocked gate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/reef.webp', r => r.abort(), { times: 1 })
+  await page.goto('/')
+  await open(page)
+  const gate = page.getByRole('button', { name: 'Walk through Coral Reef gate' })
+  await gate.tap()
+  await expect(page.locator('#plaza-status')).toContainText('retry')
+  await gate.tap()
+  await expect(page).toHaveTitle(/Coral Reef/)
+})

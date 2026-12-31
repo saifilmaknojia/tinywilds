@@ -611,3 +611,58 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   .polar #boop { font-size: 16px; width: 100px; height: 36px; }
   .polar #boop::before { width: 32px; height: 30px; top: -5px; }
 }
+
+#plaza-link { width: auto; padding: 0 14px; background: var(--gold); font-size: 17px; height: 42px; }
+.in-plaza main > :not(#plaza, #stick) { visibility: hidden; }
+#plaza:not([hidden]) {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(#428860, #103e36);
+}
+#plaza::before {
+  content: ''; position: absolute; inset: -35px; background: center / cover url('/plaza.webp');
+  filter: blur(20px) brightness(0.55);
+}
+#square {
+  position: relative; width: min(100vw, 150dvh); aspect-ratio: 1.5;
+  background: center / cover url('/plaza.webp'); box-shadow: 0 0 50px #062d25;
+}
+#square button {
+  position: absolute; translate: -50% -50%; width: auto; height: clamp(36px, 6vmin, 50px);
+  font-size: clamp(13px, 2.7vmin, 24px); padding-inline: 0.65em; white-space: nowrap;
+  border: 3px solid #9d592e; border-radius: 12px; background: #ffefb7;
+}
+#square button:hover { background: var(--gold); }
+#walker {
+  position: absolute; z-index: 1; pointer-events: none; width: max(6.5%, 36px); aspect-ratio: 3 / 4;
+  translate: -50% -97%; background: url('/explorer.webp') 0 0 / 400% 100%;
+}
+#walker::after {
+  content: ''; position: absolute; bottom: -2%; left: 20%; width: 60%; height: 9%;
+  border-radius: 50%; background: #5d300841;
+}
+#leave-plaza { position: absolute; bottom: 14px; right: 14px; width: 74px; }
+#plaza-status:not(:empty) {
+  position: absolute; bottom: 16px; max-width: calc(100% - 234px); padding: 9px;
+  text-align: center; background: #123e33ed; color: var(--cream); border-radius: 18px;
+}
+@media (orientation: portrait) {
+  #plaza-status:not(:empty) { top: 6%; bottom: auto; max-width: 82%; }
+  #square { aspect-ratio: 1.24; background-size: 100% 100%; }
+}
+@media (max-width: 510px) {
+  #guide .guide-heading { flex-wrap: wrap; }
+  #guide .guide-heading span { order: 1; width: 100%; }
+  #area { display: inline; }
+}
+@media (max-height: 470px) and (min-width: 560px) {
+  #guide .guide-heading h2 { font-size: 19px; margin-left: 0; }
+  #plaza-link { font-size: 14px; height: 36px; padding-inline: 9px; }
+}
+
+@media (max-width: 380px) {
+  #square button { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-height: 340px) {
+  #square button { height: 32px; font-size: 12px; }
+  #plaza-status:not(:empty) { font-size: 13px; bottom: 5px; }
+}
