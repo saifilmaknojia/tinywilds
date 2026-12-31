@@ -350,7 +350,7 @@ test.describe('Animal discoveries', () => {
       await expect(card.locator('#wild')).toBeVisible()
       const map = card.locator('#range-map svg')
       await expect(map).toHaveAccessibleName(new RegExp(await card.locator('#common').innerText()))
-      await expect.poll(() => map.locator('use').last().evaluate(land => land.getBBox().width)).toBeGreaterThan(350)
+      await expect.poll(() => map.locator('#geography > use').evaluate(land => land.getBBox().width)).toBeGreaterThan(350)
       await expect(card.locator('#region')).toHaveAttribute('d', /^M/)
       await expect(card.locator('figcaption')).toHaveText('Approximate native range')
       expect((await map.boundingBox()).width).toBeGreaterThan(260)
