@@ -283,14 +283,12 @@ class River extends Phaser.Scene {
       this.load.start()
     }
     const setDestinations = (current: Destination) => {
-      const labels = { river: 'Return to Tropical River', savanna: 'Visit African Savanna', polar: 'Visit Polar Coast', reef: 'Visit Coral Reef' }
-      const destinations: Destination[] = ['river', 'savanna', 'polar', 'reef']
-      destinations.filter(key => key !== current).forEach((key, i) => {
-        const button = buttons[i]
-        button.textContent = button.ariaLabel = labels[key]
-        button.dataset.short = key === 'polar' ? 'Polar' : labels[key].split(' ').pop()
-        button.onclick = () => visit(key)
-      })
+      for (const button of buttons) {
+        const target = button.dataset.place as Destination
+        button.disabled = current === target
+        button.ariaCurrent = button.disabled ? 'location' : null
+        button.onclick = () => visit(target)
+      }
     }
     setDestinations('river')
     reef.forEach((animal, i) => addPin(animal, () => this.polar!.wildlife.visit(i), 'reef'))

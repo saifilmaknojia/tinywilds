@@ -6,7 +6,7 @@
     <title>Tiny Wilds · Tropical River</title>
   </head>
   <body class="loading">
-    <main aria-label="Tropical River, Twin Bridges, African Savanna and Polar Coast">
+    <main aria-label="Tropical River, Twin Bridges, African Savanna, Polar Coast and Coral Reef">
       <div id="scene" aria-hidden="true"></div>
       <div id="markers"></div>
       <div id="wildlife"></div>
@@ -64,7 +64,7 @@
       <p>Walk up to an animal and wait for the “Boop me!” cloud. Tap it to play or press Enter while the cloud is focused.</p>
       <p>Use the speaker to turn the river and rustling leaves on or off. You can still play animal calls separately.</p>
       <p>At the Savanna fork, head left to the Grasslands, up to Baobab Bend or right to the deck. Walk past Doti to rejoin the Waterhole Trail. On Tropical River, keep going past Sky or choose Twin Bridges. Take the bamboo path or cross toward the treehouse. Use arrows, WASD, the joystick, or tap a path. Walk off the left edge or choose Tropical River to return.</p>
-      <p>Open the map at bottom right to switch habitats or visit an animal. On Polar Coast, follow the boardwalk and look through the round windows to find Dot and Finn. Each habitat remembers your spot. On the river trail, choose Home or press Escape to return to the entrance.</p>
+      <p>Open the map at bottom right. The gold ring marks your habitat. Select another landscape to travel there, or choose an animal on the local map to walk over. On Polar Coast, follow the boardwalk and look through the round windows to find Dot and Finn. On Coral Reef, follow the sandy bends to the shipwreck. Each habitat remembers your spot. On the river trail, choose Home or press Escape to return to the entrance.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
     <dialog id="guide" aria-labelledby="guide-title">
@@ -73,10 +73,11 @@
         <span>You are here · <b id="area"></b></span>
         <form method="dialog"><button aria-label="Close map"><i data-lucide="x"></i></button></form>
       </div>
-      <div id="destinations">
-        <button id="travel">Visit African Savanna</button>
-        <button id="polar-travel">Visit Polar Coast</button>
-        <button id="reef-travel">Visit Coral Reef</button>
+      <div id="destinations" role="group" aria-label="Habitat trail">
+        <button id="river-travel" data-place="river" aria-label="Return to Tropical River">Tropical River</button>
+        <button id="travel" data-place="savanna" aria-label="Visit African Savanna">African Savanna</button>
+        <button id="polar-travel" data-place="polar" aria-label="Visit Polar Coast">Polar Coast</button>
+        <button id="reef-travel" data-place="reef" aria-label="Visit Coral Reef">Coral Reef</button>
       </div>
       <div role="status" id="travel-status"></div>
       <button id="loop-link" hidden></button>

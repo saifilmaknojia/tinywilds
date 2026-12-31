@@ -84,17 +84,17 @@ Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt
 
 ### Polar Coast
 
-Open **Zoo map** and choose **Visit Polar Coast**. Follow the winding boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Follow the last bend to find Pebble on a snowbank beneath the ice arch. Animal sizes are illustrative.
+Open **Zoo map** and choose **Polar Coast**. Follow the winding boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Follow the last bend to find Pebble on a snowbank beneath the ice arch. Animal sizes are illustrative.
 
 ![Explorer meeting Pogo on the Polar Coast boardwalk](docs/polar.jpg)
 
 ![Echo swimming inside a bend in the boardwalk](docs/polar-water.jpg)
 
-![The Polar Coast map and eight stops](docs/polar-map.jpg)
+![Polar Coast map on a phone](docs/polar-map.jpg)
 
 ### Coral Reef
 
-Open **Zoo map** and choose **Visit Coral Reef** (or **Reef** on a small screen). Follow the sand trail toward the shipwreck, or choose any of the eight portraits to walk straight to that animal. Try spotting the algae garden inside Opal the giant clam or learning how researchers tell manta rays apart with Kite. The reef artwork downloads on the first visit.
+Open **Zoo map** and choose **Coral Reef**. Follow the sand trail toward the shipwreck, or choose any of the eight portraits to walk straight to that animal. Try spotting the algae garden inside Opal the giant clam or learning how researchers tell manta rays apart with Kite. The reef artwork downloads on the first visit.
 
 ![An explorer in a bubble helmet meeting Zest on the reef](docs/reef.jpg)
 
@@ -102,11 +102,15 @@ Open **Zoo map** and choose **Visit Coral Reef** (or **Reef** on a small screen)
 
 ### Zoo map and activities
 
-Open **Zoo map** at bottom right and choose **Visit African Savanna**. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
+Open **Zoo map** at bottom right. The dotted trail connects all four habitats. A gold ring marks your current habitat and the red dot shows your position on its local map. Select another landscape to travel directly there. The full artwork for each additional habitat loads on its first visit. Each habitat remembers your spot until you reload the page.
+
+![Four habitat stops beside the Waterhole Trail on a landscape phone](docs/map-landscape.jpg)
+
+Choose **African Savanna** to visit the fork. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. Choose **Tropical River** to resume your walk among the eight river residents.
 
 ![African Savanna trail and its three residents](docs/savanna.jpg)
 
-Select any resident on the current habitat map to walk to them. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
+Select any resident on the current habitat map to walk to them. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
 
 Tap any animal to walk closer and watch a 2.2-second surprise. Each resident has three reactions. Tap again to see a different one. Try spotting Pip’s pebble toss or Sky catching a fish. Reduced motion skips the wait and close-up and shows a still pose.
 
