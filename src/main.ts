@@ -294,8 +294,8 @@ class River extends Phaser.Scene {
       if (!incomplete()) return arrive(target)
       requested = target
       for (const button of buttons) button.setAttribute('aria-disabled', 'true')
-      const message = this.plaza.active ? this.plaza.status : status
-      message.textContent = 'Opening ' + label + '…'
+      const message = () => this.plaza.active ? this.plaza.status : status
+      message().textContent = 'Opening ' + label + '…'
       // Reuse an in-flight download after closing and reopening the guide.
       if (this.load.isLoading()) return
       const retries = this.load.maxRetries
@@ -313,7 +313,7 @@ class River extends Phaser.Scene {
         if (next !== target) return visit(next)
         if (incomplete()) {
           if (this.plaza.active) this.plaza.retry()
-          message.textContent = 'Could not load ' + label + '. Tap again to retry.'
+          message().textContent = 'Could not load ' + label + '. Tap again to retry.'
           return
         }
         arrive(target)
@@ -573,12 +573,12 @@ class River extends Phaser.Scene {
     }
     if (this.polar?.active) {
       const k = this.keys
-      const leaving = this.polar.atStart && (k.LEFT.isDown || k.A.isDown || this.stick.alongTrail < 0)
+      const left = k.LEFT.isDown || k.A.isDown || this.stick.alongTrail < 0
+      const right = k.RIGHT.isDown || k.D.isDown || this.stick.alongTrail > 0
+      const leaving = this.polar.atStart && left && !right
       this.exitHold = leaving && !help.open && !profile.open ? this.exitHold + Math.min(delta, 50) : 0
       if (this.exitHold >= 650) return this.openPlaza()
-      if (!help.open && !profile.open) this.polar.update(delta,
-        k.LEFT.isDown || k.A.isDown || this.stick.alongTrail < 0,
-        k.RIGHT.isDown || k.D.isDown || this.stick.alongTrail > 0, this.reducedMotion.matches)
+      if (!help.open && !profile.open) this.polar.update(delta, left, right, this.reducedMotion.matches)
       return
     }
     if (this.bridges.active) {
