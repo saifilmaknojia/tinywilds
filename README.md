@@ -84,11 +84,13 @@ Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt
 
 ### Polar Coast
 
-Open **Zoo map** and choose **Visit Polar Coast**. Walk the boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Find Pebble on the last floe by the ice arch. Animal sizes are illustrative.
+Open **Zoo map** and choose **Visit Polar Coast**. Follow the winding boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Follow the last bend to find Pebble on a snowbank beneath the ice arch. Animal sizes are illustrative.
 
 ![Explorer meeting Pogo on the Polar Coast boardwalk](docs/polar.jpg)
 
-![Gale gliding between Echo and Cove](docs/polar-water.jpg)
+![Echo swimming inside a bend in the boardwalk](docs/polar-water.jpg)
+
+![The Polar Coast map and eight stops](docs/polar-map.jpg)
 
 ### Zoo map and activities
 

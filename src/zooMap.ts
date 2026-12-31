@@ -1,3 +1,4 @@
+import { coastWidth, coastHeight, polarPath } from './polarPath'
 import { overlooks } from './bridgePath'
 import { savannaTrail } from './savanna'
 import { trailHeight } from './trail'
@@ -11,8 +12,8 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
-  penguin: [11, 53], petrel: [21, 27], orca: [34, 53], albatross: [45, 27],
-  humpback: [56, 53], krill: [69, 27], toothfish: [81, 53], seal: [93, 27],
+  penguin: [7, 46], petrel: [15, 25], orca: [26, 46], albatross: [39, 34],
+  humpback: [46, 60], krill: [62, 61], toothfish: [80, 38], seal: [93, 76],
   fox: [13, 35], warthog: [14, 59], rhino: [50, 14],
   lion: [87, 35], secretary: [86, 59], hippo: [49, 40],
   giraffe: [19, 49], elephant: [51, 49], zebra: [83, 46],
@@ -66,8 +67,8 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false, polar
   const here = document.getElementById('here')!
   let x, y
   if (polar) {
-    x = riverX / 21.72
-    y = 79
+    x = riverX / coastWidth * 100
+    y = trailHeight(riverX, polarPath) / coastHeight * 100
   } else if (savanna && !loop) {
     x = riverX / 1672 * 100
     y = (trailHeight(riverX, savannaTrail) - 52.5) / 836 * 100

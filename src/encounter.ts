@@ -85,7 +85,7 @@ export class Encounter {
       this.panel.classList.toggle('on-left', x >= width / 2)
       return
     }
-    // Side placement on the straight boardwalk can cover the next resident.
+    // Side placement on the boardwalk can cover the next resident.
     const coast = document.body.classList.contains('polar')
     // Flurry sits on a high floe with clear water beside it on short screens.
     const above = coast ? animal.id !== 'petrel' || top >= 66 : top > 148

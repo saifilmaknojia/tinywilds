@@ -1,3 +1,4 @@
+import { polarPath } from '../../src/polarPath'
 import { savannaAnimals, savannaTrail } from '../../src/savanna'
 import { expect, test } from 'vitest'
 import { nearbyIndex, trailHeight, walkStep } from '../../src/trail'
@@ -53,4 +54,23 @@ test('a savanna walk follows every bend and stops within greeting distance', () 
     expect(nearbyIndex(x, [...savannaAnimals], -1)).toBe(i)
     expect(trailHeight(x, savannaTrail)).toBeGreaterThan(animal.y + 90)
   }
+})
+
+test('the Polar Coast walk follows both bends in either direction', () => {
+  const start = polarPath[0][0]
+  const end = polarPath[polarPath.length - 1][0]
+  let length = 0
+  let turns = 0
+  for (let i = 1; i < polarPath.length; i++) {
+    const [x, y] = polarPath[i]
+    const [prevX, prevY] = polarPath[i - 1]
+    expect(x).toBeGreaterThan(prevX)
+    length += Math.hypot(x - prevX, y - prevY)
+    if (i > 1 && (y - prevY) * (prevY - polarPath[i - 2][1]) < 0) turns++
+  }
+  expect(turns).toBeGreaterThanOrEqual(4)
+  expect(length).toBeGreaterThan(2 * 2172)
+  const time = length / 240 * 1000
+  expect(walkStep(start, end, time, false, false, polarPath).x).toBeCloseTo(end)
+  expect(walkStep(end, start, time, false, false, polarPath).x).toBeCloseTo(start)
 })

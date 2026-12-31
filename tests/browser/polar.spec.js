@@ -53,7 +53,7 @@ test('walk the deck, return to both loops and remember the coast', async ({ page
   await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
   await travel(page, 'Visit Polar Coast')
   await page.keyboard.down('ArrowRight')
-  await page.waitForFunction(() => window.river.polar.x > 420)
+  await page.waitForFunction(() => window.river.polar.x > 1010)
   await page.keyboard.up('ArrowRight')
   await page.getByRole('button', { name: /Meet Echo/ }).tap()
   await page.locator('#done').tap()
@@ -141,7 +141,7 @@ test('Flurry stays visible and opens Play & Learn on a short landscape phone', a
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('the panorama and snow cover wide windows when a bird visit resizes', async ({ page }) => {
+test('the panorama edges cover wide windows when a bird visit resizes', async ({ page }) => {
   await page.goto('/')
   await travel(page, 'Visit Polar Coast')
   for (const name of ['Flurry', 'Gale']) {
@@ -153,7 +153,7 @@ test('the panorama and snow cover wide windows when a bird visit resizes', async
     await expect.poll(() => page.evaluate(() => {
       const { polar, cameras } = window.river
       const { left, right } = cameras.main.worldView
-      return cameras.main.width === 2560 && left < -2172 &&
+      return cameras.main.width === 2560 && left < 0 &&
         polar.edges.every(edge => edge.x < 0 ? edge.x <= left : edge.x + edge.displayWidth >= right)
     })).toBe(true)
     await expect(page.getByRole('button', { name: new RegExp('Meet ' + name) })).toBeInViewport({ ratio: 1 })
