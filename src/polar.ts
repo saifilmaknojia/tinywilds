@@ -1,49 +1,43 @@
 import Phaser from 'phaser'
 import { BridgeWildlife } from './bridgeWildlife'
 import type { Encounter } from './encounter'
-import { walkStep } from './trail'
+import { walkStep, trailHeight } from './trail'
+import { polarPath as path, coastHeight, coastWidth } from './polarPath'
 
-const deck = 574
-const path = [[210, deck], [2047, deck]]
 export const coast = ([
-  { id: 'penguin', name: 'Pogo', species: 'Emperor Penguin', prompt: 'Waddle with me!', sheet: 'ice', frame: 0, x: 232, y: 387, size: 124 },
-  { id: 'orca', name: 'Echo', species: 'Orca', prompt: 'Click click!', sheet: 'ocean', frame: 0, x: 478, y: 463, size: 214 },
-  { id: 'petrel', name: 'Flurry', species: 'Snow Petrel', prompt: 'Wing wave!', sheet: 'ice', frame: 6, x: 738, y: 455, size: 93 },
-  { id: 'krill', name: 'Dot', species: 'Antarctic Krill', prompt: 'Zoom in!', sheet: 'ocean', frame: 6, x: 985, y: 439, size: 90 },
-  { id: 'albatross', name: 'Gale', species: 'Wandering Albatross', prompt: 'Glide along!', sheet: 'deep', frame: 0, x: 1240, y: 365, size: 167 },
-  { id: 'humpback', name: 'Cove', species: 'Humpback Whale', prompt: 'Fin five!', sheet: 'ocean', frame: 3, x: 1500, y: 466, size: 246 },
-  { id: 'toothfish', name: 'Finn', species: 'Antarctic Toothfish', prompt: 'Dive deep!', sheet: 'deep', frame: 3, x: 1750, y: 437, size: 125 },
-  { id: 'seal', name: 'Pebble', species: 'Weddell Seal', prompt: 'Flipper wave!', sheet: 'ice', frame: 3, x: 2035, y: 378, size: 165 },
-] as const).map(a => ({ ...a, approach: { x: a.x + (a.x > 1800 ? -30 : 38), y: deck } }))
+  { id: 'penguin', name: 'Pogo', species: 'Emperor Penguin', prompt: 'Waddle with me!', sheet: 'ice', frame: 0, x: 184, y: 696, size: 140, stop: 312 },
+  { id: 'petrel', name: 'Flurry', species: 'Snow Petrel', prompt: 'Wing wave!', sheet: 'ice', frame: 6, x: 532, y: 500, size: 114, stop: 696 },
+  { id: 'orca', name: 'Echo', species: 'Orca', prompt: 'Click click!', sheet: 'ocean', frame: 0, x: 1160, y: 698, size: 253, stop: 1216 },
+  { id: 'albatross', name: 'Gale', species: 'Wandering Albatross', prompt: 'Glide along!', sheet: 'deep', frame: 0, x: 1720, y: 636, size: 198, stop: 1552 },
+  { id: 'humpback', name: 'Cove', species: 'Humpback Whale', prompt: 'Fin five!', sheet: 'ocean', frame: 3, x: 2032, y: 1030, size: 258, stop: 1896 },
+  { id: 'krill', name: 'Dot', species: 'Antarctic Krill', prompt: 'Zoom in!', sheet: 'ocean', frame: 6, x: 2704, y: 955, size: 116, stop: 2420 },
+  { id: 'toothfish', name: 'Finn', species: 'Antarctic Toothfish', prompt: 'Dive deep!', sheet: 'deep', frame: 3, x: 3472, y: 695, size: 145, stop: 3324 },
+  { id: 'seal', name: 'Pebble', species: 'Weddell Seal', prompt: 'Flipper wave!', sheet: 'ice', frame: 3, x: 4232, y: 1072, size: 188, stop: 4056 },
+] as const).map(a => ({ ...a, approach: { x: a.stop, y: trailHeight(a.stop, path) } }))
 
 export class PolarCoast {
   private layer: Phaser.GameObjects.Container
   private player: Phaser.GameObjects.Sprite
-  private foreground: Phaser.GameObjects.Image
+  private edges: Phaser.GameObjects.Image[]
   private menu = document.getElementById('actions')!
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
   private time = 0
-  private target = 225
+  private target: number = coast[0].stop
   readonly wildlife: BridgeWildlife
 
   constructor(private scene: Phaser.Scene, encounter: Encounter) {
-    const shore = scene.add.image(0, 0, 'polar').setOrigin(0)
-    // Continue the boardwalk to either side on ultrawide windows. Keep the
-    // residents inside the original panorama and preserve their proportions.
-    const wings = [-2172, 2172].map(x => scene.add.image(x, 0, 'polar').setOrigin(0).setFlipX(true))
-    scene.textures.get('polar').add('snow', 0, 0, 646, 2172, 78)
-    this.foreground = scene.add.image(0, 646, 'polar', 'snow').setOrigin(0)
-    // Reuse the small distant floe as a landing spot for Flurry.
-    scene.textures.get('polar').add('floe', 0, 377, 307, 149, 43)
-    const floe = scene.add.image(738, 456, 'polar', 'floe')
-    const windows = [985, 1750].map(x =>
-      scene.add.circle(x, 408, 73, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
-    this.layer = scene.add.container(0, 0, [shore, ...wings, this.foreground, floe, ...windows]).setDepth(2)
+    const shore = scene.add.image(0, 0, 'polar').setOrigin(0).setDisplaySize(coastWidth, coastHeight)
+    this.edges = [-coastWidth, coastWidth].map(x => scene.add.image(x, 0, 'polar')
+      .setOrigin(0).setDisplaySize(coastWidth, coastHeight).setFlipX(true))
+    const windows = coast
+      .filter(a => a.id === 'krill' || a.id === 'toothfish')
+      .map(a => scene.add.circle(a.x, a.y - 39, 88, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
+    this.layer = scene.add.container(0, 0, [shore, ...this.edges, ...windows]).setDepth(2)
     this.wildlife = new BridgeWildlife(scene, this.layer, encounter, p => this.go(p.x), coast)
     this.water = scene.add.graphics()
-    this.player = scene.add.sprite(this.target, deck, 'explorer').setOrigin(0.5, 0.97)
-    this.shadow = scene.add.ellipse(this.target, deck, 56, 11, 0x452510, 0.32)
+    this.player = scene.add.sprite(this.target, coast[0].approach.y, 'explorer').setOrigin(0.5, 0.97)
+    this.shadow = scene.add.ellipse(this.target, coast[0].approach.y, 56, 11, 0x452510, 0.32)
     this.layer.add([this.water, this.shadow, this.player])
   }
 
@@ -59,7 +53,7 @@ export class PolarCoast {
 
   go(x: number) {
     this.wildlife.cancelVisit()
-    this.target = Phaser.Math.Clamp(x, path[0][0], path[1][0])
+    this.target = Phaser.Math.Clamp(x, path[0][0], path[path.length - 1][0])
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.player.x = this.target
   }
 
@@ -68,19 +62,44 @@ export class PolarCoast {
     if (left || right) this.wildlife.cancelVisit()
     const step = walkStep(this.x, this.target, delta, left, right, path)
     const moving = this.x !== step.x && !reduced
-    if (moving) this.player.setFlipX(step.x < this.x).play('walk', true)
-    else this.player.stop().setTexture('explorer', 0)
-    this.player.x = step.x
+    const y = trailHeight(step.x, path)
+    if (moving) {
+      const steep = Math.abs(y - this.player.y) > Math.abs(step.x - this.x)
+      this.player.play(steep ? (y < this.player.y ? 'north' : 'south') : 'walk', true)
+      this.player.setFlipX(steep ? this.player.anims.currentFrame!.index >= 4 : step.x < this.x)
+    } else this.player.stop().setTexture('explorer', 0)
+    this.player.setPosition(step.x, y)
+    this.shadow.setPosition(step.x, y)
     this.target = step.destination
-    this.shadow.x = step.x
     const { width, height } = this.scene.scale
-    const zoom = Math.max(height / 724, Math.min(height / 465, Math.max(0.76, width / 920)))
-    const half = Math.min(1086, width / (2 * zoom))
-    const clearance = this.menu.hidden ? 0 : height - this.menu.getBoundingClientRect().top + 10
-    const bottom = Math.max(Math.min(724, (height < 360 ? 396 : 435) + height / (2 * zoom)),
-      deck + clearance / zoom)
-    this.foreground.scaleY = Math.max(1, (bottom - 646) / 78)
-    const center = { x: Phaser.Math.Clamp(this.x, half, 2172 - half), y: bottom - height / (2 * zoom) }
+    const clearance = this.menu.hidden ? Math.min(94, height * 0.24) : height - this.menu.getBoundingClientRect().top + 10
+
+    // Ease the framing toward the viewing side of each bend. On the far
+    // bank an animal can be below the explorer as well as above her.
+    const stop = coast.find(a => Math.abs(a.stop - this.x) < 180)
+    const weight = stop ? Phaser.Math.Clamp((180 - Math.abs(stop.stop - this.x)) / 76, 0, 1) : 0
+    const lift = stop?.id === 'petrel' || stop?.id === 'albatross' ? 46 : 0
+    const upper = Math.min(y - 130, stop ? stop.y - stop.size - lift : y)
+    const lower = Math.max(y, stop?.y ?? y)
+    const headroom = this.menu.hidden ? Math.min(92, height * 0.24) : 12
+    const available = Math.max(1, height - clearance - headroom)
+    const normal = Math.max(height / 1050, Math.min(height / 700, Math.max(0.78, width / 1160)))
+    const fit = Math.min(normal, available / (lower - upper),
+      (width - 32) / (Math.abs((stop?.x ?? this.x) - this.x) + (stop?.size ?? 0) / 2 + 40))
+    const zoom = Math.max(height / coastHeight, Phaser.Math.Linear(normal, fit, weight))
+    const halfView = width / (2 * zoom)
+    const half = Math.min(coastWidth / 2, halfView)
+    for (const edge of this.edges) {
+      edge.displayWidth = Math.max(coastWidth, Math.ceil(halfView - half))
+      if (edge.x < 0) edge.x = -edge.displayWidth
+    }
+    const aim = this.x + ((stop?.x ?? this.x) - this.x) * weight * 0.55
+    const middle = (upper + lower) / 2 + (clearance - headroom) / (2 * zoom)
+    const halfHeight = height / (2 * zoom)
+    const center = {
+      x: Phaser.Math.Clamp(aim, half, coastWidth - half),
+      y: Phaser.Math.Clamp(Phaser.Math.Linear(y - 84, middle, weight), halfHeight, coastHeight - halfHeight),
+    }
     this.scene.cameras.main.setZoom(zoom).centerOn(center.x, center.y)
     this.wildlife.update(this.player, center, width, height, zoom, delta, reduced)
     this.wildlife.faceResident(this.player, delta, reduced, moving)

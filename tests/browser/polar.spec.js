@@ -11,13 +11,14 @@ async function travel(page, label) {
 test('all eight coastal stops have discoveries, profiles, maps and quizzes', async ({ page }) => {
   await page.goto('/')
   await travel(page, 'Visit Polar Coast')
+  let previousX = 0
   for (const [name, species, answer] of [
     ['Pogo', 'Emperor penguin', 'On his feet'],
-    ['Echo', 'Orca', 'Dolphins'],
     ['Flurry', 'Snow petrel', 'Between rocks'],
-    ['Dot', 'Antarctic krill', 'With my legs'],
+    ['Echo', 'Orca', 'Dolphins'],
     ['Gale', 'Wandering albatross', 'Ocean winds'],
     ['Cove', 'Humpback whale', 'Baleen'],
+    ['Dot', 'Antarctic krill', 'With my legs'],
     ['Finn', 'Antarctic toothfish', 'Antifreeze proteins'],
     ['Pebble', 'Weddell seal', 'My teeth'],
   ]) {
@@ -25,6 +26,10 @@ test('all eight coastal stops have discoveries, profiles, maps and quizzes', asy
     await expect(page.locator('#area')).toHaveText('Polar Coast')
     await expect(page.locator('#park button:visible')).toHaveCount(8)
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    const x = await page.evaluate(() => window.river.polar.x)
+    expect(x).toBeGreaterThan(previousX)
+    previousX = x
     await page.locator('#discover').tap()
     await expect(page.locator('#friend')).toHaveText(name)
     await page.locator('#read').tap()
@@ -48,7 +53,7 @@ test('walk the deck, return to both loops and remember the coast', async ({ page
   await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
   await travel(page, 'Visit Polar Coast')
   await page.keyboard.down('ArrowRight')
-  await page.waitForFunction(() => window.river.polar.x > 420)
+  await page.waitForFunction(() => window.river.polar.x > 1010)
   await page.keyboard.up('ArrowRight')
   await page.getByRole('button', { name: /Meet Echo/ }).tap()
   await page.locator('#done').tap()
@@ -84,8 +89,18 @@ test('compact landscape keeps the map and prompt clear of nearby animals', async
   const prompt = page.locator('#boop')
   await expect(prompt).toHaveAccessibleName(/Pogo/)
   const bubble = await prompt.boundingBox()
-  const whale = await page.getByRole('button', { name: /Meet Echo/ }).boundingBox()
-  expect(bubble.x + bubble.width).toBeLessThan(whale.x)
+  const petrel = await page.getByRole('button', { name: /Meet Flurry/ }).boundingBox()
+  expect(bubble.x + bubble.width).toBeLessThan(petrel.x)
+  const flurry = page.getByRole('button', { name: /Meet Flurry/ })
+  await flurry.tap()
+  await page.locator('#done').tap()
+  await expect(prompt).toHaveAccessibleName(/Flurry/)
+  await expect.poll(async () => {
+    const bird = await flurry.boundingBox()
+    const cloud = await prompt.boundingBox()
+    return cloud.x >= bird.x + bird.width || cloud.x + cloud.width <= bird.x ||
+      cloud.y + cloud.height <= bird.y
+  }).toBe(true)
   await page.locator('#zoo-map').tap()
   await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: 'Close map' })).toBeInViewport({ ratio: 1 })
@@ -106,3 +121,42 @@ for (const [width, height] of [[320, 568], [2560, 300]]) {
     })).toBe(true)
   })
 }
+
+test('Flurry stays visible and opens Play & Learn on a short landscape phone', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 240 })
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  const bird = page.getByRole('button', { name: /Meet Flurry/ })
+  await bird.tap()
+  await expect(page.locator('#actions')).toBeVisible()
+  await expect(bird).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => page.evaluate(() => {
+    const camera = window.river.cameras.main
+    const feet = (window.river.polar.player.y - camera.worldView.top) * camera.zoom
+    return feet < document.querySelector('#actions').getBoundingClientRect().top
+  })).toBe(true)
+  await page.locator('#discover').tap()
+  await expect(page.locator('#friend')).toHaveText('Flurry')
+  await expect(page.locator('#discovery')).toBeVisible()
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('the panorama edges cover wide windows when a bird visit resizes', async ({ page }) => {
+  await page.goto('/')
+  await travel(page, 'Visit Polar Coast')
+  for (const name of ['Flurry', 'Gale']) {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.locator('#zoo-map').tap()
+    await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
+    await expect(page.locator('#actions')).toBeVisible()
+    await page.setViewportSize({ width: 2560, height: 240 })
+    await expect.poll(() => page.evaluate(() => {
+      const { polar, cameras } = window.river
+      const { left, right } = cameras.main.worldView
+      return cameras.main.width === 2560 && left < 0 &&
+        polar.edges.every(edge => edge.x < 0 ? edge.x <= left : edge.x + edge.displayWidth >= right)
+    })).toBe(true)
+    await expect(page.getByRole('button', { name: new RegExp('Meet ' + name) })).toBeInViewport({ ratio: 1 })
+    await page.locator('#done').tap()
+  }
+})
