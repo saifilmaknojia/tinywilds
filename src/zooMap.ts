@@ -13,12 +13,12 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
-  clownfish: [14, 20], greenTurtle: [23, 46], clam: [35, 50], seahorse: [46, 43],
-  manta: [64, 42], shrimp: [71, 61], wrasse: [84, 58], shark: [90, 19],
-  penguin: [7, 46], petrel: [15, 25], orca: [26, 46], albatross: [39, 34],
+  clownfish: [17, 20], greenTurtle: [23, 46], clam: [35, 50], seahorse: [46, 43],
+  manta: [61, 38], shrimp: [72, 63], wrasse: [84, 58], shark: [90, 19],
+  penguin: [7, 46], petrel: [17, 21], orca: [26, 46], albatross: [39, 34],
   humpback: [46, 60], krill: [62, 61], toothfish: [80, 38], seal: [93, 76],
-  fox: [13, 35], warthog: [14, 59], rhino: [50, 14],
-  lion: [87, 35], secretary: [86, 59], hippo: [49, 40],
+  fox: [13, 38], warthog: [14, 59], rhino: [50, 14],
+  lion: [87, 38], secretary: [86, 59], hippo: [49, 40],
   giraffe: [19, 49], elephant: [51, 49], zebra: [83, 46],
   turtle: [19, 60], otter: [35, 58], kingfisher: [49, 51],
   sloth: [65, 32], frog: [76, 13], monkey: [88, 41],
@@ -64,7 +64,7 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false, coast
   if (loop) overlooks.forEach(({ x, y, name }, i) => {
     const pin = document.getElementById('spot-' + i)!
     pin.textContent = name
-    place(pin, x / 15.36, y / 10.24 - 5)
+    place(pin, x / 15.36, y / 10.24 - (i === 0 ? 5 : 9))
   })
   board.querySelectorAll('button').forEach(button => {
     button.hidden = button.dataset.habitat !== (polar ? coastal : loop ? 'waterhole' : savanna ? 'savanna' : 'river')

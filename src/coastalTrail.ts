@@ -125,18 +125,29 @@ export class CoastalTrail {
   private dive() {
     const g = this.water.clear()
     const { x, y, scaleY: scale } = this.player
-    const cy = y - 202 * scale
-    const r = 94 * scale
-    g.fillStyle(0x66edff, 0.15).fillCircle(x, cy, r)
-    g.lineStyle(5, 0x125664).strokeCircle(x, cy, r)
-    g.lineStyle(2, 0xc3ffff).strokeCircle(x, cy, r)
-    g.fillStyle(0xffffff, 0.8).fillEllipse(x - r * 0.52, cy - r * 0.56, 9, 5)
-    g.fillStyle(0xffba39).fillRoundedRect(x - r * 0.56, cy + r * 0.83, r * 1.12, 7, 3)
-    for (let i = 0; i < 12; i++) {
-      const t = (i / 12 + this.time / 4200) % 1
-      const bx = x + r + 15 * Math.sin(t * 16)
-      const by = cy - t * 360
-      g.lineStyle(2, 0xe0ffff, 0.8 * (1 - t)).strokeCircle(bx, by, 3 + i % 4)
+    // Draw in explorer frame coordinates. The neck seal sits just under
+    // the chin, including when the explorer turns or changes expression.
+    const cy = y - 215 * scale
+    const r = 81
+    const side = this.player.flipX ? 1 : -1
+    g.setPosition(x, cy).setScale(scale)
+    g.fillStyle(0x6aeaff, 0.12).fillCircle(0, 0, r)
+    g.lineStyle(14, 0x124359).strokeCircle(0, 0, r)
+    g.lineStyle(8, 0x39afbc).strokeCircle(0, 0, r)
+    g.lineStyle(3, 0xcaffff).strokeCircle(0, 0, r - 4)
+    g.fillStyle(0x133f50).fillRoundedRect(-54, 59, 108, 24, 10)
+    g.fillStyle(0xffad29).fillRoundedRect(-49, 61, 98, 14, 6)
+    g.fillStyle(0xffea91).fillRoundedRect(-42, 61, 84, 5, 2)
+    g.fillStyle(0x133f50).fillCircle(side * r, 7, 22)
+    g.fillStyle(0xffac22).fillCircle(side * r, 7, 16)
+    g.fillStyle(0xffeb94).fillCircle(side * r, 7, 8)
+    g.lineStyle(7, 0xffffff, 0.82).beginPath().arc(0, 0, 65, 3.75, 4.29).strokePath()
+    g.fillStyle(0xffffff, 0.88).fillCircle(-60, -21, 5)
+    for (let i = 0; i < 7; i++) {
+      const t = (i / 7 + this.time / 3200) % 1
+      const bx = side * (r + 11 + 23 * Math.sin(t * 12))
+      const by = -12 - t * 550
+      g.lineStyle(3, 0xe0ffff, 0.8 * (1 - t)).strokeCircle(bx, by, 7 + i % 4 * 3)
     }
   }
 
