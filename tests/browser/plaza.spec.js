@@ -59,3 +59,40 @@ test('reduced motion supports retrying a blocked gate', async ({ page }) => {
   await gate.tap()
   await expect(page).toHaveTitle(/Coral Reef/)
 })
+
+test('a failed map request reused by a gate reports the error in the plaza', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let release
+  const blocked = new Promise(resolve => { release = resolve })
+  await page.route('**/reef.webp', async route => {
+    await blocked
+    await route.abort()
+  }, { times: 1 })
+  await page.goto('/')
+  await page.locator('#zoo-map').tap()
+  await page.locator('#reef-travel').tap()
+  await expect(page.locator('#travel-status')).toContainText('Opening')
+  await page.locator('#plaza-link').tap()
+  const gate = page.getByRole('button', { name: 'Walk through Coral Reef gate' })
+  await gate.tap()
+  await expect(page.locator('#plaza-status')).toContainText('Opening')
+  release()
+  await expect(page.locator('#plaza-status')).toContainText('retry')
+  await gate.tap()
+  await expect(page).toHaveTitle(/Coral Reef/)
+})
+
+test('opposing keys keep the explorer at the coastal entrance', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await open(page)
+  await page.getByRole('button', { name: 'Walk through Polar Coast gate' }).tap()
+  await expect(page).toHaveTitle(/Polar Coast/)
+  await page.keyboard.down('ArrowLeft')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForTimeout(1600)
+  await expect(page.locator('#plaza')).toBeHidden()
+  await page.keyboard.up('ArrowRight')
+  await expect(page.locator('#plaza')).toBeVisible()
+  await page.keyboard.up('ArrowLeft')
+})
