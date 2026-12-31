@@ -1,8 +1,9 @@
+import { reef, reefPath } from './reef'
 import Phaser from 'phaser'
 import { BridgeWildlife } from './bridgeWildlife'
 import type { Encounter } from './encounter'
 import { walkStep, trailHeight } from './trail'
-import { polarPath as path, coastHeight, coastWidth } from './polarPath'
+import { polarPath, coastHeight, coastWidth } from './polarPath'
 
 export const coast = ([
   { id: 'penguin', name: 'Pogo', species: 'Emperor Penguin', prompt: 'Waddle with me!', sheet: 'ice', frame: 0, x: 184, y: 696, size: 140, stop: 312 },
@@ -13,9 +14,9 @@ export const coast = ([
   { id: 'krill', name: 'Dot', species: 'Antarctic Krill', prompt: 'Zoom in!', sheet: 'ocean', frame: 6, x: 2704, y: 955, size: 116, stop: 2420 },
   { id: 'toothfish', name: 'Finn', species: 'Antarctic Toothfish', prompt: 'Dive deep!', sheet: 'deep', frame: 3, x: 3472, y: 695, size: 145, stop: 3324 },
   { id: 'seal', name: 'Pebble', species: 'Weddell Seal', prompt: 'Flipper wave!', sheet: 'ice', frame: 3, x: 4232, y: 1072, size: 188, stop: 4056 },
-] as const).map(a => ({ ...a, approach: { x: a.stop, y: trailHeight(a.stop, path) } }))
+] as const).map(a => ({ ...a, approach: { x: a.stop, y: trailHeight(a.stop, polarPath) } }))
 
-export class PolarCoast {
+export class CoastalTrail {
   private layer: Phaser.GameObjects.Container
   private player: Phaser.GameObjects.Sprite
   private edges: Phaser.GameObjects.Image[]
@@ -23,22 +24,27 @@ export class PolarCoast {
   private shadow: Phaser.GameObjects.Ellipse
   private water: Phaser.GameObjects.Graphics
   private time = 0
-  private target: number = coast[0].stop
+  private target: number
+  private animals: typeof coast | typeof reef
+  private path: number[][]
   readonly wildlife: BridgeWildlife
 
-  constructor(private scene: Phaser.Scene, encounter: Encounter) {
-    const shore = scene.add.image(0, 0, 'polar').setOrigin(0).setDisplaySize(coastWidth, coastHeight)
-    this.edges = [-coastWidth, coastWidth].map(x => scene.add.image(x, 0, 'polar')
+  constructor(private scene: Phaser.Scene, encounter: Encounter, readonly kind: 'polar' | 'reef') {
+    this.animals = kind === 'reef' ? reef : coast
+    this.path = kind === 'reef' ? reefPath : polarPath
+    this.target = this.animals[0].stop
+    const shore = scene.add.image(0, 0, kind).setOrigin(0).setDisplaySize(coastWidth, coastHeight)
+    this.edges = [-coastWidth, coastWidth].map(x => scene.add.image(x, 0, kind)
       .setOrigin(0).setDisplaySize(coastWidth, coastHeight).setFlipX(true))
-    const windows = coast
+    const windows = kind === 'reef' ? [] : coast
       .filter(a => a.id === 'krill' || a.id === 'toothfish')
       .map(a => scene.add.circle(a.x, a.y - 39, 88, 0x085984, 0.78).setStrokeStyle(5, 0xffedb1))
     this.layer = scene.add.container(0, 0, [shore, ...this.edges, ...windows]).setDepth(2)
-    this.wildlife = new BridgeWildlife(scene, this.layer, encounter, p => this.go(p.x), coast)
+    this.wildlife = new BridgeWildlife(scene, this.layer, encounter, p => this.go(p.x), this.animals)
     this.water = scene.add.graphics()
-    this.player = scene.add.sprite(this.target, coast[0].approach.y, 'explorer').setOrigin(0.5, 0.97)
-    this.shadow = scene.add.ellipse(this.target, coast[0].approach.y, 56, 11, 0x452510, 0.32)
-    this.layer.add([this.water, this.shadow, this.player])
+    this.player = scene.add.sprite(this.target, this.animals[0].approach.y, 'explorer').setOrigin(0.5, 0.97)
+    this.shadow = scene.add.ellipse(this.target, this.animals[0].approach.y, 56, 11, 0x452510, 0.32)
+    this.layer.add(kind === 'reef' ? [this.shadow, this.player, this.water] : [this.water, this.shadow, this.player])
   }
 
   get active() { return this.layer.visible }
@@ -53,16 +59,16 @@ export class PolarCoast {
 
   go(x: number) {
     this.wildlife.cancelVisit()
-    this.target = Phaser.Math.Clamp(x, path[0][0], path[path.length - 1][0])
+    this.target = Phaser.Math.Clamp(x, this.path[0][0], this.path[this.path.length - 1][0])
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.player.x = this.target
   }
 
   update(delta: number, left: boolean, right: boolean, reduced: boolean) {
     delta = Math.min(delta, 50)
     if (left || right) this.wildlife.cancelVisit()
-    const step = walkStep(this.x, this.target, delta, left, right, path)
+    const step = walkStep(this.x, this.target, delta, left, right, this.path)
     const moving = this.x !== step.x && !reduced
-    const y = trailHeight(step.x, path)
+    const y = trailHeight(step.x, this.path)
     if (moving) {
       const steep = Math.abs(y - this.player.y) > Math.abs(step.x - this.x)
       this.player.play(steep ? (y < this.player.y ? 'north' : 'south') : 'walk', true)
@@ -76,7 +82,7 @@ export class PolarCoast {
 
     // Ease the framing toward the viewing side of each bend. On the far
     // bank an animal can be below the explorer as well as above her.
-    const stop = coast.find(a => Math.abs(a.stop - this.x) < 180)
+    const stop = this.animals.find(a => Math.abs(a.stop - this.x) < 180)
     const weight = stop ? Phaser.Math.Clamp((180 - Math.abs(stop.stop - this.x)) / 76, 0, 1) : 0
     const lift = stop?.id === 'petrel' || stop?.id === 'albatross' ? 46 : 0
     const upper = Math.min(y - 130, stop ? stop.y - stop.size - lift : y)
@@ -104,11 +110,30 @@ export class PolarCoast {
     this.wildlife.update(this.player, center, width, height, zoom, delta, reduced)
     this.wildlife.faceResident(this.player, delta, reduced, moving)
     this.player.setScale(Math.min(width, height) <= 640 ? 0.32 : 0.38)
-    this.ripples(reduced ? 0 : delta)
+    this.time += reduced ? 0 : delta
+    if (this.kind === 'reef') this.dive()
+    else this.ripples()
   }
 
-  private ripples(delta: number) {
-    this.time += delta
+  private dive() {
+    const g = this.water.clear()
+    const { x, y, scaleY: scale } = this.player
+    const cy = y - 202 * scale
+    const r = 94 * scale
+    g.fillStyle(0x66edff, 0.15).fillCircle(x, cy, r)
+    g.lineStyle(5, 0x125664).strokeCircle(x, cy, r)
+    g.lineStyle(2, 0xc3ffff).strokeCircle(x, cy, r)
+    g.fillStyle(0xffffff, 0.8).fillEllipse(x - r * 0.52, cy - r * 0.56, 9, 5)
+    g.fillStyle(0xffba39).fillRoundedRect(x - r * 0.56, cy + r * 0.83, r * 1.12, 7, 3)
+    for (let i = 0; i < 12; i++) {
+      const t = (i / 12 + this.time / 4200) % 1
+      const bx = x + r + 15 * Math.sin(t * 16)
+      const by = cy - t * 360
+      g.lineStyle(2, 0xe0ffff, 0.8 * (1 - t)).strokeCircle(bx, by, 3 + i % 4)
+    }
+  }
+
+  private ripples() {
     const g = this.water.clear()
     for (const a of coast) {
       if (a.sheet !== 'ocean' || a.id === 'krill') continue

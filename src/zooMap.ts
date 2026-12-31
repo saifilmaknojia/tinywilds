@@ -1,3 +1,4 @@
+import { reefPath } from './reef'
 import { coastWidth, coastHeight, polarPath } from './polarPath'
 import { overlooks } from './bridgePath'
 import { savannaTrail } from './savanna'
@@ -12,6 +13,8 @@ const river = [
   [950, 35, 74], [1130, 42, 74], [1310, 50, 69], [1605, 55, 68],
 ]
 const pins = {
+  clownfish: [14, 20], greenTurtle: [23, 46], clam: [35, 50], seahorse: [46, 43],
+  manta: [64, 42], shrimp: [71, 61], wrasse: [84, 58], shark: [90, 19],
   penguin: [7, 46], petrel: [15, 25], orca: [26, 46], albatross: [39, 34],
   humpback: [46, 60], krill: [62, 61], toothfish: [80, 38], seal: [93, 76],
   fox: [13, 35], warthog: [14, 59], rhino: [50, 14],
@@ -31,7 +34,7 @@ function place(element: HTMLElement, x: number, y: number) {
   element.style.top = y + '%'
 }
 
-export function addPin(animal: Animal, visit: () => void, habitat: 'river' | 'savanna' | 'waterhole' | 'polar' = 'river') {
+export function addPin(animal: Animal, visit: () => void, habitat: 'river' | 'savanna' | 'waterhole' | 'polar' | 'reef' = 'river') {
   const button = document.createElement('button')
   button.dataset.habitat = habitat
   button.className = 'resident'
@@ -48,7 +51,9 @@ export function addPin(animal: Animal, visit: () => void, habitat: 'river' | 'sa
   board.append(button)
 }
 
-export function openGuide(riverX: number, bridge?: Point, savanna = false, polar = false) {
+export function openGuide(riverX: number, bridge?: Point, savanna = false, coastal?: 'polar' | 'reef') {
+  const polar = !!coastal
+  board.classList.toggle('reef', coastal === 'reef')
   const loop = savanna && !!bridge
   board.classList.toggle('plains', savanna || polar)
   board.classList.toggle('coast', polar)
@@ -62,13 +67,13 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false, polar
     place(pin, x / 15.36, y / 10.24 - 5)
   })
   board.querySelectorAll('button').forEach(button => {
-    button.hidden = button.dataset.habitat !== (polar ? 'polar' : loop ? 'waterhole' : savanna ? 'savanna' : 'river')
+    button.hidden = button.dataset.habitat !== (polar ? coastal : loop ? 'waterhole' : savanna ? 'savanna' : 'river')
   })
   const here = document.getElementById('here')!
   let x, y
   if (polar) {
     x = riverX / coastWidth * 100
-    y = trailHeight(riverX, polarPath) / coastHeight * 100
+    y = trailHeight(riverX, coastal === 'reef' ? reefPath : polarPath) / coastHeight * 100
   } else if (savanna && !loop) {
     x = riverX / 1672 * 100
     y = (trailHeight(riverX, savannaTrail) - 52.5) / 836 * 100
@@ -84,7 +89,7 @@ export function openGuide(riverX: number, bridge?: Point, savanna = false, polar
     y = y1 + (y2 - y1) * t
   }
   place(here, x, y)
-  document.getElementById('area')!.textContent = polar ? 'Polar Coast' : loop ? 'Waterhole Trail' : savanna ? 'African Savanna' : bridge ? 'Twin Bridges' : 'Tropical River'
+  document.getElementById('area')!.textContent = coastal === 'reef' ? 'Coral Reef' : polar ? 'Polar Coast' : loop ? 'Waterhole Trail' : savanna ? 'African Savanna' : bridge ? 'Twin Bridges' : 'Tropical River'
   guide.showModal()
   const view = board.parentElement!
   view.scrollLeft = board.clientWidth * x / 100 - view.clientWidth / 2

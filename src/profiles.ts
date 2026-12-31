@@ -1,3 +1,4 @@
+import { reefProfiles } from './reefProfiles'
 import { polarProfiles } from './polarProfiles'
 import { waterholeProfiles } from './waterholeProfiles'
 import { prepareCall } from './calls'
@@ -7,6 +8,7 @@ import { Leaf, MapPin, Waves, Footprints, createElement } from 'lucide'
 // use negative latitude for north. See README for sources and limitations.
 export const profiles = {
   ...waterholeProfiles,
+  ...reefProfiles,
   ...polarProfiles,
   giraffe: {
     viewBox: '14 -19 46 42',
@@ -276,6 +278,9 @@ const field = (id: string) => profile.querySelector<HTMLElement>('#' + id)!
 profile.querySelector<HTMLButtonElement>('.close-card')!.onclick = () => profile.close()
 
 export function portraitSheet(id: keyof typeof profiles) {
+  if (id === 'clownfish' || id === 'greenTurtle' || id === 'shark') return 'url(/lagoon.webp)'
+  if (id === 'seahorse' || id === 'clam' || id === 'manta') return 'url(/coral.webp)'
+  if (id === 'shrimp' || id === 'wrasse') return 'url(/shallows.webp)'
   if (id === 'penguin' || id === 'seal' || id === 'petrel') return 'url(/ice.webp)'
   if (id === 'orca' || id === 'humpback' || id === 'krill') return 'url(/ocean.webp)'
   if (id === 'albatross' || id === 'toothfish') return 'url(/deep.webp)'
@@ -287,6 +292,8 @@ export function portraitSheet(id: keyof typeof profiles) {
 }
 
 const places: Record<keyof typeof profiles, string> = {
+  clownfish: 'Southeast Asia & nearby seas', greenTurtle: 'Warm oceans worldwide', clam: 'Indo-Pacific',
+  seahorse: 'Indo-Pacific', manta: 'Indo-Pacific', shrimp: 'Indo-Pacific', wrasse: 'Indo-Pacific', shark: 'Indo-Pacific',
   penguin: 'Antarctica', seal: 'Antarctica', petrel: 'Antarctica', krill: 'Southern Ocean',
   orca: 'Oceans worldwide', humpback: 'Oceans worldwide', toothfish: 'Southern Ocean', albatross: 'Southern oceans',
   giraffe: 'East Africa', elephant: 'Sub-Saharan Africa', zebra: 'East & Southern Africa',
@@ -303,9 +310,10 @@ function showRange(id: keyof typeof profiles) {
   const zoom = field('range-zoom')
   field('range-place').textContent = places[id]
   const polar = id in polarProfiles
-  field('region').setAttribute('clip-path', polar ? 'none' : 'url(#coast)')
-  field('region').setAttribute('mask', polar ? 'url(#sea)' : 'none')
-  profile.querySelector('figcaption')!.textContent = polar ? 'Southern waters this animal visits' : 'Approximate native range'
+  const marine = polar || id in reefProfiles
+  field('region').setAttribute('clip-path', marine ? 'none' : 'url(#coast)')
+  field('region').setAttribute('mask', marine ? 'url(#sea)' : 'none')
+  profile.querySelector('figcaption')!.textContent = polar ? 'Southern waters this animal visits' : marine ? 'Broad ocean region · scattered habitats' : 'Approximate native range'
   field('region').setAttribute('d', info.region)
   function render(close: boolean) {
     map.setAttribute('viewBox', close ? info.viewBox : polar ? '-180 -86 360 176' : '-180 -86 360 156')
