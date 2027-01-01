@@ -54,7 +54,7 @@ test('reaction poses stay planted, face the animal and give way to walking', asy
 })
 
 test('the river explorer greets Fern from either side and reacts to a discovery', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#markers button')).toHaveCount(3)
   await page.keyboard.down('ArrowRight')
   await page.waitForFunction(() => window.river.nearby === 0)

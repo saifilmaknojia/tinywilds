@@ -14,7 +14,7 @@ test('habitats load on demand and remember both trails and the bridge loop', asy
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const files = []
   page.on('request', r => { if (/\/(savanna|plains)\.webp/.test(r.url())) files.push(r.url()) })
-  await page.goto('/')
+  await page.goto('/#river')
   const x = () => page.evaluate(() => window.river.explorer.x)
   await page.getByTitle('Pip the Otter').tap()
   await page.locator('#done').tap()
@@ -49,7 +49,7 @@ test('habitats load on demand and remember both trails and the bridge loop', asy
 test('all three map visits offer discoveries, native ranges, sources and a quiz', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 720 })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   await page.locator('#grasslands').tap()
   for (const [name, species, answer, range] of [
@@ -77,7 +77,7 @@ test('all three map visits offer discoveries, native ranges, sources and a quiz'
 })
 
 test('the savanna walk greets each animal and continues onto the waterhole loop', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   await page.locator('#grasslands').tap()
   await page.evaluate(() => {
@@ -100,7 +100,7 @@ test('the savanna walk greets each animal and continues onto the waterhole loop'
 
 test('failed habitat downloads keep the river playable and allow retry', async ({ page }) => {
   await page.route('**/plains.webp', route => route.abort())
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').click()
   await page.locator('#travel').press('Enter')
   await expect(page.locator('#travel-status')).toContainText('retry')
@@ -121,7 +121,7 @@ test('a short screen can close the map and resume a pending download', async ({ 
     await pending
     await route.continue()
   }, { times: 1 })
-  await page.goto('/')
+  await page.goto('/#river')
   const map = page.locator('#zoo-map')
   const trip = page.locator('#travel')
   const close = page.getByRole('button', { name: 'Close map' })
@@ -148,7 +148,7 @@ test('a short screen can close the map and resume a pending download', async ({ 
 
 test('reduced motion shows the savanna discovery prompt without a greeting', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   await page.locator('#grasslands').tap()
   await page.evaluate(() => {
@@ -169,7 +169,7 @@ test('a stalled savanna download times out and allows another trip', async ({ pa
     await stalled
     await route.abort()
   }, { times: 1 })
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   await page.locator('#travel').tap()
   try {
@@ -183,7 +183,7 @@ test('a stalled savanna download times out and allows another trip', async ({ pa
 
 test('Waterhole Trail and Twin Bridges remember independent walking positions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   const map = page.locator('#zoo-map')
   const position = () => page.evaluate(() => window.river.bridges.position)
   await page.locator('#cross').tap()
@@ -211,7 +211,7 @@ for (const [width, height] of [[640, 250], [844, 390]]) {
   test(`landscape phones show the marker and close button at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/#river')
     await travel(page, true)
     await page.locator('#zoo-map').tap()
     await expect(page.locator('#here')).toBeInViewport({ ratio: 1 })
@@ -226,7 +226,7 @@ for (const [width, height] of [[640, 250], [844, 390]]) {
 test('all six Waterhole residents offer discoveries, profiles and quizzes on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   for (const [name, species, answer] of [
     ['Rafi', 'Lion', 'A pride'], ['Bibi', 'Common hippopotamus', 'To breathe air'],
@@ -255,7 +255,7 @@ test('all six Waterhole residents offer discoveries, profiles and quizzes on a p
 })
 
 test('a Waterhole animal can be tapped again for a new reaction and left on foot', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   const marker = page.getByRole('button', { name: /Meet Tamu/ })
   await marker.tap()
@@ -273,7 +273,7 @@ test('a Waterhole animal can be tapped again for a new reaction and left on foot
 test('Savanna starts at a three-way fork and the range map switches scale', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, true)
   await expect(page.locator('#fork button')).toHaveCount(3)
   await page.locator('#deck').tap()

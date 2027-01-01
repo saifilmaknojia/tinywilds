@@ -612,6 +612,35 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   .polar #boop::before { width: 32px; height: 30px; top: -5px; }
 }
 
+#plaza:has(#entrance:not([hidden])) > :not(#entrance) { display: none; }
+#plaza:has(#entrance:not([hidden]))::before { background-image: url('/entrance.webp'); }
+#entrance:not([hidden]) { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+#approach {
+  position: relative; width: min(175vw, 124.16dvh); aspect-ratio: 1254 / 1010;
+  background: url('/entrance.webp') center / 100% 100%; cursor: pointer;
+}
+#approach::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; background: inherit;
+  clip-path: polygon(33% 12%, 67% 12%, 67% 34%, 61% 31%, 55% 29%, 50% 28.8%, 45% 29%, 39% 31%, 33% 34%);
+}
+#visitor {
+  position: absolute; left: 50%; width: 8.4%; aspect-ratio: 148 / 288;
+  translate: -50% -95%; background: url('/vertical.webp') 0 100% / 583.784% 200%;
+  pointer-events: none;
+}
+#visitor::after { content: ''; position: absolute; inset: 91% 20% 1%; background: #56300f45; border-radius: 50%; }
+#enter-zoo, #main-gate {
+  position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: auto;
+  padding-inline: 18px; background: var(--gold); font-size: clamp(16px, 3vmin, 22px);
+}
+#enter-zoo { z-index: 3; }
+#main-gate { bottom: auto; top: max(8px, env(safe-area-inset-top)); font-size: 15px; height: 40px; }
+
+@media (max-width: 380px), (orientation: landscape) and (max-height: 510px) {
+  #enter-zoo { right: 10px; padding-inline: 10px; }
+  #main-gate { height: 32px; padding-inline: 8px; font-size: 13px; }
+}
+
 #plaza-link { width: auto; padding: 0 14px; background: var(--gold); font-size: 17px; height: 42px; }
 .in-plaza main > :not(#plaza, #stick) { visibility: hidden; }
 #plaza:not([hidden]) {
@@ -646,7 +675,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   text-align: center; background: #123e33ed; color: var(--cream); border-radius: 18px;
 }
 @media (orientation: portrait) {
-  #plaza-status:not(:empty) { top: 6%; bottom: auto; max-width: 82%; }
+  #plaza-status:not(:empty) { top: 14%; bottom: auto; max-width: 82%; }
   #square { aspect-ratio: 1.24; background-size: 100% 100%; }
 }
 @media (max-width: 510px) {

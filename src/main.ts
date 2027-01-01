@@ -180,7 +180,7 @@ class River extends Phaser.Scene {
     window.addEventListener('keydown', event => {
       if (guide.open || help.open || profile.open || event.repeat) return
       if (this.plaza.active) {
-        if (event.key === 'Escape') this.plaza.close()
+        if (event.key === 'Escape') this.plaza.dismiss()
         return
       }
       if (this.polar?.active) {
@@ -227,10 +227,15 @@ class River extends Phaser.Scene {
     this.visit(0, false)
     document.body.classList.remove('loading')
     if (location.hash === '#bridges') this.openBridges()
+    else if (location.hash !== '#river') {
+      setRiverSound(false)
+      this.plaza.start()
+    }
   }
 
   private openPlaza() {
     this.stick.release()
+    setRiverSound(false)
     this.exitHold = 0
     this.plaza.open(this.polar?.active ? this.polar.kind : this.habitat)
   }
@@ -247,6 +252,7 @@ class River extends Phaser.Scene {
     const status = document.getElementById('travel-status')!
     this.plaza = new Plaza(target => visit(target), () => {
       resetTravel()
+      setRiverSound(!this.polar?.active && !this.savanna)
       this.stick.release()
       document.getElementById('zoo-map')!.focus({ preventScroll: true })
     })

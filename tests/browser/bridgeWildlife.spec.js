@@ -53,7 +53,7 @@ test('steering away cancels a visit and returning triggers a greeting', async ({
 
 test('Escape restores visible focus from bridge wildlife controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   const cross = page.locator('#cross')
   for (const control of ['#boop', '#another', '#wildlife button:first-child']) {
     await cross.press('Enter')

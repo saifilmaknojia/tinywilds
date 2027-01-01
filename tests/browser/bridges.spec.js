@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('continue past Sky, cross the lower bridge and return to the animal trail', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#cross').click()
   await page.keyboard.down('d')
   await page.waitForFunction(() => window.river.bridges.explorer.x > 580)

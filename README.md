@@ -55,9 +55,13 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
+Open the local URL printed by Vite. You start outside the **Tiny Wilds** gate. Hold ↑ or W, push the joystick up, tap the arch or choose **Enter Tiny Wilds**. At the fountain, choose any of the four habitats. Follow the south path or choose **Main gate** to walk back out.
+
+![The explorer facing the Tiny Wilds gate](docs/entrance.jpg)
+
+To go straight to Tropical River or Twin Bridges, use `/#river` or `/#bridges`. On the river trail, hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, drag the joystick to walk and lift your finger to stop. Tap the path to walk there.
-Select an animal to visit its deck, then choose Animal Facts to read its profile. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the entrance.
+Select an animal to visit its deck, then choose Animal Facts to read its profile. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the river trailhead.
 
 ### Twin Bridges
 

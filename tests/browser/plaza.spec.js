@@ -9,7 +9,7 @@ async function open(page) {
 }
 
 test('walk through all four gates and arrive at the start of each trail', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   for (const [name, width, height] of [
     ['African Savanna', 1280, 800], ['Polar Coast', 640, 250],
     ['Coral Reef', 320, 568], ['Tropical River', 844, 390],
@@ -30,7 +30,7 @@ test('walk through all four gates and arrive at the start of each trail', async 
 })
 
 test('walk out of the river, interrupt a gate walk and return on Escape', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#zoo-map')).toBeVisible()
   await page.keyboard.down('ArrowLeft')
   await expect(page.locator('#square')).toBeVisible()
@@ -51,7 +51,7 @@ test('walk out of the river, interrupt a gate walk and return on Escape', async 
 test('reduced motion supports retrying a blocked gate', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/reef.webp', r => r.abort(), { times: 1 })
-  await page.goto('/')
+  await page.goto('/#river')
   await open(page)
   const gate = page.getByRole('button', { name: 'Walk through Coral Reef gate' })
   await gate.tap()
@@ -68,7 +68,7 @@ test('a failed map request reused by a gate reports the error in the plaza', asy
     await blocked
     await route.abort()
   }, { times: 1 })
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   await page.locator('#reef-travel').tap()
   await expect(page.locator('#travel-status')).toContainText('Opening')
@@ -84,7 +84,7 @@ test('a failed map request reused by a gate reports the error in the plaza', asy
 
 test('opposing keys keep the explorer at the coastal entrance', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   await open(page)
   await page.getByRole('button', { name: 'Walk through Polar Coast gate' }).tap()
   await expect(page).toHaveTitle(/Polar Coast/)
