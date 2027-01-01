@@ -7,7 +7,7 @@ test('the four connected stops stay in reach and highlight the current habitat',
   page.on('request', req => {
     if (/\/(savanna|polar|reef|habitats)\.webp$/.test(req.url())) art.push(req.url().split('/').pop())
   })
-  await page.goto('/')
+  await page.goto('/#river')
   await expect(page.locator('#zoo-map')).toBeVisible()
   expect(art).toEqual([])
   const stops = page.locator('#destinations button')

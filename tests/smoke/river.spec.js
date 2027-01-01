@@ -19,7 +19,9 @@ test('walk past three greetings and read all three profiles in the published gam
   })
   const response = await page.goto(baseURL)
   expect(response?.ok()).toBe(true)
-  await expect(page.locator('#scene canvas')).toBeVisible()
+  await page.getByRole('button', { name: /Enter Tiny Wilds/ }).click()
+  await page.getByRole('button', { name: 'Walk through Tropical River gate' }).click()
+  await expect(page.locator('#scene canvas')).toBeVisible({ timeout: 20000 })
   await expect(page.locator('#markers button')).toHaveCount(3)
   expect(await page.evaluate(() => 'river' in window)).toBe(false)
 

@@ -9,7 +9,7 @@ async function travel(page, label) {
 }
 
 test('all eight reef stops have discoveries, profiles, maps and quizzes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Coral Reef')
   let previousX = 0
   for (const [name, species, answer] of [
@@ -63,7 +63,7 @@ test('reef assets load on demand and each coastal route keeps its position', asy
   page.on('request', req => {
     if (/\/(reef|lagoon|coral|shallows)\.webp$/.test(req.url())) assets.push(req.url())
   })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Polar Coast')
   expect(assets).toHaveLength(0)
   await travel(page, 'Visit Coral Reef')

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.use({ hasTouch: true, viewport: { width: 390, height: 720 } })
 
 test('map pins leave room for one another across the four habitats', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   for (const target of ['reef', 'polar', 'savanna', 'river']) {
     await page.locator(`#destinations [data-place="${target}"]`).tap()
@@ -30,7 +30,7 @@ test('map pins leave room for one another across the four habitats', async ({ pa
 })
 
 test('Zest swims sideways and the hit target follows, including after motion is reduced', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   await page.locator('#reef-travel').tap()
   const marker = page.getByRole('button', { name: /Meet Zest/ })
@@ -54,7 +54,7 @@ test('Zest swims sideways and the hit target follows, including after motion is 
 
 test('Waterhole needs no vertical scroll on a 320 × 568 phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   await page.locator('#travel').tap()
   await expect(page.locator('#guide')).toBeHidden()

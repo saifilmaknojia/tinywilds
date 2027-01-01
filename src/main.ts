@@ -1,4 +1,5 @@
 import { Plaza, type Destination } from './plaza'
+import { connectViews } from './crossing'
 import { reef } from './reef'
 import { coast, CoastalTrail } from './coastalTrail'
 import { herd } from './waterhole'
@@ -180,7 +181,7 @@ class River extends Phaser.Scene {
     window.addEventListener('keydown', event => {
       if (guide.open || help.open || profile.open || event.repeat) return
       if (this.plaza.active) {
-        if (event.key === 'Escape') this.plaza.close()
+        if (event.key === 'Escape') this.plaza.dismiss()
         return
       }
       if (this.polar?.active) {
@@ -227,10 +228,20 @@ class River extends Phaser.Scene {
     this.visit(0, false)
     document.body.classList.remove('loading')
     if (location.hash === '#bridges') this.openBridges()
+    else if (location.hash !== '#river') {
+      setRiverSound(false)
+      this.plaza.start()
+    }
+    connectViews(this, () => {
+      if (this.plaza.active) return 'plaza'
+      if (this.polar?.active) return this.polar.kind
+      return this.bridges.active ? this.habitat + '-bridges' : this.habitat
+    }, this.reducedMotion)
   }
 
   private openPlaza() {
     this.stick.release()
+    setRiverSound(false)
     this.exitHold = 0
     this.plaza.open(this.polar?.active ? this.polar.kind : this.habitat)
   }
@@ -245,10 +256,14 @@ class River extends Phaser.Scene {
     }
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#destinations button'))
     const status = document.getElementById('travel-status')!
-    this.plaza = new Plaza(target => visit(target), () => {
+    this.plaza = new Plaza(target => visit(target), hide => {
       resetTravel()
+      setRiverSound(!this.polar?.active && !this.savanna)
       this.stick.release()
-      document.getElementById('zoo-map')!.focus({ preventScroll: true })
+      this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        hide()
+        if (!this.plaza.active) document.getElementById('zoo-map')!.focus({ preventScroll: true })
+      })
     })
     document.getElementById('plaza-link')!.onclick = () => {
       guide.close()
@@ -569,7 +584,8 @@ class River extends Phaser.Scene {
     if (this.plaza.active) {
       this.plaza.update(delta, Number(keys.RIGHT.isDown || keys.D.isDown) - Number(keys.LEFT.isDown || keys.A.isDown) || dir.x,
         Number(keys.DOWN.isDown || keys.S.isDown) - Number(keys.UP.isDown || keys.W.isDown) || dir.y, this.reducedMotion.matches)
-      return
+      // A cached gate can finish travel during this tick. Set up its camera before rendering.
+      if (this.plaza.active) return
     }
     if (this.polar?.active) {
       const k = this.keys

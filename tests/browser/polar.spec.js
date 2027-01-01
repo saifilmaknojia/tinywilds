@@ -9,7 +9,7 @@ async function travel(page, label) {
 }
 
 test('all eight coastal stops have discoveries, profiles, maps and quizzes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Polar Coast')
   let previousX = 0
   for (const [name, species, answer] of [
@@ -47,7 +47,7 @@ test('all eight coastal stops have discoveries, profiles, maps and quizzes', asy
 
 test('walk the deck, return to both loops and remember the coast', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#cross').tap()
   await page.locator('#upper').press('Enter')
   await expect(page.locator('#boop')).toHaveAccessibleName(/Bean/)
@@ -72,7 +72,7 @@ test('walk the deck, return to both loops and remember the coast', async ({ page
 test('coast artwork loads on demand and retries a failed sheet', async ({ page }) => {
   let requests = 0
   await page.route('**/ocean.webp', route => ++requests === 1 ? route.abort() : route.continue())
-  await page.goto('/')
+  await page.goto('/#river')
   await page.locator('#zoo-map').tap()
   expect(requests).toBe(0)
   await page.locator('#polar-travel').tap()
@@ -84,7 +84,7 @@ test('coast artwork loads on demand and retries a failed sheet', async ({ page }
 
 test('compact landscape keeps the map and prompt clear of nearby animals', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 250 })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Polar Coast')
   const prompt = page.locator('#boop')
   await expect(prompt).toHaveAccessibleName(/Pogo/)
@@ -109,7 +109,7 @@ test('compact landscape keeps the map and prompt clear of nearby animals', async
 for (const [width, height] of [[320, 568], [2560, 300]]) {
   test(`coastal activities keep the explorer above controls at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/')
+    await page.goto('/#river')
     await travel(page, 'Visit Polar Coast')
     await page.getByRole('button', { name: /Meet Pogo/ }).tap()
     await expect(page.locator('#actions')).toBeVisible()
@@ -124,7 +124,7 @@ for (const [width, height] of [[320, 568], [2560, 300]]) {
 
 test('Flurry stays visible and opens Play & Learn on a short landscape phone', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 240 })
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Polar Coast')
   const bird = page.getByRole('button', { name: /Meet Flurry/ })
   await bird.tap()
@@ -142,7 +142,7 @@ test('Flurry stays visible and opens Play & Learn on a short landscape phone', a
 })
 
 test('the panorama edges cover wide windows when a bird visit resizes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   await travel(page, 'Visit Polar Coast')
   for (const name of ['Flurry', 'Gale']) {
     await page.setViewportSize({ width: 844, height: 390 })
