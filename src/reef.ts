@@ -10,7 +10,7 @@ export const reefPath = [
 ].map(([x, y]) => [x * 4, y * 4])
 
 export const reef = ([
-  { id: 'clownfish', name: 'Zest', species: 'Ocellaris Clownfish', prompt: 'Wiggle along!', sheet: 'lagoon', frame: 0, x: 664, y: 390, size: 147, stop: 532 },
+  { id: 'clownfish', name: 'Zest', species: 'Ocellaris Clownfish', prompt: 'Wiggle along!', sheet: 'lagoon', frame: 0, x: 818, y: 358, size: 147, stop: 577 },
   { id: 'greenTurtle', name: 'Kelp', species: 'Green Sea Turtle', prompt: 'Flipper five!', sheet: 'lagoon', frame: 3, x: 1016, y: 787, size: 205, stop: 912 },
   { id: 'clam', name: 'Opal', species: 'Giant Clam', prompt: 'Peek inside!', sheet: 'coral', frame: 3, x: 1552, y: 798, size: 180, stop: 1396 },
   { id: 'seahorse', name: 'Curl', species: 'Yellow Seahorse', prompt: 'Tail twirl!', sheet: 'coral', frame: 0, x: 2020, y: 704, size: 131, stop: 2192 },

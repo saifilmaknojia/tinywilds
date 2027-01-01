@@ -163,6 +163,17 @@ export class BridgeWildlife {
       if (animal.id === 'hippo') pose = idle || greeting ? 2 : 0
       const sprite = this.sprites[i].setY(y).setRotation(0).setFrame(frame + pose)
       if ('underwater' in animal && animal.id !== 'clam' && !reduced) sprite.y += 7 * Math.sin(this.idleTime / 670 + i)
+      if (animal.id === 'clownfish') {
+        // Swim a small oval over open water. Ease into each turn, keeping
+        // the touch target and speech bubble aligned with the moving fish.
+        const phase = reduced ? 0 : this.idleTime / 1470
+        const heading = Math.cos(phase)
+        sprite.x = x - 48 * Math.sin(phase)
+        sprite.y = y + 13 * (Math.cos(phase) - 1)
+        sprite.setFlipX(heading >= 0)
+        sprite.displayWidth = size * (0.5 + 0.5 * Math.min(1, Math.abs(heading) * 3))
+        sprite.rotation = 0.08 * Math.sin(phase * 2)
+      }
       if (i === near && this.action) {
         this.activity.update(delta, reduced, (action, t) => {
           if ('underwater' in animal) {
@@ -175,7 +186,7 @@ export class BridgeWildlife {
             }
             for (let j = -2; j <= 2; j++) {
               this.effects.lineStyle(3, action === 'sparkles' ? 0xffef86 : 0xcaffff, beat)
-                .strokeCircle(x + j * 23, y - size * 0.62 - (120 - j * j * 11) * t, 6 * beat)
+                .strokeCircle(sprite.x + j * 23, y - size * 0.62 - (120 - j * j * 11) * t, 6 * beat)
             }
           } else if ('stop' in animal) {
             const beat = Math.sin(Math.PI * t)
@@ -192,7 +203,7 @@ export class BridgeWildlife {
           else perform(this.effects, sprite, animal, action, t)
         })
       }
-      const px = width / 2 + (x - center.x) * zoom
+      const px = width / 2 + (sprite.x - center.x) * zoom
       const py = height / 2 + (sprite.y - center.y) * zoom
       const hit = Math.max(44, size * zoom)
       const marker = this.markers[i]

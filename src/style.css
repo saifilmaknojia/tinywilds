@@ -705,3 +705,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #square button { height: 32px; font-size: 12px; }
   #plaza-status:not(:empty) { font-size: 13px; bottom: 5px; }
 }
+
+@media (max-height: 600px) and (orientation: portrait) {
+  #guide:has(.waterhole) p { display: none; }
+  #guide:has(.waterhole) .guide-heading { padding-block: 4px; }
+  #guide:has(.waterhole) #destinations { margin-bottom: 6px; }
+}
+#park.waterhole button:not(.resident) { white-space: nowrap; }
