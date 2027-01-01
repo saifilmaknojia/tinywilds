@@ -62,19 +62,40 @@ test('the arch stays up until the plaza image is ready, even after a failed requ
   await expect(page.locator('#entrance')).toBeHidden()
 })
 
-test('gate and plaza reveal the next view without dimming the whole screen', async ({ page }) => {
+test('gate and plaza switch directly without a screen wipe or fade', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
-    window.reveals = []
-    document.addEventListener('animationstart', event => {
-      if (event.animationName !== 'leave-gate') return
-      const style = getComputedStyle(event.target)
-      window.reveals.push([event.target.id, style.opacity, style.clipPath !== 'none'])
-    })
+    window.effects = []
+    const record = event => {
+      if (['entrance', 'plaza', 'square'].includes(event.target.id)) {
+        window.effects.push(event.animationName || event.propertyName)
+      }
+    }
+    document.addEventListener('animationstart', record)
+    document.addEventListener('transitionstart', record)
   })
   await page.locator('#enter-zoo').click()
   await page.getByRole('button', { name: /Walk through Tropical/ }).click()
-  await expect.poll(() => page.evaluate(() => window.reveals), { timeout: 18000 })
-    .toEqual([['entrance', '1', true], ['plaza', '1', true]])
-  await expect(page.locator('#plaza')).toBeHidden()
+  await expect(page.locator('#plaza')).toBeHidden({ timeout: 18000 })
+  await expect(page.locator('#scene canvas')).toBeVisible()
+  expect(await page.evaluate(() => window.effects)).toEqual([])
+})
+
+test('a stalled plaza download offers another attempt', async ({ page }) => {
+  let release
+  const stalled = new Promise(resolve => { release = resolve })
+  await page.route('**/plaza.webp', async route => {
+    await stalled
+    await route.abort()
+  }, { times: 1 })
+  await page.goto('/')
+  await page.locator('#enter-zoo').click()
+  try {
+    await expect(page.locator('#enter-zoo')).toHaveText('Retry plaza', { timeout: 30000 })
+    await expect(page.locator('#approach')).toBeVisible()
+  } finally {
+    release()
+  }
+  await page.locator('#enter-zoo').click()
+  await expect(page.locator('#square > img')).toBeVisible()
 })

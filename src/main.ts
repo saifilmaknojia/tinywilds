@@ -256,11 +256,14 @@ class River extends Phaser.Scene {
     }
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#destinations button'))
     const status = document.getElementById('travel-status')!
-    this.plaza = new Plaza(target => visit(target), () => {
+    this.plaza = new Plaza(target => visit(target), hide => {
       resetTravel()
       setRiverSound(!this.polar?.active && !this.savanna)
       this.stick.release()
-      document.getElementById('zoo-map')!.focus({ preventScroll: true })
+      this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        hide()
+        if (!this.plaza.active) document.getElementById('zoo-map')!.focus({ preventScroll: true })
+      })
     })
     document.getElementById('plaza-link')!.onclick = () => {
       guide.close()

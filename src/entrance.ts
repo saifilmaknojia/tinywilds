@@ -15,9 +15,6 @@ export class Entrance {
   private north = true
 
   constructor(private arrive: () => void) {
-    this.root.onanimationend = event => {
-      if (event.target === this.root) this.root.classList.remove('leaving')
-    }
     this.button.onclick = () => {
       if (this.state === 'failed') this.loadPlaza()
       this.target = inside
@@ -33,6 +30,8 @@ export class Entrance {
     this.state = 'loading'
     this.button.textContent = 'Enter Tiny Wilds ↑'
     this.scenery.src = '/plaza.webp'
+    // Clearing the source cancels a stalled request and rejects decode().
+    const timeout = window.setTimeout(() => this.scenery.removeAttribute('src'), 20_000)
     try {
       await this.scenery.decode()
       this.scenery.alt = ''
@@ -41,11 +40,12 @@ export class Entrance {
     } catch {
       this.state = 'failed'
       this.button.textContent = 'Retry plaza'
+    } finally {
+      window.clearTimeout(timeout)
     }
   }
 
   open(returning: boolean) {
-    this.root.classList.remove('leaving')
     if (this.state === 'idle' || this.state === 'failed') void this.loadPlaza()
     document.title = 'Tiny Wilds · Main Gate'
     this.root.hidden = false
@@ -69,9 +69,7 @@ export class Entrance {
     if (this.y !== before) this.north = this.y < before
     if (this.north && this.y === inside) {
       if (this.state === 'ready') {
-        // Keep the arch over the moving plaza for the first few frames.
         this.root.hidden = true
-        if (!reduced) this.root.classList.add('leaving')
         this.arrive()
         return
       }
