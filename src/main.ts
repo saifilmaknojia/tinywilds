@@ -1,4 +1,5 @@
 import { Plaza, type Destination } from './plaza'
+import { connectViews } from './crossing'
 import { reef } from './reef'
 import { coast, CoastalTrail } from './coastalTrail'
 import { herd } from './waterhole'
@@ -231,6 +232,11 @@ class River extends Phaser.Scene {
       setRiverSound(false)
       this.plaza.start()
     }
+    connectViews(this, () => {
+      if (this.plaza.active) return 'plaza'
+      if (this.polar?.active) return this.polar.kind
+      return this.bridges.active ? this.habitat + '-bridges' : this.habitat
+    }, this.reducedMotion)
   }
 
   private openPlaza() {

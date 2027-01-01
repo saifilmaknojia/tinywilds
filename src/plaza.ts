@@ -49,6 +49,9 @@ export class Plaza {
 
   constructor(private enter: (place: Destination) => void, private leave: () => void) {
     const square = document.getElementById('square')!
+    this.root.onanimationend = event => {
+      if (event.target === this.root) this.root.classList.remove('leaving')
+    }
     this.back.onclick = () => this.close()
     document.getElementById('main-gate')!.onclick = () => this.walk(south)
     for (const gate of gates) {
@@ -89,6 +92,8 @@ export class Plaza {
   open(origin: Destination) {
     this.previousTitle = document.title
     document.title = 'Tiny Wilds · Fountain Plaza'
+    this.root.classList.remove('leaving')
+    this.root.inert = false
     this.back.hidden = false
     this.waitForRelease = true
     this.origin = origin
@@ -115,6 +120,10 @@ export class Plaza {
 
   close() {
     document.title = this.previousTitle
+    if (this.entrance.root.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.root.inert = true
+      this.root.classList.add('leaving')
+    }
     this.entrance.root.hidden = true
     this.root.hidden = true
     document.body.classList.remove('in-plaza')

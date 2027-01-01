@@ -84,3 +84,30 @@ test('accessible destinations reach and announce both bridges without dragging',
   await page.locator('#back').click()
   await expect(group).toBeHidden()
 })
+
+test('crossings keep the old frame over the new scenery and respect reduced motion', async ({ page }) => {
+  await page.goto('/#river')
+  await page.locator('#cross').waitFor()
+  await page.evaluate(() => {
+    window.blends = []
+    const draw = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (this.canvas.parentElement?.id === 'scene' && source instanceof HTMLCanvasElement &&
+          source.width === this.canvas.width && source.height === this.canvas.height && this.globalAlpha < 1) {
+        window.blends.push(this.globalAlpha)
+      }
+      return draw.call(this, source, ...args)
+    }
+  })
+  const count = () => page.evaluate(() => window.blends.length)
+  await page.locator('#cross').click()
+  await expect.poll(count).toBeGreaterThan(1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('#back').click()
+  await expect(page.locator('#cross')).toBeVisible()
+  const before = await count()
+  await page.locator('#cross').click()
+  await expect(page.locator('#back')).toBeVisible()
+  await page.waitForTimeout(400)
+  expect(await count()).toBe(before)
+})

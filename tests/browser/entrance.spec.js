@@ -61,3 +61,20 @@ test('the arch stays up until the plaza image is ready, even after a failed requ
   expect(await page.locator('#square > img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
   await expect(page.locator('#entrance')).toBeHidden()
 })
+
+test('gate and plaza reveal the next view without dimming the whole screen', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    window.reveals = []
+    document.addEventListener('animationstart', event => {
+      if (event.animationName !== 'leave-gate') return
+      const style = getComputedStyle(event.target)
+      window.reveals.push([event.target.id, style.opacity, style.clipPath !== 'none'])
+    })
+  })
+  await page.locator('#enter-zoo').click()
+  await page.getByRole('button', { name: /Walk through Tropical/ }).click()
+  await expect.poll(() => page.evaluate(() => window.reveals), { timeout: 18000 })
+    .toEqual([['entrance', '1', true], ['plaza', '1', true]])
+  await expect(page.locator('#plaza')).toBeHidden()
+})
