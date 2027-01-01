@@ -7,7 +7,6 @@ export class Entrance {
   readonly root = document.getElementById('entrance')!
   private visitor = document.getElementById('visitor')!
   private button = document.getElementById('enter-zoo')!
-  private scenery = new Image()
   private state: 'idle' | 'loading' | 'ready' | 'failed' = 'idle'
   private y = outside
   private target = outside
@@ -29,15 +28,19 @@ export class Entrance {
   private async loadPlaza() {
     this.state = 'loading'
     this.button.textContent = 'Enter Tiny Wilds ↑'
-    this.scenery.src = '/plaza.webp'
-    // Clearing the source cancels a stalled request and rejects decode().
-    const timeout = window.setTimeout(() => this.scenery.removeAttribute('src'), 20_000)
+    const scenery = new Image()
+    scenery.src = '/plaza.webp'
+    let timeout: number | undefined
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = window.setTimeout(() => reject(new Error('Plaza load timed out')), 20_000)
+    })
     try {
-      await this.scenery.decode()
-      this.scenery.alt = ''
-      document.getElementById('square')!.prepend(this.scenery)
+      await Promise.race([scenery.decode(), deadline])
+      scenery.alt = ''
+      document.getElementById('square')!.prepend(scenery)
       this.state = 'ready'
     } catch {
+      scenery.removeAttribute('src')
       this.state = 'failed'
       this.button.textContent = 'Retry plaza'
     } finally {
