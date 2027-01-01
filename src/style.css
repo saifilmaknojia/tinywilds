@@ -619,7 +619,11 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 }
 #plaza:has(#entrance:not([hidden]))::before { background-image: none; }
 #square > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#square:has(> img) { background-image: none; }
+/* Keep the previous habitat visible while a direct-link visitor loads the plaza. */
+.in-plaza main:has(#plaza.loading-square) > #scene { visibility: visible; }
+#plaza.loading-square:not([hidden]) { background: transparent; }
+#plaza.loading-square::before, #plaza.loading-square :is(#square, #main-gate) { display: none; }
+#retry-plaza { position: absolute; width: auto; padding-inline: 18px; background: var(--gold); }
 #entrance:not([hidden]) { background: #74592f; position: absolute; z-index: 2; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
 #approach {
   position: relative; width: min(175vw, 124.16dvh); aspect-ratio: 1254 / 1010;
@@ -659,7 +663,7 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 }
 #square {
   position: relative; width: min(100vw, 150dvh); aspect-ratio: 1.5;
-  background: center / cover url('/plaza.webp'); box-shadow: 0 0 50px #062d25;
+  box-shadow: 0 0 50px #062d25;
 }
 #square button {
   position: absolute; translate: -50% -50%; width: auto; height: clamp(36px, 6vmin, 50px);

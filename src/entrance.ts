@@ -25,7 +25,17 @@ export class Entrance {
     }
   }
 
-  private async loadPlaza() {
+  private pending?: Promise<void>
+
+  get plazaReady() { return this.state === 'ready' }
+
+  loadPlaza() {
+    if (this.plazaReady) return Promise.resolve()
+    if (this.state !== 'loading') this.pending = this.download()
+    return this.pending!
+  }
+
+  private async download() {
     this.state = 'loading'
     this.button.textContent = 'Enter Tiny Wilds ↑'
     const scenery = new Image()

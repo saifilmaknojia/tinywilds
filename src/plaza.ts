@@ -27,6 +27,7 @@ function position(element: HTMLElement, point: Point) {
 export class Plaza {
   private root = document.getElementById('plaza')!
   private walker = document.getElementById('walker')!
+  private reload = document.getElementById('retry-plaza')!
   private back = document.getElementById('leave-plaza')!
   readonly status = document.getElementById('plaza-status')!
   private point = ring[8]
@@ -49,6 +50,7 @@ export class Plaza {
 
   constructor(private enter: (place: Destination) => void, private leave: (hide: () => void) => void) {
     const square = document.getElementById('square')!
+    this.reload.onclick = () => this.showSquare()
     this.back.onclick = () => this.close()
     document.getElementById('main-gate')!.onclick = () => this.walk(south)
     for (const gate of gates) {
@@ -96,6 +98,26 @@ export class Plaza {
     this.root.hidden = false
     document.body.classList.add('in-plaza')
     this.back.focus({ preventScroll: true })
+    this.showSquare()
+  }
+
+  private async showSquare() {
+    this.reload.hidden = true
+    if (!this.entrance.plazaReady) {
+      this.waiting = true
+      this.root.classList.add('loading-square')
+      this.status.textContent = 'Opening plaza…'
+      await this.entrance.loadPlaza()
+      if (!this.active) return
+      if (!this.entrance.plazaReady) {
+        this.status.textContent = 'Could not load the plaza'
+        this.reload.hidden = false
+        this.reload.focus({ preventScroll: true })
+        return
+      }
+      this.root.classList.remove('loading-square')
+      this.back.focus({ preventScroll: true })
+    }
     this.status.textContent = 'Walk to a gate or tap its name'
     this.retry()
   }
@@ -121,6 +143,8 @@ export class Plaza {
     this.leave(() => {
       if (!this.root.inert) return
       this.entrance.root.hidden = true
+      this.root.classList.remove('loading-square')
+      this.reload.hidden = true
       this.root.hidden = true
       document.body.classList.remove('in-plaza')
     })
