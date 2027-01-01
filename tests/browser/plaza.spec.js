@@ -18,6 +18,18 @@ test('walk through all four gates and arrive at the start of each trail', async 
     await open(page)
     const gate = page.getByRole('button', { name: 'Walk through ' + name + ' gate' })
     await expect(gate).toBeInViewport({ ratio: 1 })
+    if (name === 'Tropical River') {
+      await page.evaluate(() => {
+        const plaza = document.querySelector('#plaza')
+        const observer = new MutationObserver(() => {
+          if (!plaza.hidden) return
+          const { cameras, explorer } = window.river
+          window.visibleAtArrival = cameras.main.worldView.contains(explorer.x, explorer.y)
+          observer.disconnect()
+        })
+        observer.observe(plaza, { attributes: true, attributeFilter: ['hidden'] })
+      })
+    }
     await gate.tap()
     await expect(page.locator('#plaza')).toBeHidden({ timeout: 18000 })
     await expect(page).toHaveTitle('Tiny Wilds · ' + name)
@@ -26,6 +38,7 @@ test('walk through all four gates and arrive at the start of each trail', async 
       return r.polar?.active ? r.polar.atStart : !r.bridges.active && r.explorer.x === 135
     })).toBe(true)
   }
+  expect(await page.evaluate(() => window.visibleAtArrival)).toBe(true)
   expect(await page.pageErrors()).toEqual([])
 })
 

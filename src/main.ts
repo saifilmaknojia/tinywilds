@@ -584,7 +584,8 @@ class River extends Phaser.Scene {
     if (this.plaza.active) {
       this.plaza.update(delta, Number(keys.RIGHT.isDown || keys.D.isDown) - Number(keys.LEFT.isDown || keys.A.isDown) || dir.x,
         Number(keys.DOWN.isDown || keys.S.isDown) - Number(keys.UP.isDown || keys.W.isDown) || dir.y, this.reducedMotion.matches)
-      return
+      // A cached gate can finish travel during this tick. Set up its camera before rendering.
+      if (this.plaza.active) return
     }
     if (this.polar?.active) {
       const k = this.keys
