@@ -1,3 +1,5 @@
+import { Plaza, type Destination } from './plaza'
+import { connectViews } from './crossing'
 import { reef } from './reef'
 import { coast, CoastalTrail } from './coastalTrail'
 import { herd } from './waterhole'
@@ -65,6 +67,7 @@ const savannaStops = [
 ]
 
 class River extends Phaser.Scene {
+  private plaza!: Plaza
   private polar?: CoastalTrail
   private trails: Partial<Record<'polar' | 'reef', CoastalTrail>> = {}
   private savanna = false
@@ -163,6 +166,7 @@ class River extends Phaser.Scene {
       return button
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.plaza.active) return
       const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
       if (this.polar?.active) return this.polar.go(x)
       if (this.bridges.active) return this.bridges.go({ x, y })
@@ -176,6 +180,10 @@ class River extends Phaser.Scene {
     document.getElementById('home')!.onclick = () => this.visit(0)
     window.addEventListener('keydown', event => {
       if (guide.open || help.open || profile.open || event.repeat) return
+      if (this.plaza.active) {
+        if (event.key === 'Escape') this.plaza.dismiss()
+        return
+      }
       if (this.polar?.active) {
         if (event.key === 'Escape') {
           this.polar.wildlife.cancelVisit()
@@ -220,6 +228,22 @@ class River extends Phaser.Scene {
     this.visit(0, false)
     document.body.classList.remove('loading')
     if (location.hash === '#bridges') this.openBridges()
+    else if (location.hash !== '#river') {
+      setRiverSound(false)
+      this.plaza.start()
+    }
+    connectViews(this, () => {
+      if (this.plaza.active) return 'plaza'
+      if (this.polar?.active) return this.polar.kind
+      return this.bridges.active ? this.habitat + '-bridges' : this.habitat
+    }, this.reducedMotion)
+  }
+
+  private openPlaza() {
+    this.stick.release()
+    setRiverSound(false)
+    this.exitHold = 0
+    this.plaza.open(this.polar?.active ? this.polar.kind : this.habitat)
   }
 
   private setupMap() {
@@ -232,17 +256,44 @@ class River extends Phaser.Scene {
     }
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#destinations button'))
     const status = document.getElementById('travel-status')!
-    type Destination = 'river' | 'savanna' | 'polar' | 'reef'
+    this.plaza = new Plaza(target => visit(target), hide => {
+      resetTravel()
+      setRiverSound(!this.polar?.active && !this.savanna)
+      this.stick.release()
+      this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        hide()
+        if (!this.plaza.active) document.getElementById('zoo-map')!.focus({ preventScroll: true })
+      })
+    })
+    document.getElementById('plaza-link')!.onclick = () => {
+      guide.close()
+      resetTravel()
+      this.openPlaza()
+    }
     let requested: Destination | undefined
     const resetTravel = () => {
       requested = undefined
       for (const button of buttons) button.removeAttribute('aria-disabled')
       status.textContent = ''
     }
-    guide.addEventListener('close', resetTravel)
+    guide.addEventListener('close', () => {
+      if (!guide.open && !this.plaza.active) resetTravel()
+    })
     const arrive = (target: Destination) => {
-      guide.close()
+      const onFoot = this.plaza.active
+      if (onFoot) this.plaza.close()
+      else guide.close()
       this.switchHabitat(target)
+      if (onFoot) {
+        if (this.polar?.active) this.polar.enter()
+        else {
+          if (this.bridges.active) this.bridges.close()
+          const [x, y] = this.path[0]
+          this.destination = x
+          this.explorer.stop().setFlipX(false).setPosition(x, y)
+          this.visit(0, false)
+        }
+      }
       setDestinations(target)
       document.getElementById('zoo-map')!.focus({ preventScroll: true })
     }
@@ -258,7 +309,8 @@ class River extends Phaser.Scene {
       if (!incomplete()) return arrive(target)
       requested = target
       for (const button of buttons) button.setAttribute('aria-disabled', 'true')
-      status.textContent = 'Opening ' + label + '…'
+      const message = () => this.plaza.active ? this.plaza.status : status
+      message().textContent = 'Opening ' + label + '…'
       // Reuse an in-flight download after closing and reopening the guide.
       if (this.load.isLoading()) return
       const retries = this.load.maxRetries
@@ -270,12 +322,13 @@ class River extends Phaser.Scene {
       }
       this.load.maxRetries = retries
       this.load.once('complete', () => {
-        if (!requested || !guide.open) return
+        if (!requested || (!guide.open && !this.plaza.active)) return
         const next = requested
         resetTravel()
         if (next !== target) return visit(next)
         if (incomplete()) {
-          status.textContent = 'Could not load ' + label + '. Tap again to retry.'
+          if (this.plaza.active) this.plaza.retry()
+          message().textContent = 'Could not load ' + label + '. Tap again to retry.'
           return
         }
         arrive(target)
@@ -283,14 +336,12 @@ class River extends Phaser.Scene {
       this.load.start()
     }
     const setDestinations = (current: Destination) => {
-      const labels = { river: 'Return to Tropical River', savanna: 'Visit African Savanna', polar: 'Visit Polar Coast', reef: 'Visit Coral Reef' }
-      const destinations: Destination[] = ['river', 'savanna', 'polar', 'reef']
-      destinations.filter(key => key !== current).forEach((key, i) => {
-        const button = buttons[i]
-        button.textContent = button.ariaLabel = labels[key]
-        button.dataset.short = key === 'polar' ? 'Polar' : labels[key].split(' ').pop()
-        button.onclick = () => visit(key)
-      })
+      for (const button of buttons) {
+        const target = button.dataset.place as Destination
+        button.disabled = current === target
+        button.ariaCurrent = button.disabled ? 'location' : null
+        button.onclick = () => visit(target)
+      }
     }
     setDestinations('river')
     reef.forEach((animal, i) => addPin(animal, () => this.polar!.wildlife.visit(i), 'reef'))
@@ -435,8 +486,10 @@ class River extends Phaser.Scene {
     const player = this.explorer
     // A short pause at the boundary lets a visitor stop at the end of the river trail.
     const leaving = player.x === this.path[this.path.length - 1][0] && right && !left
-    this.exitHold = leaving && !help.open ? this.exitHold + delta : 0
-    if (this.exitHold >= 500) return this.openBridges()
+    const entrance = player.x === this.path[0][0] && left && !right
+    this.exitHold = (leaving || entrance) && !help.open ? this.exitHold + Math.min(delta, 50) : 0
+    if (entrance && this.exitHold >= 650) return this.openPlaza()
+    if (leaving && this.exitHold >= 500) return this.openBridges()
     const step = walkStep(player.x, this.destination, delta,
       left, right, this.path)
     if (!help.open) {
@@ -526,11 +579,22 @@ class River extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (guide.open) return
+    const keys = this.keys
+    const dir = this.stick.direction
+    if (this.plaza.active) {
+      this.plaza.update(delta, Number(keys.RIGHT.isDown || keys.D.isDown) - Number(keys.LEFT.isDown || keys.A.isDown) || dir.x,
+        Number(keys.DOWN.isDown || keys.S.isDown) - Number(keys.UP.isDown || keys.W.isDown) || dir.y, this.reducedMotion.matches)
+      // A cached gate can finish travel during this tick. Set up its camera before rendering.
+      if (this.plaza.active) return
+    }
     if (this.polar?.active) {
       const k = this.keys
-      if (!help.open && !profile.open) this.polar.update(delta,
-        k.LEFT.isDown || k.A.isDown || this.stick.alongTrail < 0,
-        k.RIGHT.isDown || k.D.isDown || this.stick.alongTrail > 0, this.reducedMotion.matches)
+      const left = k.LEFT.isDown || k.A.isDown || this.stick.alongTrail < 0
+      const right = k.RIGHT.isDown || k.D.isDown || this.stick.alongTrail > 0
+      const leaving = this.polar.atStart && left && !right
+      this.exitHold = leaving && !help.open && !profile.open ? this.exitHold + Math.min(delta, 50) : 0
+      if (this.exitHold >= 650) return this.openPlaza()
+      if (!help.open && !profile.open) this.polar.update(delta, left, right, this.reducedMotion.matches)
       return
     }
     if (this.bridges.active) {

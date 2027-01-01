@@ -8,7 +8,7 @@
 }
 
 body { margin: 0; overflow: hidden; }
-main, #scene { position: absolute; inset: 0; overflow: hidden; }
+main, #scene { background: #124633; -webkit-tap-highlight-color: transparent; position: absolute; inset: 0; overflow: hidden; }
 header, nav { position: absolute; display: flex; align-items: center; gap: 12px; }
 header { inset: 24px 28px auto; pointer-events: none; }
 h1 {
@@ -405,12 +405,12 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #actions:not([hidden]) { right: calc(var(--edge) + 59px); }
 }
 #guide {
-  padding: 0 12px; width: min(96vw, 1100px, max(600px, 200dvh - 232px));
+  padding: 0 12px; width: min(92vw, 720px, max(540px, 200dvh - 360px));
   max-width: none; max-height: 96dvh; box-sizing: border-box;
   background: var(--cream); box-shadow: 0 9px 0 #103527aa;
 }
 .guide-heading { display: flex; align-items: center; padding: 9px 0 12px; gap: 14px; }
-#guide h2 { font-size: clamp(21px, 4vw, 36px); margin-left: 6px; }
+#guide h2 { font-size: clamp(21px, 4vw, 29px); margin-left: 6px; }
 #guide form { margin-left: auto; }
 #guide form button { width: 44px; height: 44px; }
 #guide p { text-align: center; margin: 9px 0; font-size: 15px; }
@@ -421,10 +421,10 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   background: center / cover url('/zoo-map.webp');
 }
 #park button {
-  --face-size: clamp(36px, 7dvh, 60px);
+  --face-size: clamp(34px, 6dvh, 42px);
   position: absolute; translate: -50% -50%; flex-direction: column; gap: 1px;
   width: auto; height: auto; min-width: 54px; padding: 3px 6px;
-  background: var(--cream); border: 2px solid var(--gold); font-size: clamp(14px, 2.5dvh, 20px);
+  background: var(--cream); border: 2px solid var(--gold); font-size: clamp(14px, 2.5dvh, 16px);
   border-radius: 40px 40px 18px 18px;
 }
 #park button::before {
@@ -476,21 +476,39 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
   #actions button { padding-inline: 8px; font-size: 15px; }
 }
 
-#destinations { display: flex; gap: 8px; }
-#destinations button {
-  width: 100%; height: 44px; margin-bottom: 8px;
-  color: #173d2e; background: var(--gold); font-size: 19px; gap: 10px;
+/* One fixed stop per habitat. Only the tiny landscape strip loads with the map. */
+#destinations {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+  isolation: isolate; margin-bottom: 12px; --badge: 50px;
 }
-#destinations button::after { content: '➜' / ''; }
-#destinations button:hover { scale: 1; background: #ffdc78; }
+#destinations::before {
+  content: ''; position: absolute; z-index: -1; inset: calc(var(--badge) / 2) 12.5% auto;
+  border-top: 4px dotted #98ae89;
+}
+#destinations button {
+  display: flex; flex-direction: column; gap: 5px; background: transparent;
+  border-radius: 16px; box-shadow: none; width: 100%; height: auto;
+  font-size: 16px; line-height: 1.05; padding: 0;
+}
+#destinations button::before {
+  content: ''; box-sizing: border-box; width: var(--badge); height: var(--badge);
+  border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 4px #16392955;
+  background: url('/habitats.webp') var(--offset, 0%) center / 400% 100%;
+}
+#travel { --offset: 33.333%; }
+#polar-travel { --offset: 66.667%; }
+#reef-travel { --offset: 100%; }
+#destinations button:disabled { cursor: default; scale: 1; color: #106445; }
+#destinations button:disabled::before {
+  border-color: var(--gold); box-shadow: 0 0 0 3px #106445;
+}
+@media (max-width: 610px) {
+  #destinations { --badge: 41px; }
+  #destinations button { font-size: 14px; justify-content: flex-start; padding-inline: 4px; }
+}
 #travel-status:not(:empty) { margin: 10px; }
 #park.plains { background-image: url('/savanna.webp'); }
 #park.plains :is(.loop-label, .river-label), #park button[hidden] { display: none; }
-@media (min-height: 366px) and (max-height: 420px) and (min-width: 640px) {
-  #guide .guide-heading { padding-right: 225px; }
-  #guide #destinations { position: absolute; top: 4px; right: 12px; width: 215px; }
-}
-
 @media (max-height: 340px) and (orientation: landscape) {
   .savanna header h1 { opacity: 0; }
 }
@@ -504,42 +522,11 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 #park.waterhole button { padding: 8px 12px; min-height: 40px; border-radius: 20px; }
 #park.waterhole button:not(.resident)::before { display: none; }
 
-/* Fit the whole shore below the controls on short landscape phones. */
+#guide:has(.waterhole) { width: min(92vw, 650px, max(355px, 144dvh - 340px)); }
 @media (orientation: landscape) and (max-height: 620px) {
-  #park.waterhole {
-    width: min(100%, max(320px, 144dvh - 222px));
-    min-width: 0;
-    margin-inline: auto;
-    border-radius: 16px;
-  }
-  #park.waterhole button { font-size: 14px; padding: 5px 8px; }
+  #park.waterhole { min-width: 335px; max-width: 530px; margin: auto; border-radius: 14px; }
   #guide:has(.waterhole) p { display: none; }
 }
-@media (min-height: 366px) and (max-height: 420px) and (min-width: 640px) {
-  #guide:has(.waterhole) h2 { font-size: 22px; white-space: nowrap; }
-  #guide:has(.waterhole) .guide-heading { padding-block: 4px 7px; }
-  #park.waterhole { width: calc(144dvh - 183px); }
-  #park.waterhole button { white-space: nowrap; }
-}
-
-/* Keep the map and navigation side by side on very short screens. */
-@media (max-height: 365px) and (min-width: 560px) {
-  #guide[open]:has(.waterhole) {
-    display: grid; width: min(96vw, 680px); padding: 6px 10px;
-    grid-template-columns: 215px 1fr; column-gap: 8px; align-items: center;
-  }
-  #guide:has(.waterhole) .map-window { grid-column: 2; grid-row: 1 / 5; }
-  #guide:has(.waterhole) .guide-heading { flex-wrap: wrap; gap: 4px; }
-  #guide:has(.waterhole) .guide-heading span { order: 1; width: 100%; }
-  #park.waterhole { width: min(100%, 144dvh - 24px); }
-  #park.waterhole button { font-size: 13px; white-space: nowrap; }
-}
-@media (max-height: 365px) and (max-width: 559px) {
-  #guide:has(.waterhole) .guide-heading {
-    position: sticky; top: 0; z-index: 2; background: var(--cream);
-  }
-}
-
 #park.waterhole .resident {
   --face-size: clamp(31px, 5dvh, 51px);
   border-radius: 18px; padding: 2px 6px; font-size: 15px;
@@ -579,32 +566,142 @@ form button { background: var(--gold); width: 100%; font-size: 20px; }
 
 #park.coast { background: center / 100% 100% url('/polar.webp'); min-width: 650px; }
 #park.coast.reef { background-image: url('/reef.webp'); }
-#destinations button { flex: 1; }
-@media (max-width: 625px), (max-height: 420px) {
-  #destinations button { font-size: 0; padding: 2px; line-height: 1; gap: 0; }
-  #destinations button::before { content: attr(data-short); font-size: 14px; }
-  #destinations button::after { display: none; }
-}
-@media (max-height: 420px) {
-  #guide:has(.coast) .guide-heading { padding-block: 4px 7px; }
-  #guide:has(.coast) p { display: none; }
-  #park.coast { aspect-ratio: 2.45; }
-  #park.coast button { --face-size: 33px; font-size: 13px; }
-}
-@media (max-height: 365px) and (min-width: 560px) {
-  #guide[open]:has(.coast) {
-    display: grid; width: min(96vw, 680px); padding: 6px 10px;
-    grid-template-columns: 175px 1fr; column-gap: 8px; align-items: center;
+@media (max-width: 625px) {
+  #park:not(.waterhole) { min-width: 478px; }
+  #park:not(.waterhole) button {
+    --face-size: 29px; min-width: 42px; padding: 2px 4px; font-size: 13px;
   }
-  #guide:has(.coast) .map-window { grid-column: 2; grid-row: 1 / 4; }
-  #guide:has(.coast) .guide-heading { flex-wrap: wrap; gap: 4px; }
-  #guide:has(.coast) .guide-heading span { order: 1; width: 100%; }
-  #park.coast { min-width: 0; aspect-ratio: 2; }
-  #park.coast button { min-width: 40px; --face-size: 23px; font-size: 12px; }
+  .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
 }
-
+@media (min-height: 621px), (orientation: portrait) {
+  #park.waterhole { min-width: 470px; }
+  #park.waterhole .resident { --face-size: 31px; font-size: 14px; }
+  #park.waterhole button:not(.resident) { font-size: 14px; min-height: 34px; padding: 4px 8px; }
+}
+/* On a shallow screen, park the four stops beside the local trail. */
+@media (max-height: 470px) and (min-width: 560px) {
+  #guide[open], #guide[open]:has(.waterhole) {
+    display: grid; width: min(94vw, 740px); padding: 8px 10px;
+    grid-template-columns: 198px minmax(0, 1fr); column-gap: 10px; align-items: center;
+  }
+  #guide .map-window { grid-column: 2; grid-row: 1 / 5; }
+  #guide .guide-heading { flex-wrap: wrap; gap: 2px; padding: 0 0 4px; }
+  #guide .guide-heading span { order: 1; width: 100%; font-size: 13px; }
+  #guide p { display: none; }
+  #guide #destinations { grid-template-columns: 1fr 1fr; gap: 6px; --badge: 34px; margin: 5px 0; }
+  #destinations button { font-size: 12px; gap: 3px; padding: 0; }
+  #destinations #travel { background: linear-gradient(transparent var(--badge), var(--cream) var(--badge)); }
+  #destinations::before { inset: 17px 25%; border: 3px dotted #98ae89; border-left: 0; border-radius: 10px; height: 55px; }
+  #reef-travel { grid-column: 1; grid-row: 2; }
+  #guide #loop-link { margin: 2px 0; height: 38px; font-size: 15px; }
+  #park:not(.waterhole) { min-width: 445px; aspect-ratio: 2.15; }
+  #park:not(.waterhole) button { --face-size: 26px; min-width: 40px; padding: 1px 3px; font-size: 12px; }
+  #park.waterhole { width: min(100%, 144dvh - 32px); }
+  .river-label, .loop-label { font-size: 12px; padding: 3px 6px; }
+}
+@media (max-height: 300px) and (min-width: 560px) {
+  #guide[open] { max-width: 670px; }
+  #guide #destinations { --badge: 28px; }
+  #destinations::before { top: 14px; height: 49px; }
+  #park:not(.waterhole) { aspect-ratio: 2.25; }
+  #guide #loop-link { height: 34px; }
+}
 @media (max-height: 480px) {
   .polar header h1 { opacity: 0; }
   .polar #boop { font-size: 16px; width: 100px; height: 36px; }
   .polar #boop::before { width: 32px; height: 30px; top: -5px; }
+}
+
+#plaza:has(#entrance:not([hidden])) > :not(#entrance) { display: none; }
+#entrance::before {
+  content: ''; position: absolute; inset: -35px; background: center / cover url('/entrance.webp');
+  filter: blur(20px) brightness(0.55);
+}
+#plaza:has(#entrance:not([hidden]))::before { background-image: none; }
+#square > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Keep the previous habitat visible while a direct-link visitor loads the plaza. */
+.in-plaza main:has(#plaza.loading-square) > #scene { visibility: visible; }
+#plaza.loading-square:not([hidden]) { background: transparent; }
+#plaza.loading-square::before, #plaza.loading-square :is(#square, #main-gate) { display: none; }
+#retry-plaza { position: absolute; width: auto; padding-inline: 18px; background: var(--gold); }
+#entrance:not([hidden]) { background: #74592f; position: absolute; z-index: 2; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+#approach {
+  position: relative; width: min(175vw, 124.16dvh); aspect-ratio: 1254 / 1010;
+  background: url('/entrance.webp') center / 100% 100%; cursor: pointer;
+}
+#approach::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; background: inherit;
+  clip-path: polygon(33% 0, 67% 0, 67% 34%, 61% 31%, 55% 29%, 50% 28.8%, 45% 29%, 39% 31%, 33% 34%);
+}
+#visitor {
+  position: absolute; left: 50%; width: 8.4%; aspect-ratio: 148 / 288;
+  translate: -50% -95%; background: url('/vertical.webp') 0 100% / 583.784% 200%;
+  pointer-events: none;
+}
+#visitor::after { content: ''; position: absolute; inset: 91% 20% 1%; background: #56300f45; border-radius: 50%; }
+#enter-zoo, #main-gate {
+  position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: auto;
+  padding-inline: 18px; background: var(--gold); font-size: clamp(16px, 3vmin, 22px);
+}
+#enter-zoo { z-index: 3; }
+#main-gate { bottom: auto; top: max(8px, env(safe-area-inset-top)); font-size: 15px; height: 40px; }
+
+@media (max-width: 380px), (orientation: landscape) and (max-height: 510px) {
+  #enter-zoo { right: 10px; padding-inline: 10px; }
+  #main-gate { height: 32px; padding-inline: 8px; font-size: 13px; }
+}
+
+#plaza-link { width: auto; padding: 0 14px; background: var(--gold); font-size: 17px; height: 42px; }
+.in-plaza main > :not(#plaza, #stick) { visibility: hidden; }
+#plaza:not([hidden]) {
+  isolation: isolate; position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(#428860, #103e36);
+}
+#plaza::before {
+  content: ''; position: absolute; inset: -35px; background: center / cover url('/plaza.webp');
+  filter: blur(20px) brightness(0.55);
+}
+#square {
+  position: relative; width: min(100vw, 150dvh); aspect-ratio: 1.5;
+  box-shadow: 0 0 50px #062d25;
+}
+#square button {
+  position: absolute; translate: -50% -50%; width: auto; height: clamp(36px, 6vmin, 50px);
+  font-size: clamp(13px, 2.7vmin, 24px); padding-inline: 0.65em; white-space: nowrap;
+  border: 3px solid #9d592e; border-radius: 12px; background: #ffefb7;
+}
+#square button:hover { background: var(--gold); }
+#walker {
+  position: absolute; z-index: 1; pointer-events: none; width: max(6.5%, 36px); aspect-ratio: 3 / 4;
+  translate: -50% -97%; background: url('/explorer.webp') 0 0 / 400% 100%;
+}
+#walker::after {
+  content: ''; position: absolute; bottom: -2%; left: 20%; width: 60%; height: 9%;
+  border-radius: 50%; background: #5d300841;
+}
+#leave-plaza { position: absolute; bottom: 14px; right: 14px; width: 74px; }
+#plaza-status:not(:empty) {
+  position: absolute; bottom: 16px; max-width: calc(100% - 234px); padding: 9px;
+  text-align: center; background: #123e33ed; color: var(--cream); border-radius: 18px;
+}
+@media (orientation: portrait) {
+  #plaza-status:not(:empty) { top: 14%; bottom: auto; max-width: 82%; }
+  #square { aspect-ratio: 1.24; background-size: 100% 100%; }
+}
+@media (max-width: 510px) {
+  #guide .guide-heading { flex-wrap: wrap; }
+  #guide .guide-heading span { order: 1; width: 100%; }
+  #area { display: inline; }
+}
+@media (max-height: 470px) and (min-width: 560px) {
+  #guide .guide-heading h2 { font-size: 19px; margin-left: 0; }
+  #plaza-link { font-size: 14px; height: 36px; padding-inline: 9px; }
+}
+
+@media (max-width: 380px) {
+  #square button { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-height: 340px) {
+  #square button { height: 32px; font-size: 12px; }
+  #plaza-status:not(:empty) { font-size: 13px; bottom: 5px; }
 }

@@ -55,9 +55,13 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Hold the left or right arrow key to walk, or click a destination on the sandy path.
+Open the local URL printed by Vite. You start outside the **Tiny Wilds** gate. Hold ↑ or W, push the joystick up, tap the arch or choose **Enter Tiny Wilds**. At the fountain, choose any of the four habitats. Follow the south path or choose **Main gate** to walk back out.
+
+![The explorer facing the Tiny Wilds gate](docs/entrance.jpg)
+
+To go straight to Tropical River or Twin Bridges, use `/#river` or `/#bridges`. On the river trail, hold the left or right arrow key to walk, or click a destination on the sandy path.
 On touch screens, drag the joystick to walk and lift your finger to stop. Tap the path to walk there.
-Select an animal to visit its deck, then choose Animal Facts to read its profile. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the entrance.
+Select an animal to visit its deck, then choose Animal Facts to read its profile. Close the card or press Escape to stay at that deck. Desktop viewpoint buttons cycle through the stops. Select the Tropical River home button or press Escape to return to the river trailhead.
 
 ### Twin Bridges
 
@@ -84,29 +88,41 @@ Tap a path or select a landmark on the zoo map to walk there. Steer to interrupt
 
 ### Polar Coast
 
-Open **Zoo map** and choose **Visit Polar Coast**. Follow the winding boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Follow the last bend to find Pebble on a snowbank beneath the ice arch. Animal sizes are illustrative.
+Open **Zoo map** and choose **Polar Coast**. Follow the winding boardwalk with the joystick, arrow keys or A and D. Tap a resident or their map portrait to walk over. Start on the ice with Pogo and Flurry. Look for Echo and Cove in the open water and Gale gliding between them. The two windows show Dot the krill and Finn the toothfish up close. Follow the last bend to find Pebble on a snowbank beneath the ice arch. Animal sizes are illustrative.
 
 ![Explorer meeting Pogo on the Polar Coast boardwalk](docs/polar.jpg)
 
 ![Echo swimming inside a bend in the boardwalk](docs/polar-water.jpg)
 
-![The Polar Coast map and eight stops](docs/polar-map.jpg)
+![Habitat map on a phone](docs/polar-map.jpg)
 
 ### Coral Reef
 
-Open **Zoo map** and choose **Visit Coral Reef** (or **Reef** on a small screen). Follow the sand trail toward the shipwreck, or choose any of the eight portraits to walk straight to that animal. Try spotting the algae garden inside Opal the giant clam or learning how researchers tell manta rays apart with Kite. The reef artwork downloads on the first visit.
+Open **Zoo map** and choose **Coral Reef**. Follow the sand trail toward the shipwreck, or choose any of the eight portraits to walk straight to that animal. Try spotting the algae garden inside Opal the giant clam or learning how researchers tell manta rays apart with Kite. The reef artwork downloads on the first visit.
 
 ![An explorer in a bubble helmet meeting Zest on the reef](docs/reef.jpg)
 
 ![The winding sand trail and eight reef stops](docs/reef-map.jpg)
 
+### Fountain plaza
+
+Choose **Zoo map → Plaza** from any habitat. You can also hold left at the start of the river, grasslands, polar boardwalk or reef trail to leave on foot. Walk around the fountain with the joystick, WASD or arrow keys. Tap a sandy path to walk there, or choose the name above a gate to follow the shortest route to that habitat. Steering cancels an automatic walk.
+
+Going through a different gate starts you at its trail entrance. Back, Escape and the gate you came from return to your spot. Map shortcuts still resume your saved position.
+
+![Four gates around the plaza fountain](docs/plaza.jpg)
+
 ### Zoo map and activities
 
-Open **Zoo map** at bottom right and choose **Visit African Savanna**. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. The game loads the new artwork on your first visit. Use **Return to Tropical River** on the map to resume your walk among the eight river residents. Each habitat remembers where you stopped until you reload the page.
+Open **Zoo map** at bottom right. The dotted trail connects all four habitats. A gold ring marks your current habitat and the red dot shows your position on its local map. Select another landscape to travel directly there. The full artwork for each additional habitat loads on its first visit. Each habitat remembers your spot until you reload the page.
+
+![Four habitat stops beside Coral Reef on a landscape phone](docs/map-landscape.jpg)
+
+Choose **African Savanna** to visit the fork. Choose **Grasslands** to meet Zuri the giraffe by the hanging feeder, Tembo the elephant at the cascade and Doti the zebra by the thatched shelter. Walk right past Doti to rejoin the Waterhole Trail. Choose **Tropical River** to resume your walk among the eight river residents.
 
 ![African Savanna trail and its three residents](docs/savanna.jpg)
 
-Select any resident on the current habitat map to walk to them. The red dot marks your position. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
+Select any resident on the current habitat map to walk to them. Swipe across the illustrated trail on narrow screens. The map switches areas when needed and routes you to a viewing spot. Steer to interrupt the walk. The map pauses movement while open.
 
 Tap any animal to walk closer and watch a 2.2-second surprise. Each resident has three reactions. Tap again to see a different one. Try spotting Pip’s pebble toss or Sky catching a fish. Reduced motion skips the wait and close-up and shows a still pose.
 

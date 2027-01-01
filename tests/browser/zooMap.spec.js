@@ -4,7 +4,7 @@ test.use({ hasTouch: true, viewport: { width: 390, height: 720 } })
 
 test('all five pins lead to activities, native ranges and a return to the river', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   for (const [name, range] of [['Bean', 'Mexico'], ['Sunny', 'Florida'], ['Tiko', 'Panama'], ['Moss', 'Honduras'], ['Mango', 'Brazil']]) {
     await page.locator('#zoo-map').tap()
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
@@ -53,7 +53,7 @@ test('map walk, camera close-up, different second trick and walking away', async
 })
 
 test('bottom-right map tracks the explorer across areas and pauses an active walk', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#river')
   const map = page.getByRole('button', { name: 'Zoo map' })
   const spot = page.locator('#here')
   const open = async () => {
@@ -84,7 +84,7 @@ test('bottom-right map tracks the explorer across areas and pauses an active wal
 
 test('every resident offers the same choices and a different trick on the next tap', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   for (const name of ['Moss', 'Pip', 'Sky', 'Bean', 'Sunny', 'Tiko', 'Mango', 'Fern']) {
     await page.locator('#zoo-map').tap()
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()
@@ -114,7 +114,7 @@ test('every resident offers the same choices and a different trick on the next t
 test('compact reduced-motion visits leave room for feet and reset idle poses after Done', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#river')
   for (const [index, name] of ['Fern', 'Pip'].entries()) {
     await page.locator('#zoo-map').tap()
     await page.getByRole('button', { name: new RegExp('Walk to ' + name) }).tap()

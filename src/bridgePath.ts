@@ -16,14 +16,12 @@ const bridgeNodes = [
 export const start = { x: 126, y: 889 }
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
-const radius = 16
-
 // The two trails share a west entrance and a closed loop. A side path
 // can connect one loop vertex to an extra destination such as the deck.
-function makeLoop(loop: Point[], spur?: { a: Point, b: Point }) {
-  const edges = loop.map((a, i) => ({ a, b: loop[i + 1] ?? loop[fork] }))
+export function makeLoop(loop: Point[], branches: { a: Point, b: Point }[] = [], join = fork, radius = 16) {
+  const edges = loop.map((a, i) => ({ a, b: loop[i + 1] ?? loop[join] }))
   const nodes = [...loop]
-  if (spur) {
+  for (const spur of branches) {
     edges.push(spur)
     nodes.push(spur.b)
   }
@@ -121,7 +119,7 @@ export const overlooks = [
   { name: 'Baobab Bend', x: 351, y: 264 },
   { name: 'Lion’s Rock', x: 1220, y: 253 },
 ]
-export const waterhole = makeLoop(shore, { a: shore[4], b: overlooks[0] })
+export const waterhole = makeLoop(shore, [{ a: shore[4], b: overlooks[0] }])
 
 // Percentage coordinates on zoo-map.webp, one for each vertex of the loop.
 const guideNodes = [

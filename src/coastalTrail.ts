@@ -47,6 +47,13 @@ export class CoastalTrail {
     this.layer.add(kind === 'reef' ? [this.shadow, this.player, this.water] : [this.water, this.shadow, this.player])
   }
 
+  enter() {
+    const [x, y] = this.path[0]
+    this.target = x
+    this.player.stop().setFlipX(false).setPosition(x, y)
+  }
+
+  get atStart() { return this.x === this.path[0][0] }
   get active() { return this.layer.visible }
   get x() { return this.player.x }
 
